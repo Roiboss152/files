@@ -9,6 +9,8 @@
 <title>KT 상담 요청 · 월드센스 × KT</title>
 <!--
   월드센스 거래처 직원용 KT 상담 요청 화면
+  v1.04 (2026-12-01 사용자 요청 — 휴지통: 접수를 지우면 휴지통으로 옮기고 되돌리기·완전히 지우기·비우기. 30일 지나면 저절로 비움.
+        휴지통 건은 접수 목록·집계·쿠폰 몫·직원 쿠폰함에서 같이 빠진다(서버 문지기 v2.47))
   v1.03 (2026-11-20 사용자 승인 A안 — 둥글고 부드러운 밝은 판으로 새로 짬 · 움직임: 화면 전환·차례로 나타나기·단추 눌림·체크 그리기·쿠폰 줄어들기 ·
         안내 상자를 보내기 단추 위 한 줄로 · 쿠폰함에 내가 보낸 요청이 어떻게 됐는지 · 대표 접수 줄은 눌러서 펼치기 · 상태는 단계 단추)
   v1.02 (2026-11-20 — 하이오더만이 아니라 로봇·KT 유·무선까지: 앱 이름을 넓히고 대표 화면에 계약 상품 고르기)
@@ -256,6 +258,31 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
 .file input{display:none}
 .skip{display:block;width:100%;margin-top:12px;border:0;background:none;color:var(--mute);text-decoration:underline;text-underline-offset:3px;font-size:13.5px}
 .pin{padding:30px 0}
+.trashbtn{display:block;margin:12px auto 0;border:0;background:none;color:var(--mute);font-size:13px;font-weight:600;padding:6px 10px;border-radius:8px}
+.trashbtn:active{background:var(--soft)}
+.lead.gone{animation:gone .38s var(--ease) forwards}
+@keyframes gone{0%{opacity:1;transform:none;max-height:600px}60%{opacity:0;transform:translateX(40px);max-height:600px;margin-bottom:10px}100%{opacity:0;transform:translateX(40px);max-height:0;margin-bottom:0}}
+.ahead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.binbtn{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:0;border-radius:99px;background:#fff;box-shadow:var(--sh);font-weight:700;font-size:13.5px;color:var(--txt);margin-top:10px}
+.binbtn svg{width:16px;height:16px}
+.binbtn b{min-width:18px;height:18px;border-radius:9px;background:var(--soft);font-size:11.5px;line-height:18px;text-align:center;padding:0 5px}
+.binbtn.full b{background:var(--ink);color:#fff}
+.binbtn.bump{animation:pop .45s var(--spring)}
+.bin{border-top:1px solid var(--line);padding:12px 0;display:flex;align-items:center;gap:10px;animation:rise .3s var(--ease) both}
+.bin:first-child{border-top:0}
+.bin .t{flex:1;min-width:0}
+.bin b{display:block;font-size:15px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bin small{font-size:12px;color:var(--mute)}
+.bin button{flex:none;height:34px;padding:0 11px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-weight:700;font-size:13px}
+.bin button[data-purge]{color:var(--red-d)}
+.bin.gone{animation:gone .35s var(--ease) forwards}
+.binempty{padding:26px 0;text-align:center;color:var(--mute);font-size:14.5px}
+.binempty i{display:block;font-style:normal;font-size:30px;margin-bottom:6px;animation:bob 3s ease-in-out infinite}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:var(--ink);color:#fff;border-radius:14px;padding:12px 12px 12px 16px;font-size:14.5px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:40;animation:toastIn .35s var(--spring) both;max-width:calc(100% - 32px)}
+.toast button{border:0;background:rgba(255,255,255,.14);color:#fff;font-weight:800;font-size:14px;height:34px;padding:0 12px;border-radius:10px}
+.toast.out{animation:toastOut .25s ease forwards}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,20px)}}
+@keyframes toastOut{to{opacity:0;transform:translate(-50%,20px)}}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
@@ -264,7 +291,7 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
 <div class="demo" id="demoBar" hidden>견본 화면입니다. 실제로 보내지지 않아요 · <a href="#" id="demoSwap"></a></div>
 <main>
   <header class="top">
-    <div class="brand">월드센스 <em>×</em> KT<span class="ver">v1.03</span></div>
+    <div class="brand">월드센스 <em>×</em> KT<span class="ver">v1.04</span></div>
     <div class="chip" id="cpChip" hidden>☕ <b id="cpLeft">0</b>잔 남음</div>
   </header>
 
@@ -346,7 +373,8 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
         <p class="msg" id="pinMsg"></p></div>
     </div>
     <div id="adm" hidden>
-      <h1>상담 요청</h1>
+      <div class="ahead"><h1>상담 요청</h1>
+        <button type="button" class="binbtn" id="binGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>휴지통 <b id="binN">0</b></button></div>
       <p class="say2" id="sum"></p>
       <div class="seg" id="atab"><span class="ind"></span>
         <button type="button" data-t="leads" aria-current="true">접수</button>
@@ -410,6 +438,12 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
   <p class="msg" id="cpMsg"></p>
   <div class="two"><button class="ghost" type="button" id="cpClose">닫기</button><button class="go" type="button" id="cpSend">쿠폰함으로 보내기</button></div>
   <button type="button" class="skip" id="cpSkip">쿠폰 없이 끝내기 (가짜 번호·장난 요청)</button>
+</div></div>
+<div class="sheet" id="binSheet" hidden><div>
+  <h3>휴지통</h3>
+  <p>지운 접수는 여기에 30일 동안 있다가 저절로 지워져요. 휴지통에 있는 동안은 집계와 쿠폰 몫에서 빠져요.</p>
+  <div id="bins"></div>
+  <div class="two" style="margin-top:14px"><button class="ghost" type="button" id="binClose">닫기</button><button class="go" type="button" id="binAll">휴지통 비우기</button></div>
 </div></div>
 <div class="zoom" id="zoom" hidden><img id="zoomImg" alt="쿠폰 크게 보기"></div>
 
@@ -475,7 +509,7 @@ const DEMO = (() => {
     { id: 'l5', t: now - 74 * H, s: 'd7', stage: '영업 중', shop: '○○분식', tel: '01000005555', st: '불발', cp: 'sent', prod: [], memo: '' },
     { id: 'l6', t: now - 5 * H, s: 'd1', stage: '오픈 준비 중', shop: '○○고깃집', tel: '01000006666', st: '상담 중', cp: '', prod: [], memo: '' }
   ];
-  const mine = [];
+  const mine = [], T = [];
   const wait = (v) => new Promise((ok) => setTimeout(() => ok(v), 450));
   return {
     stores: () => wait({ ok: true, stores: S }),
@@ -494,8 +528,15 @@ const DEMO = (() => {
       { shop: '○○포차(견본)', t: now - 26 * H, st: '상담 중', state: 'wait' }
     ] }),
     login: (b) => wait(b.pin ? { ok: true, key: 'demo' } : { ok: false }),
-    admin: () => wait({ ok: true, leads: L, stores: S, dev, limit: CFG.limit, month: L.length + 30, prods: ['하이오더', '로봇', 'KT 유·무선'], push: 0, vapid: '' }),
-    setLead: (b) => { const x = L.find((y) => y.id === b.id); if (x) Object.assign(x, b.set); return wait({ ok: true }); }
+    purge: (b) => { if (b.all) T.length = 0; else { const i = T.findIndex((y) => y.id === b.id); if (i >= 0) T.splice(i, 1); } return wait({ ok: true }); },
+    admin: () => wait({ ok: true, leads: L.filter((x) => !x.del), trash: T, stores: S, dev, limit: CFG.limit, month: L.length + 30, prods: ['하이오더', '로봇', 'KT 유·무선'], push: 0, vapid: '' }),
+    setLead: (b) => {
+      const x = L.find((y) => y.id === b.id) || T.find((y) => y.id === b.id); if (!x) return wait({ ok: false });
+      if (b.set.del === true) { x.del = new Date().toISOString().replace('T', ' ').slice(0, 16); T.unshift(x); }
+      else if (b.set.del === false) { delete x.del; const i = T.indexOf(x); if (i >= 0) T.splice(i, 1); if (!L.includes(x)) L.push(x); }
+      else { const { del, ...rest } = b.set; Object.assign(x, rest); }
+      return wait({ ok: true });
+    }
   };
 })();
 
@@ -557,6 +598,7 @@ if (IS_ADMIN) {
         <div class="pchips">${PRODS.map((p) => `<button type="button" data-prod="${esc(p)}" aria-pressed="${String((x.prod || []).includes(p))}">${esc(p)}</button>`).join('')}</div>
         ${(x.prod || []).includes(WIRE) ? `<div class="memo"><input class="inp" type="text" data-memo maxlength="60" placeholder="무슨 상품인지 (예: 인터넷+TV)" value="${esc(x.memo || '')}"></div>` : ''}
         <button type="button" class="cpbtn${x.cp ? ' done' : ''}" data-cp>${x.cp === 'sent' ? '☕ 쿠폰 보냄' : x.cp === 'skip' ? '쿠폰 안 보냄' : '☕ 쿠폰 보내기'}</button>
+        <button type="button" class="trashbtn" data-del>🗑 이 접수 휴지통으로</button>
       </div></div></div>
     </div>`;
   };
@@ -587,6 +629,9 @@ if (IS_ADMIN) {
       <span class="t" style="flex:1"><b style="display:block;font-size:16px;color:var(--ink)">${esc(x.shop)}</b><small style="font-size:12.5px;color:var(--mute)">${esc(shopName(x.s))} 직원 · ${esc(x.st)} · ${ago(x.t)}</small></span>
       <button type="button" class="cpbtn" data-cp style="width:auto;padding:0 14px">☕ 보내기</button></div></div>`).join('')
       : '<p class="empty">보낼 차례인 쿠폰이 없어요. 통화를 마친 건(상담 중·계약·불발)이 여기에 모여요.</p>';
+    const bn = (A.trash || []).length;
+    $('#binN').textContent = bn; $('#binGo').classList.toggle('full', bn > 0);
+    if (!$('#binSheet').hidden) drawBin();
     $('#pushRow').hidden = !('serviceWorker' in navigator && 'PushManager' in window) || CFG.demo;
     $('#pushTxt').textContent = A.push ? `새 요청 알림을 받는 휴대폰 ${A.push}대` : '아직 알림을 받는 휴대폰이 없어요';
   };
@@ -665,7 +710,72 @@ if (IS_ADMIN) {
     }
     if (e.target.closest('[data-call]') && x.st === '새로 온') { x.st = '상담 중'; api('setLead', { id, set: { st: '상담 중' } }); setTimeout(render, 400); }
     if (e.target.closest('[data-cp]')) { if (x.cp) return; openCp(x); }
+    if (e.target.closest('[data-del]')) toBin(x, row);
   };
+  /* 휴지통 — 지우면 휴지통으로, 되돌리기·완전히 지우기·비우기 */
+  let toastT = 0;
+  const toast = (txt, undo) => {
+    const old = $('.toast'); if (old) old.remove(); clearTimeout(toastT);
+    const t = document.createElement('div'); t.className = 'toast';
+    t.innerHTML = `<span>${esc(txt)}</span>${undo ? '<button type="button">되돌리기</button>' : ''}`;
+    document.body.appendChild(t);
+    if (undo) t.querySelector('button').addEventListener('click', () => { t.remove(); undo(); });
+    toastT = setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 260); }, undo ? 5000 : 2600);
+  };
+  const bump = () => { const b = $('#binGo'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); };
+  const toBin = async (x, row) => {
+    if (row) row.classList.add('gone');
+    const j = await api('setLead', { id: x.id, set: { del: true } });
+    if (!j.ok) { if (row) row.classList.remove('gone'); toast(j.error || '휴지통으로 옮기지 못했어요.'); return; }
+    A.leads = A.leads.filter((y) => y.id !== x.id);
+    A.trash = [{ ...x, del: '방금' }, ...(A.trash || []).filter((y) => y.id !== x.id)];
+    if (A.month) A.month = Math.max(0, A.month - 1);
+    opened = '';
+    setTimeout(() => { render(); bump(); }, row ? 380 : 0);
+    toast(`‘${x.shop}’ 휴지통으로 옮겼어요`, () => restore(x.id));
+  };
+  const restore = async (id) => {
+    const j = await api('setLead', { id, set: { del: false } });
+    if (!j.ok) { toast(j.error || '되돌리지 못했어요.'); return; }
+    toast('되돌렸어요'); load();
+  };
+  const drawBin = () => {
+    const T = A.trash || [];
+    $('#binAll').hidden = !T.length;
+    $('#bins').innerHTML = T.length ? T.map((x, i) => `<div class="bin" data-bid="${esc(x.id)}" style="animation-delay:${Math.min(i, 10) * 0.03}s">
+      <span class="t"><b>${esc(x.shop)}</b><small>${esc(shopName(x.s))} · ${esc(x.stage)} · ${x.del === '방금' ? '방금 지움' : esc(String(x.del || '').slice(5, 16).replace('-', '/')) + ' 지움'}</small></span>
+      <button type="button" data-restore>되돌리기</button><button type="button" data-purge>지우기</button></div>`).join('')
+      : '<div class="binempty"><i>🗑</i>휴지통이 비어 있어요.</div>';
+  };
+  $('#binGo').addEventListener('click', () => { drawBin(); $('#binSheet').hidden = false; binArm = false; $('#binAll').textContent = '휴지통 비우기'; });
+  $('#binClose').addEventListener('click', () => { $('#binSheet').hidden = true; });
+  $('#binSheet').addEventListener('click', (e) => { if (e.target.id === 'binSheet') $('#binSheet').hidden = true; });
+  $('#bins').addEventListener('click', async (e) => {
+    const row = e.target.closest('[data-bid]'); if (!row) return;
+    const id = row.dataset.bid;
+    if (e.target.closest('[data-restore]')) {
+      const j = await api('setLead', { id, set: { del: false } });
+      if (!j.ok) { toast(j.error || '되돌리지 못했어요.'); return; }
+      row.classList.add('gone'); setTimeout(() => load(), 360); toast('접수 목록으로 되돌렸어요');
+    }
+    if (e.target.closest('[data-purge]')) {
+      const b = e.target.closest('[data-purge]');
+      if (b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = '한 번 더'; setTimeout(() => { b.dataset.arm = ''; b.textContent = '지우기'; }, 2500); return; }
+      const j = await api('purge', { id });
+      if (!j.ok) { toast(j.error || '지우지 못했어요.'); return; }
+      row.classList.add('gone'); A.trash = (A.trash || []).filter((y) => y.id !== id);
+      setTimeout(() => { drawBin(); render(); }, 360); toast('완전히 지웠어요');
+    }
+  });
+  let binArm = false;
+  $('#binAll').addEventListener('click', async () => {
+    if (!binArm) { binArm = true; $('#binAll').textContent = '한 번 더 누르면 모두 지워요'; setTimeout(() => { binArm = false; $('#binAll').textContent = '휴지통 비우기'; }, 3000); return; }
+    binArm = false;
+    const j = await api('purge', { all: true });
+    if (!j.ok) { toast(j.error || '비우지 못했어요.'); return; }
+    $$('#bins .bin').forEach((r, i) => setTimeout(() => r.classList.add('gone'), i * 40));
+    A.trash = []; setTimeout(() => { drawBin(); render(); $('#binAll').textContent = '휴지통 비우기'; }, 400); toast('휴지통을 비웠어요');
+  });
   /* 쿠폰 보내기 — 기프티콘 사진(캡처)을 올려 직원 쿠폰함으로 */
   let cpX = null, cpImg = '';
   const openCp = (x) => {
