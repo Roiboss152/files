@@ -1,0 +1,18 @@
+{
+  "id": "/ws.html",
+  "name": "KT 상담 요청 · 월드센스",
+  "short_name": "KT 상담",
+  "description": "손님 가게 이름과 연락처만 보내면 KT 담당자가 전화드려요.",
+  "lang": "ko",
+  "start_url": "/ws.html",
+  "scope": "/ws",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F5F7",
+  "theme_color": "#F4F5F7",
+  "icons": [
+    { "src": "/ai/ws_icon_192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/ai/ws_icon_512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/ai/ws_icon_mask_512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

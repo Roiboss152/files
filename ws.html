@@ -7,8 +7,27 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#F4F5F7">
 <title>KT 상담 요청 · 월드센스 × KT</title>
+<link rel="manifest" href="/ws.webmanifest" id="wsMf">
+<link rel="apple-touch-icon" href="https://kt-synergy.com/ai/ws_icon_180.png" id="wsTi">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="KT 상담" id="wsAt">
+<script>
+/* 대표 화면이면 '상담 관리' 앱으로 · 아이폰은 설정 파일을 떼어 지금 주소 그대로 홈 화면에 담기게(매장 등록을 넘겨 주려고) */
+(function () {
+  var a = /[?&]admin\b/.test(location.search) || /^#(demo-)?admin$/.test(location.hash);
+  var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  var mf = document.getElementById('wsMf');
+  if (a) { mf.href = '/ws-admin.webmanifest'; document.getElementById('wsTi').href = 'https://kt-synergy.com/ai/ws_admin_180.png'; document.getElementById('wsAt').content = '상담 관리'; document.title = '상담 관리 · 월드센스 × KT'; }
+  if (ios) mf.remove();
+})();
+</script>
 <!--
   월드센스 거래처 직원용 KT 상담 요청 화면
+  v1.06 (2026-12-01 사용자 요청 — 홈 화면에 웹앱으로 설치: 설정 파일 ws.webmanifest(직원 「KT 상담」)·ws-admin.webmanifest(대표 「상담 관리」) · 아이콘 ai/ws_*.png ·
+        설치 안내 창(크롬 한 번 누르기 · 크롬 메뉴 4단계 · 삼성 인터넷 · 아이폰 · 카톡 안 브라우저면 바깥 브라우저로) · 직원은 매장 등록 직후 한 번 권하고 쿠폰함 아래 한 줄 ·
+        대표는 설치 줄 + 매장 탭 「거래처에 설치 안내 보내기」 · 아이폰은 홈 화면 앱 저장소가 사파리와 따로라 등록을 주소에 실어 넘김)
   v1.05 (2026-12-01 사용자 요청 — 직원 쿠폰함에서 불발이 '상담 중'처럼 보이던 것: 막대를 끝까지 회색으로 채우고 마지막 칸을 '불발'로, 아래에 한 줄 안내)
   v1.04 (2026-12-01 사용자 요청 — 휴지통: 접수를 지우면 휴지통으로 옮기고 되돌리기·완전히 지우기·비우기. 30일 지나면 저절로 비움.
         휴지통 건은 접수 목록·집계·쿠폰 몫·직원 쿠폰함에서 같이 빠진다(서버 문지기 v2.47))
@@ -287,6 +306,38 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
 .toast.out{animation:toastOut .25s ease forwards}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,20px)}}
 @keyframes toastOut{to{opacity:0;transform:translate(-50%,20px)}}
+/* 홈 화면에 앱으로 설치 (v1.06) */
+.ihead{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.ihead img{flex:none;width:56px;height:56px;border-radius:15px;box-shadow:0 4px 14px rgba(20,22,26,.16);animation:pop .5s var(--spring) .1s both}
+.ihead h3{margin:0 0 2px}
+.ihead p{margin:0}
+.isteps{list-style:none;margin:0 0 14px;padding:0}
+.isteps li{display:grid;grid-template-columns:24px minmax(0,1fr) 48%;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line);animation:rise .35s var(--ease) both}
+.isteps li:first-child{border-top:0}
+.isteps .no{width:24px;height:24px;border-radius:12px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:800;display:grid;place-items:center}
+.isteps .tx{font-size:14.5px;line-height:1.4;color:var(--txt)}
+.isteps .tx b{color:var(--ink);font-weight:800}
+.isteps .tx small{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.isteps li.end{grid-template-columns:24px 1fr}
+.isteps li.end .tx{display:flex;align-items:center;gap:10px}
+.isteps li.end img{width:40px;height:40px;border-radius:11px;box-shadow:0 2px 8px rgba(20,22,26,.14)}
+.mk{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:11.5px;line-height:1.3;color:#5f6368;box-shadow:0 2px 8px rgba(20,22,26,.06)}
+.mk .bar{display:flex;align-items:center;gap:7px}
+.mk .url{flex:1;min-width:0;background:var(--soft);border-radius:99px;padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk .it{display:block;padding:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk .sp{flex:1}
+.mk .hit{position:relative;display:inline-block;color:#202124;font-weight:700}
+.mk .it.hit{display:inline-block;overflow:visible;margin:1px 0 1px 6px}
+.mk .btn{display:inline-block;padding:2px 9px;border-radius:99px;color:#1a73e8;font-weight:700}
+.mk .ring{position:absolute;left:-11px;top:-6px;width:calc(100% + 22px);height:calc(100% + 12px);overflow:visible;pointer-events:none}
+.ring path{fill:none;stroke:var(--red);stroke-width:2.2;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;animation:ink .55s var(--ease) forwards;animation-delay:var(--d,.3s)}
+@keyframes ink{to{stroke-dashoffset:0}}
+.inote{font-size:12.5px;color:var(--mute);background:var(--soft);border-radius:12px;padding:10px 12px;margin:0 0 14px}
+.iwarn{background:var(--amber);color:var(--amber-t);border-radius:var(--r2);padding:13px 14px;font-size:14px;margin:0 0 14px}
+.iwarn b{color:#5c3c00}
+.iwarn .go{height:46px;font-size:15px;margin-top:10px;box-shadow:none}
+.instline{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:16px 0 0;height:48px;border:1.5px dashed #C9CDD2;border-radius:var(--r2);background:transparent;color:var(--txt);font-weight:700;font-size:14.5px}
+.instline img{width:22px;height:22px;border-radius:6px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
@@ -295,7 +346,7 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
 <div class="demo" id="demoBar" hidden>견본 화면입니다. 실제로 보내지지 않아요 · <a href="#" id="demoSwap"></a></div>
 <main>
   <header class="top">
-    <div class="brand">월드센스 <em>×</em> KT<span class="ver">v1.05</span></div>
+    <div class="brand">월드센스 <em>×</em> KT<span class="ver">v1.06</span></div>
     <div class="chip" id="cpChip" hidden>☕ <b id="cpLeft">0</b>잔 남음</div>
   </header>
 
@@ -304,6 +355,7 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
     <div class="st">
       <h1>어느 매장에서<br>일하세요?</h1>
       <p class="sub">처음 한 번만 고르면 돼요. 이름은 받지 않아요.</p>
+      <div class="iwarn" id="inappWarn" hidden></div>
       <div class="pills" id="regions"></div>
       <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input class="inp" type="search" id="q" placeholder="매장 이름 두세 글자" autocomplete="off"></div>
@@ -365,6 +417,7 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
     <h1>내 쿠폰함</h1>
     <p class="sub">내가 보낸 요청이 어떻게 됐는지, 쿠폰이 왔는지 여기서 봐요.</p>
     <div id="cpns"></div>
+    <button type="button" class="instline" data-inst hidden><img src="https://kt-synergy.com/ai/ws_icon_192.png" alt="">홈 화면에 앱으로 설치하기</button>
   </section>
 
   <!-- ⑤ 대표 화면 -->
@@ -375,6 +428,7 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
       <div class="card"><input class="inp" type="password" id="pinIn" inputmode="numeric" maxlength="12" placeholder="관리 번호" style="margin-bottom:12px">
         <button class="go" type="button" id="pinGo">들어가기</button>
         <p class="msg" id="pinMsg"></p></div>
+      <button type="button" class="instline" data-inst hidden><img src="https://kt-synergy.com/ai/ws_admin_192.png" alt="">홈 화면에 ‘상담 관리’ 앱 설치하기</button>
     </div>
     <div id="adm" hidden>
       <div class="ahead"><h1>상담 요청</h1>
@@ -385,6 +439,7 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
         <button type="button" data-t="shops" aria-current="false">매장</button>
         <button type="button" data-t="coupon" aria-current="false">쿠폰</button>
       </div>
+      <div class="push" data-inst hidden><span>홈 화면에 ‘상담 관리’ 앱으로 두면 아이콘 하나로 바로 열려요</span><button type="button" data-inst-go>설치 방법</button></div>
       <div class="push" id="pushRow" hidden><span id="pushTxt"></span><button type="button" id="pushGo">이 휴대폰으로 알림 받기</button></div>
 
       <div data-p="leads">
@@ -407,6 +462,7 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
           <button type="button" data-f="hot" aria-pressed="false">많이 보낸 순</button>
         </div>
         <div class="list" id="shops"></div>
+        <button type="button" class="ghost" id="shareInst" style="margin-top:14px">📲 거래처에 설치 안내 보내기</button>
         <p class="note">미설치 매장은 찾아가서 앱 설치를 도와주세요. 다른 매장으로 옮긴 직원은 앱에서 매장을 직접 바꿀 수 있어요.</p>
       </div>
 
@@ -448,6 +504,11 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
   <p>지운 접수는 여기에 30일 동안 있다가 저절로 지워져요. 휴지통에 있는 동안은 집계와 쿠폰 몫에서 빠져요.</p>
   <div id="bins"></div>
   <div class="two" style="margin-top:14px"><button class="ghost" type="button" id="binClose">닫기</button><button class="go" type="button" id="binAll">휴지통 비우기</button></div>
+</div></div>
+<div class="sheet" id="instSheet" hidden><div>
+  <div class="ihead"><img id="instIco" src="https://kt-synergy.com/ai/ws_icon_192.png" alt=""><div><h3 id="instT">홈 화면에 앱으로 설치</h3><p id="instS">다음부터는 아이콘 하나로 바로 열려요.</p></div></div>
+  <div id="instBody"></div>
+  <button class="ghost" type="button" id="instClose">나중에</button>
 </div></div>
 <div class="zoom" id="zoom" hidden><img id="zoomImg" alt="쿠폰 크게 보기"></div>
 
@@ -493,6 +554,15 @@ const store = {
   get(k) { try { const v = localStorage.getItem('ws.' + k); return v ? JSON.parse(v) : null; } catch (_) { return mem[k] ?? null; } },
   set(k, v) { try { localStorage.setItem('ws.' + k, JSON.stringify(v)); } catch (_) { mem[k] = v; } }
 };
+/* 아이폰 홈 화면 앱은 사파리와 저장소가 따로라, 설치 안내 때 주소에 실어 둔 매장 등록을 처음 한 번 받는다(v1.06) */
+(() => {
+  const m = location.search.match(/[?&]wsr=([^&#]+)/); if (!m) return;
+  try {
+    const o = JSON.parse(decodeURIComponent(m[1]));
+    if (!store.get('device') && o.d) { store.set('device', String(o.d).slice(0, 64)); if (o.s) store.set('store', { id: String(o.s), n: String(o.n || ''), r: String(o.r || '') }); }
+  } catch (_) {}
+  try { history.replaceState(null, '', location.pathname + location.hash); } catch (_) {}
+})();
 let device = store.get('device');
 if (!device) { device = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)); store.set('device', device); }
 
@@ -573,6 +643,111 @@ const show = (id) => {
   $('#tabInd').style.transform = tabId === 'box' ? 'translateX(100%)' : 'none';
   window.scrollTo(0, 0);
 };
+
+/* ═════════ 홈 화면에 앱으로 설치 (v1.06) ═════════
+   크롬이 설치 창을 열어 주면(beforeinstallprompt) 단추 하나 · 아니면 브라우저마다 그림 단계 · 카톡 안 브라우저는 바깥 브라우저로 */
+const INST = (() => {
+  const ua = navigator.userAgent;
+  const kind = /KAKAOTALK/i.test(ua) ? 'kakao'
+    : /NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|; wv\)/i.test(ua) ? 'inapp'
+    : /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'ios'
+    : /SamsungBrowser/i.test(ua) ? 'samsung'
+    : /Android/i.test(ua) ? 'chrome' : 'pc';
+  const isIos = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const standalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (_) { return false; } };
+  const NAME = IS_ADMIN ? '상담 관리' : 'KT 상담';
+  const ICON = `https://kt-synergy.com/ai/${IS_ADMIN ? 'ws_admin' : 'ws_icon'}_192.png`;
+  const HOME = 'https://kt-synergy.com/ws.html' + (IS_ADMIN ? '?admin' : '');
+  let ev = null;
+  const flash = (txt) => {
+    const old = $('.toast'); if (old) old.remove();
+    const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = `<span>${esc(txt)}</span>`;
+    document.body.appendChild(t); setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 260); }, 3200);
+  };
+  const sync = () => { const on = !standalone(); $$('[data-inst]').forEach((el) => { el.hidden = !on; }); };
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ev = e; sync(); if (!$('#instSheet').hidden) draw(); });
+  addEventListener('appinstalled', () => { ev = null; $('#instSheet').hidden = true; sync(); flash(`설치됐어요. 이제 홈 화면 ‘${NAME}’ 아이콘으로 열어 주세요.`); });
+  /* 볼펜으로 그은 동그라미 — 누를 자리 */
+  const RING = (d) => `<svg class="ring" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true" style="--d:${d}s"><path pathLength="100" d="M6 25C2 12 30 4 58 4s40 8 38 18-34 15-62 13S0 27 5 13"/></svg>`;
+  const hit = (t, d, cls) => `<span class="hit${cls ? ' ' + cls : ''}">${t}${RING(d)}</span>`;
+  const SHARE = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1a73e8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8"/></svg>';
+  const step = (no, tx, mk, i) => `<li style="animation-delay:${i * 0.08}s"><span class="no">${no}</span><span class="tx">${tx}</span><div class="mk">${mk}</div></li>`;
+  const end = (i) => `<li class="end" style="animation-delay:${i * 0.08}s"><span class="no">✓</span><span class="tx"><img src="${ICON}" alt="">홈 화면에 <b>‘${NAME}’</b> 아이콘이 생겨요</span></li>`;
+  const out = () => kind === 'kakao' ? 'kakaotalk://web/openExternal?url=' + encodeURIComponent(HOME)
+    : /Android/i.test(ua) ? `intent://${HOME.replace(/^https:\/\//, '')}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(HOME)};end` : '';
+  const STEPS = {
+    chrome: [
+      ['오른쪽 위 <b>⋮</b>를 눌러요', `<div class="bar"><span class="url">kt-synergy.com/ws.html</span>${hit('⋮', 0.3)}</div>`],
+      ['<b>설치 및 바로가기 만들기</b>', `<span class="it">공유…</span>${hit('설치 및 바로가기 만들기', 0.5, 'it')}`],
+      ['<b>페이지를 앱으로 설치</b>', `${hit('페이지를 앱으로 설치', 0.7, 'it')}<span class="it">바로가기 만들기</span>`],
+      ['<b>설치</b>를 누르면 끝', `<div class="bar"><span class="sp"></span><span class="btn">취소</span>${hit('<span class="btn">설치</span>', 0.9)}</div>`]
+    ],
+    samsung: [
+      ['아래 <b>≡</b>(메뉴)를 눌러요', `<div class="bar"><span>‹</span><span>›</span><span class="sp"></span><span>⌂</span><span>▢</span>${hit('≡', 0.3)}</div>`],
+      ['<b>현재 페이지 추가</b>', `<span class="it">북마크</span>${hit('＋ 현재 페이지 추가', 0.5, 'it')}`],
+      ['<b>홈 화면</b>을 골라요', `<span class="it">북마크</span>${hit('홈 화면', 0.7, 'it')}`],
+      ['<b>추가</b>를 누르면 끝', `<div class="bar"><span class="sp"></span><span class="btn">취소</span>${hit('<span class="btn">추가</span>', 0.9)}</div>`]
+    ],
+    ios: [
+      [`아래 <b>공유</b> 단추를 눌러요<small>안 보이면 아래 ··· 안에 있어요</small>`, `<div class="bar"><span>‹</span><span>›</span><span class="sp"></span>${hit(SHARE, 0.3)}<span>···</span></div>`],
+      ['<b>홈 화면에 추가</b>', `<span class="it">복사</span>${hit('홈 화면에 추가 ⊞', 0.5, 'it')}`],
+      ['오른쪽 위 <b>추가</b>를 누르면 끝', `<div class="bar"><span class="btn">취소</span><span class="sp"></span>${hit('<span class="btn">추가</span>', 0.7)}</div>`]
+    ]
+  };
+  const NOTE = {
+    chrome: '메뉴 이름이 다르면 <b>「앱 설치」</b>나 <b>「홈 화면에 추가」</b>를 눌러 주세요. 크롬이 오래된 판이면 이름이 조금 달라요.',
+    samsung: '주소창 옆에 설치 단추(⤓)가 보이면 그걸 눌러도 돼요.',
+    ios: '사파리에서 해 주세요. 카톡 안에서 열렸다면 ··· → 「Safari로 열기」 뒤에 해요.' + (IS_ADMIN ? ' 홈 화면 앱에서 처음 열 때 관리 번호를 한 번 더 넣어 주세요.' : '')
+  };
+  const draw = () => {
+    $('#instIco').src = ICON;
+    let h = '';
+    if (standalone()) h = '<p class="inote">이미 홈 화면 앱으로 열려 있어요.</p>';
+    else if (kind === 'kakao' || kind === 'inapp') {
+      const o = out();
+      h = `<div class="iwarn"><b>${kind === 'kakao' ? '카카오톡' : '앱'} 안에서 열려서 설치가 안 돼요.</b><br>크롬(아이폰은 사파리)으로 열면 설치할 수 있어요.${o ? '<button class="go" type="button" id="instOut">크롬으로 열기</button>' : '<br>오른쪽 아래(또는 위) <b>···</b> → <b>「Safari로 열기」</b>'}</div>`;
+    } else if (ev) {
+      h = `<ul class="isteps"><li style="grid-template-columns:24px 1fr"><span class="no">1</span><span class="tx">아래 <b>앱으로 설치</b>를 누르고, 뜨는 창에서 <b>설치</b>를 눌러요</span></li>${end(1)}</ul>
+        <button class="go" type="button" id="instGo" style="margin-bottom:10px">앱으로 설치</button>`;
+    } else if (STEPS[kind]) {
+      h = `<ul class="isteps">${STEPS[kind].map((s, i) => step(i + 1, s[0], s[1], i)).join('')}${end(STEPS[kind].length)}</ul><p class="inote">${NOTE[kind]}</p>`;
+    } else {
+      h = `<p class="inote">휴대폰으로 이 화면을 열어 주세요 — <b>${esc(HOME.replace('https://', ''))}</b><br>컴퓨터 크롬이면 주소창 오른쪽의 설치 단추(⊕)를 누르면 돼요.</p>`;
+    }
+    $('#instBody').innerHTML = h;
+    const go = $('#instGo');
+    if (go) go.addEventListener('click', async () => {
+      if (!ev) { draw(); return; }
+      const e = ev; ev = null; e.prompt();
+      try { const r = await e.userChoice; if (r && r.outcome !== 'accepted') draw(); } catch (_) { draw(); }
+    });
+    const ob = $('#instOut');
+    if (ob) ob.addEventListener('click', () => { location.href = out(); });
+  };
+  const open = (why) => {
+    $('#instT').textContent = why === 'reg' ? '등록됐어요!' : `홈 화면에 ‘${NAME}’ 설치`;
+    $('#instS').textContent = why === 'reg' ? '홈 화면에 앱으로 두면 다음부터 아이콘 하나로 바로 열려요.' : '한 번만 해 두면 다음부터 아이콘 하나로 바로 열려요.';
+    $('#instClose').textContent = why === 'reg' ? '나중에 할게요' : '닫기';
+    /* 아이폰: 지금 주소가 그대로 홈 화면에 담기니 매장 등록을 실어 둔다 */
+    if (isIos && !IS_ADMIN && !CFG.demo) {
+      const me0 = store.get('store'), d0 = store.get('device');
+      if (me0 && d0) try { history.replaceState(null, '', location.pathname + '?wsr=' + encodeURIComponent(JSON.stringify({ d: d0, s: me0.id, n: me0.n, r: me0.r })) + location.hash); } catch (_) {}
+    }
+    draw(); $('#instSheet').hidden = false;
+  };
+  $('#instClose').addEventListener('click', () => { $('#instSheet').hidden = true; });
+  $('#instSheet').addEventListener('click', (e) => { if (e.target.id === 'instSheet') $('#instSheet').hidden = true; });
+  document.addEventListener('click', (e) => { const b = e.target.closest('button[data-inst], [data-inst-go]'); if (b) open(''); });
+  /* 카톡 안 브라우저로 처음 열면 등록 전에 알려 준다 — 거기서 등록하면 크롬에서 다시 골라야 해서 */
+  if ((kind === 'kakao' || kind === 'inapp') && !IS_ADMIN) {
+    const o = out(), w = $('#inappWarn');
+    w.innerHTML = `<b>${kind === 'kakao' ? '카카오톡' : '앱'} 안에서 열렸어요.</b> 크롬(아이폰은 사파리)으로 열고 홈 화면에 설치해 두면 다음부터 바로 열려요.${o ? '<button class="go" type="button" id="regOut">크롬으로 열기</button>' : '<br>오른쪽 아래 <b>···</b> → <b>「Safari로 열기」</b>'}`;
+    w.hidden = false;
+    const rb = $('#regOut'); if (rb) rb.addEventListener('click', () => { location.href = o; });
+  }
+  sync();
+  return { open, standalone, flash, HOME };
+})();
 
 /* ═════════ 대표 화면 ═════════ */
 if (IS_ADMIN) {
@@ -817,6 +992,13 @@ if (IS_ADMIN) {
   $('#cpSkip').addEventListener('click', () => cpDone('skip'));
   $('#cpClose').addEventListener('click', () => { $('#cpSheet').hidden = true; });
   $('#cpSheet').addEventListener('click', (e) => { if (e.target.id === 'cpSheet') $('#cpSheet').hidden = true; });
+  /* 거래처에 설치 안내 보내기 — 휴대폰이면 공유 창(카톡 단톡방으로 바로), 아니면 글 복사 */
+  $('#shareInst').addEventListener('click', async () => {
+    const text = `[월드센스 × KT] 상담 요청 앱 설치 안내\n\n손님 가게 이름과 연락처만 보내면 KT 담당자가 전화드려요. 통화가 끝나면 메가커피 쿠폰도 드려요(한 달 선착순).\n\n① 아래 주소를 눌러 열어요 (카톡 안에서 열리면 화면의 「크롬으로 열기」, 아이폰은 「Safari로 열기」)\n② 처음 한 번 우리 매장을 골라요\n③ 화면 안내대로 「홈 화면에 설치」 — 다음부터 ‘KT 상담’ 아이콘으로 바로 열려요\n\nhttps://kt-synergy.com/ws.html`;
+    if (navigator.share) { try { await navigator.share({ title: '상담 요청 앱 설치 안내', text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(text); toast('안내 글을 복사했어요. 거래처 단톡방에 붙여 넣어 주세요.'); }
+    catch (_) { toast('복사가 안 돼요. 주소 kt-synergy.com/ws.html 을 보내 주세요.'); }
+  });
   $('#leads').addEventListener('click', act);
   $('#cq').addEventListener('click', act);
   $('#leads').addEventListener('change', async (e) => {
@@ -868,6 +1050,7 @@ $('#shYes').addEventListener('click', async () => {
   if (!j.ok) { $('#shTitle').textContent = '연결이 잠깐 안 돼요. 다시 눌러 주세요.'; return; }
   me = { id: pickS.id, n: pickS.n, r: pickS.r }; store.set('store', me);
   $('#sheet').hidden = true; setMe(); openHome();
+  if (!INST.standalone() && !store.get('instAsk')) { store.set('instAsk', 1); setTimeout(() => INST.open('reg'), 700); }
 });
 $('#change').addEventListener('click', openReg);
 

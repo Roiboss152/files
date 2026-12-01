@@ -1,0 +1,18 @@
+{
+  "id": "/ws.html?admin",
+  "name": "상담 관리 · 월드센스 대표",
+  "short_name": "상담 관리",
+  "description": "월드센스 거래처에서 들어온 KT 상담 요청을 보고 관리해요.",
+  "lang": "ko",
+  "start_url": "/ws.html?admin",
+  "scope": "/ws",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F5F7",
+  "theme_color": "#F4F5F7",
+  "icons": [
+    { "src": "/ai/ws_admin_192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/ai/ws_admin_512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/ai/ws_admin_mask_512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
