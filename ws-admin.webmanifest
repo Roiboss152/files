@@ -1,7 +1,7 @@
 {
   "id": "/ws.html?admin",
-  "name": "상담 관리 · 월드센스 대표",
-  "short_name": "상담 관리",
+  "name": "월드센스",
+  "short_name": "월드센스",
   "description": "월드센스 거래처에서 들어온 KT 상담 요청을 보고 관리해요.",
   "lang": "ko",
   "start_url": "/ws.html?admin",

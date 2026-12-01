@@ -1,7 +1,7 @@
 {
   "id": "/ws.html",
-  "name": "KT 상담 요청 · 월드센스",
-  "short_name": "KT 상담",
+  "name": "월드센스",
+  "short_name": "월드센스",
   "description": "손님 가게 이름과 연락처만 보내면 KT 담당자가 전화드려요.",
   "lang": "ko",
   "start_url": "/ws.html",

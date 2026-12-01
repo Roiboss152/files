@@ -12,19 +12,24 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="KT 상담" id="wsAt">
+<meta name="apple-mobile-web-app-title" content="월드센스" id="wsAt">
 <script>
-/* 대표 화면이면 '상담 관리' 앱으로 · 아이폰은 설정 파일을 떼어 지금 주소 그대로 홈 화면에 담기게(매장 등록을 넘겨 주려고) */
+/* 대표 화면이면 대표용 설정 파일(검정 아이콘) · 아이폰은 설정 파일을 떼어 지금 주소 그대로 홈 화면에 담기게(매장 등록을 넘겨 주려고) */
 (function () {
   var a = /[?&]admin\b/.test(location.search) || /^#(demo-)?admin$/.test(location.hash);
   var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   var mf = document.getElementById('wsMf');
-  if (a) { mf.href = '/ws-admin.webmanifest'; document.getElementById('wsTi').href = 'https://kt-synergy.com/ai/ws_admin_180.png'; document.getElementById('wsAt').content = '상담 관리'; document.title = '상담 관리 · 월드센스 × KT'; }
+  if (a) { mf.href = '/ws-admin.webmanifest'; document.getElementById('wsTi').href = 'https://kt-synergy.com/ai/ws_admin_180.png'; document.getElementById('wsAt').content = '월드센스'; document.title = '상담 관리 · 월드센스 × KT'; }
   if (ios) mf.remove();
 })();
 </script>
 <!--
   월드센스 거래처 직원용 KT 상담 요청 화면
+  v1.08 (2026-12-01 사용자 요청 — 대리점주·직원 번호·계약 수량·공지·순위·엑셀, 문지기 v2.52와 짝):
+        홈 화면 앱 이름은 직원·대표 모두 「월드센스」(사용자 요청 — 설정 파일 둘·아이폰 이름·설치 안내 글, 아이콘 그림은 그대로 빨강 상담·검정 관리) ·
+        QR을 찍고 내 휴대폰 번호를 넣으면 등록(같은 번호면 휴대폰을 바꿔도 같은 사람) · 대리점주 코드를 넣으면 대리점주(매장마다 둘까지) ·
+        직원은 매장 안 'n번 직원', 내 쿠폰함 위에 내 실적 · 대리점주는 「우리 매장」(사람별 실적·전체 중 우리 순위·엑셀) · 모두 「공지」(대상 모두/대리점주/직원) ·
+        대표: 계약 수량(하이오더 테이블·로봇·인터넷·TV·모바일·기타) · 「순위」(매장·직원, 영업기회·계약, 기간) · 「공지」(포상 줄·순위는 올리는 순간 굳힘) · 엑셀 받기(매장별·직원별·접수 전체·월별) · 대리점주 해제·코드 바꾸기
   v1.07 (2026-12-01 사용자 요청 — 대리점끼리 서로를 몰라야 한다: 매장 고르기(지역·목록·검색)를 없애고 매장 전용 QR(?j=가입 코드)로만 시작.
         서버는 코드가 맞을 때 그 매장 하나만 답한다(문지기 v2.51) · 대표 매장 탭: 매장마다 QR(링크 보내기·카드 인쇄·QR 새로 만들기) + 지역별 QR 카드 한꺼번에 인쇄(A4 한 장에 8장) ·
         견본 모드 매장 이름을 지어낸 이름으로(공개 저장소) · 전체 설치 안내 보내기 단추는 뺌(링크가 매장마다 달라서))
@@ -218,6 +223,7 @@ nav.tab .ind{position:absolute;top:6px;bottom:6px;left:6px;width:calc(50% - 6px)
 nav.tab button{position:relative;z-index:1;height:48px;border:0;background:none;font-weight:700;font-size:14.5px;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:6px;transition:color .25s}
 nav.tab button svg{width:19px;height:19px}
 nav.tab button[aria-current=true]{color:#fff}
+nav.tab div.t4 button{flex-direction:column;gap:2px;font-size:11.5px;height:52px}nav.tab div.t4 button svg{width:20px;height:20px}
 nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;line-height:18px;padding:0 5px;animation:pop .4s var(--spring)}
 
 /* 대표 화면 */
@@ -304,8 +310,8 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
 .bin.gone{animation:gone .35s var(--ease) forwards}
 .binempty{padding:26px 0;text-align:center;color:var(--mute);font-size:14.5px}
 .binempty i{display:block;font-style:normal;font-size:30px;margin-bottom:6px;animation:bob 3s ease-in-out infinite}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:var(--ink);color:#fff;border-radius:14px;padding:12px 12px 12px 16px;font-size:14.5px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:40;animation:toastIn .35s var(--spring) both;max-width:calc(100% - 32px)}
-.toast button{border:0;background:rgba(255,255,255,.14);color:#fff;font-weight:800;font-size:14px;height:34px;padding:0 12px;border-radius:10px}
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));pointer-events:none;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:var(--ink);color:#fff;border-radius:14px;padding:12px 12px 12px 16px;font-size:14.5px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:40;animation:toastIn .35s var(--spring) both;max-width:calc(100% - 32px)}
+.toast button{pointer-events:auto;border:0;background:rgba(255,255,255,.14);color:#fff;font-weight:800;font-size:14px;height:34px;padding:0 12px;border-radius:10px}
 .toast.out{animation:toastOut .25s ease forwards}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,20px)}}
 @keyframes toastOut{to{opacity:0;transform:translate(-50%,20px)}}
@@ -360,6 +366,41 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
 .qrbox{width:220px;height:220px;margin:4px auto 10px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:16px;animation:pop .4s var(--spring) both}
 .qrbox svg{display:block;width:100%;height:100%}
 .qrlink{text-align:center;font-size:12.5px!important;color:var(--mute);word-break:break-all;margin:0 0 14px!important}
+/* v1.08 — 대리점주·공지·순위 */
+.hint{font-size:12.5px!important;color:var(--faint)!important;margin:-8px 2px 10px!important}
+.linkbtn{border:0;background:none;padding:2px 0;color:var(--mute);font-weight:700;font-size:13.5px;text-decoration:underline;text-underline-offset:3px}
+.seg.s5{grid-template-columns:repeat(5,1fr)}.seg.s5 .ind{width:calc((100% - 8px)/5)}.seg.s5 button{font-size:14px}
+.seg.s3{grid-template-columns:repeat(3,1fr)}
+.flsep{flex:none;width:1px;background:var(--line);margin:4px 2px}
+.dates{display:flex;align-items:center;gap:8px;margin:0 0 6px}.dates input{flex:1;min-width:0;height:42px;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;font:600 14px Pretendard,system-ui,sans-serif;background:#fff}
+.rk{background:#fff;border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.rkr{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line);animation:rise .3s var(--ease) both}
+.rkr:first-child{border-top:0}
+.rkr .k{flex:none;width:34px;height:34px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-weight:800;font-size:15px;color:var(--ink)}
+.rkr.k1 .k{background:#FFE7A3;color:#7A5200}.rkr.k2 .k{background:#E6E9EE;color:#3E4652}.rkr.k3 .k{background:#F6D9C4;color:#7A3F12}
+.rkr .t{flex:1;min-width:0}.rkr .t b{display:block;font-size:15.5px;line-height:1.35;color:var(--ink);word-break:keep-all}.rkr .t small{font-size:12.5px;color:var(--mute)}
+.rkr .v{flex:none;text-align:right;font-size:13px;color:var(--mute)}.rkr .v b{display:block;font-size:17px;color:var(--ink);font-weight:800}
+.rkr.me{background:var(--red-s)}.rkr.me .t b::after{content:' · 우리';color:var(--red);font-size:12.5px}.rkr.me.mi .t b::after{content:' · 나'}
+.rkr.pz .t small::after{content:attr(data-pz);display:block;color:var(--red-d);font-weight:700}
+.nt{background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-bottom:12px;animation:rise .35s var(--ease) both}
+.nt h3{margin:0 0 4px;font-size:18px;color:var(--ink)}.nt .when{font-size:12.5px;color:var(--faint);margin-bottom:10px}
+.nt .body{white-space:pre-wrap;font-size:15px;color:var(--txt);margin:0 0 12px}
+.nt .pz{background:var(--amber);border-radius:var(--r2);padding:10px 14px;margin:0 0 12px}.nt .pz div{display:flex;gap:10px;padding:3px 0;font-size:14.5px;color:#5c3c00}.nt .pz b{flex:none;min-width:52px}
+.nt .rk{box-shadow:none;border:1px solid var(--line)}.nt .rkcap{font-size:12.5px;color:var(--mute);margin:0 0 6px}
+.nt .tools{display:flex;gap:8px;margin-top:12px}.nt .tools button{flex:1;height:38px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-weight:700;font-size:13.5px}
+.nt.off{opacity:.55}.nt .aud{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--mute);margin-left:6px;vertical-align:2px}
+.ta{height:auto!important;min-height:120px;padding:12px 16px!important;line-height:1.5;resize:vertical;font-weight:500!important;font-size:15.5px!important}
+.tg{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--ink);margin:4px 0 6px}.tg input{width:20px;height:20px;accent-color:var(--red)}
+.pzr{display:flex;gap:6px;margin-bottom:6px}.pzr input{height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;font:600 14.5px Pretendard,system-ui,sans-serif}.pzr input:first-child{width:76px;flex:none}.pzr input:nth-child(2){flex:1;min-width:0}.pzr button{flex:none;width:40px;border:0;background:var(--soft);border-radius:10px;font-size:16px}
+.qty{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:0 0 14px}
+.qty div{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--soft);border-radius:12px;padding:4px 4px 4px 12px;font-size:13.5px;font-weight:600}
+.qty button{width:32px;height:32px;border:0;border-radius:9px;background:#fff;font-weight:800;font-size:17px;color:var(--ink)}
+.qty i{font-style:normal;min-width:24px;text-align:center;font-weight:800;color:var(--ink)}
+.mystat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
+.mystat div{background:#fff;border-radius:var(--r2);box-shadow:var(--sh);padding:12px 10px;text-align:center;font-size:12.5px;color:var(--mute);animation:pop .4s var(--spring) both}
+.mystat b{display:block;font-size:22px;color:var(--ink);font-weight:800}
+.qrmem{display:flex;align-items:center;justify-content:center;gap:10px;font-size:13.5px;color:var(--mute);margin:-6px 0 14px}
+.qrmem button{height:32px;padding:0 10px;border:1.5px solid var(--line);border-radius:9px;background:#fff;font-weight:700;font-size:12.5px;color:var(--red-d)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
@@ -368,7 +409,7 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
 <div class="demo" id="demoBar" hidden>견본 화면입니다. 실제로 보내지지 않아요 · <a href="#" id="demoSwap"></a></div>
 <main>
   <header class="top">
-    <div class="brand">월드센스 <em>×</em> KT<span class="ver">v1.07</span></div>
+    <div class="brand">월드센스 <em>×</em> KT<span class="ver">v1.08</span></div>
     <div class="chip" id="cpChip" hidden>☕ <b id="cpLeft">0</b>잔 남음</div>
   </header>
 
@@ -393,7 +434,7 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
   <!-- ② 상담 요청 -->
   <section id="home" hidden>
     <div class="st">
-      <div class="who" id="who"><b id="meName"></b> 직원 · <button type="button" id="change">매장 바꾸기</button></div>
+      <div class="who" id="who"><b id="meName"></b> <span id="meWho">직원</span> · <button type="button" id="change">매장 바꾸기</button></div>
       <h1>KT 상담 요청</h1>
       <p class="sub">필요해 보이는 가게, 이름이랑 연락처만 보내 주세요.</p>
       <div class="prods" aria-label="상담할 수 있는 것">
@@ -442,8 +483,30 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
   <section id="box" hidden>
     <h1>내 쿠폰함</h1>
     <p class="sub">내가 보낸 요청이 어떻게 됐는지, 쿠폰이 왔는지 여기서 봐요.</p>
+    <div class="mystat" id="myStat" hidden></div>
     <div id="cpns"></div>
     <button type="button" class="instline" data-inst hidden><img src="https://kt-synergy.com/ai/ws_icon_192.png" alt="">홈 화면에 앱으로 설치하기</button>
+  </section>
+
+  <!-- ⑥ 공지 (v1.08) -->
+  <section id="note" hidden>
+    <h1>공지</h1>
+    <p class="sub">월드센스 대표님이 올린 소식과 포상 순위예요.</p>
+    <div id="notes"></div>
+  </section>
+
+  <!-- ⑦ 우리 매장 — 대리점주만 (v1.08) -->
+  <section id="mine" hidden>
+    <h1>우리 매장</h1>
+    <p class="sub">직원별로 누가 영업기회를 많이 보냈는지 봐요.</p>
+    <div class="seg s3" id="mper"><span class="ind"></span>
+      <button type="button" data-pr="m" aria-current="true">이번 달</button>
+      <button type="button" data-pr="pm" aria-current="false">지난 달</button>
+      <button type="button" data-pr="all" aria-current="false">전체</button>
+    </div>
+    <p class="say2" id="mSum"></p>
+    <div id="mRows"></div>
+    <button type="button" class="ghost" id="mXls" style="margin-top:14px">📥 우리 매장 엑셀 받기</button>
   </section>
 
   <!-- ⑤ 대표 화면 -->
@@ -454,18 +517,20 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
       <div class="card"><input class="inp" type="password" id="pinIn" inputmode="numeric" maxlength="12" placeholder="관리 번호" style="margin-bottom:12px">
         <button class="go" type="button" id="pinGo">들어가기</button>
         <p class="msg" id="pinMsg"></p></div>
-      <button type="button" class="instline" data-inst hidden><img src="https://kt-synergy.com/ai/ws_admin_192.png" alt="">홈 화면에 ‘상담 관리’ 앱 설치하기</button>
+      <button type="button" class="instline" data-inst hidden><img src="https://kt-synergy.com/ai/ws_admin_192.png" alt="">홈 화면에 ‘월드센스’ 앱 설치하기</button>
     </div>
     <div id="adm" hidden>
       <div class="ahead"><h1>상담 요청</h1>
         <button type="button" class="binbtn" id="binGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>휴지통 <b id="binN">0</b></button></div>
       <p class="say2" id="sum"></p>
-      <div class="seg" id="atab"><span class="ind"></span>
+      <div class="seg s5" id="atab"><span class="ind"></span>
         <button type="button" data-t="leads" aria-current="true">접수</button>
         <button type="button" data-t="shops" aria-current="false">매장</button>
         <button type="button" data-t="coupon" aria-current="false">쿠폰</button>
+        <button type="button" data-t="rank" aria-current="false">순위</button>
+        <button type="button" data-t="notice" aria-current="false">공지</button>
       </div>
-      <div class="push" data-inst hidden><span>홈 화면에 ‘상담 관리’ 앱으로 두면 아이콘 하나로 바로 열려요</span><button type="button" data-inst-go>설치 방법</button></div>
+      <div class="push" data-inst hidden><span>홈 화면에 ‘월드센스’ 앱으로 두면 아이콘 하나로 바로 열려요</span><button type="button" data-inst-go>설치 방법</button></div>
       <div class="push" id="pushRow" hidden><span id="pushTxt"></span><button type="button" id="pushGo">이 휴대폰으로 알림 받기</button></div>
 
       <div data-p="leads">
@@ -492,6 +557,23 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
         <p class="note">매장마다 QR이 달라요. 링크는 단톡방이 아니라 그 매장에만 보내 주세요. 다른 매장으로 옮긴 직원은 새 매장 QR을 찍으면 돼요.</p>
       </div>
 
+      <div data-p="rank" hidden>
+        <div class="fl" id="rkOf"><button type="button" data-v="store" aria-pressed="true">매장 순위</button><button type="button" data-v="staff" aria-pressed="false">직원 순위</button>
+          <span class="flsep"></span><button type="button" data-b="lead" aria-pressed="true">영업기회</button><button type="button" data-b="win" aria-pressed="false">계약</button></div>
+        <div class="fl" id="rkPer" style="padding-top:0"><button type="button" data-pr="m" aria-pressed="true">이번 달</button><button type="button" data-pr="pm" aria-pressed="false">지난 달</button><button type="button" data-pr="all" aria-pressed="false">전체</button><button type="button" data-pr="cus" aria-pressed="false">직접</button></div>
+        <div class="dates" id="rkDates" hidden><input type="date" id="rkP0"><span>~</span><input type="date" id="rkP1"></div>
+        <p class="say2" id="rkSum"></p>
+        <div class="rk" id="rkRows"></div>
+        <button type="button" class="ghost" id="rkMore" hidden style="margin-top:10px">더 보기</button>
+        <button type="button" class="go" id="xlsGo" style="margin-top:14px">📥 엑셀 받기 (매장별·직원별·접수 전체·월별)</button>
+      </div>
+
+      <div data-p="notice" hidden>
+        <button type="button" class="go" id="ntNew" style="margin-top:14px">＋ 새 공지 쓰기</button>
+        <div id="ntList" style="margin-top:14px"></div>
+        <div class="push"><span>대리점주 코드 <b id="bossNow"></b> — QR을 찍고 이 코드를 넣으면 대리점주가 돼요</span><button type="button" id="bossGo">바꾸기</button></div>
+      </div>
+
       <div data-p="coupon" hidden>
         <p class="say2" id="cpSum" style="margin-top:14px"></p>
         <p class="note" style="text-align:left;margin:0 2px 12px">통화해서 실제 상담인지 확인한 건만 보내 주세요. 같은 연락처로 다시 들어온 요청은 앱이 미리 걸러 내요.</p>
@@ -501,14 +583,19 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
   </section>
 </main>
 
-<nav class="tab" id="tab" hidden><div><span class="ind" id="tabInd"></span>
+<nav class="tab" id="tab" hidden><div id="tabIn"><span class="ind" id="tabInd"></span>
   <button type="button" data-go="home" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.5-4.5L16 5a2.1 2.1 0 0 1 3 3L8.5 18.5z"/></svg>상담 요청</button>
   <button type="button" data-go="box" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/><path d="M14 8v12" stroke-dasharray="2 2"/></svg>내 쿠폰함<span class="dot" id="cpDot" hidden></span></button>
 </div></nav>
 
 <div class="sheet" id="sheet" hidden><div>
   <h3 id="shTitle"></h3>
-  <p>이 휴대폰에서 보낸 상담 요청이 이 매장 이름으로 들어가요. 다른 매장으로 옮기면 그 매장 QR을 찍으면 돼요.</p>
+  <p id="shSub">이 휴대폰에서 보낸 상담 요청이 이 매장 이름으로 들어가요. 다른 매장으로 옮기면 그 매장 QR을 찍으면 돼요.</p>
+  <label class="field" style="display:block"><span class="lab">내 휴대폰 번호</span><input class="inp" id="shTel" type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" autocomplete="tel"></label>
+  <p class="hint">직원을 구분하는 데만 써요. 대리점주에게는 뒤 네 자리만 보여요.</p>
+  <button type="button" class="linkbtn" id="shBossT">대리점주이신가요?</button>
+  <div id="shBossBox" hidden><label class="field" style="display:block;margin-top:10px"><span class="lab">대리점주 코드</span><input class="inp" id="shBoss" type="password" inputmode="numeric" maxlength="8" placeholder="대리점주만 넣어 주세요"></label></div>
+  <p class="msg" id="shMsg"></p>
   <div class="two"><button class="ghost" type="button" id="shNo">아니에요</button><button class="go" type="button" id="shYes">맞아요</button></div>
 </div></div>
 
@@ -536,9 +623,31 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
   <p id="qrSub">이 매장 전용 QR이에요. 링크는 이 매장에만 보내 주세요.</p>
   <div class="qrbox" id="qrBox"></div>
   <p class="qrlink" id="qrLink"></p>
+  <div class="qrmem" id="qrMem"></div>
   <div class="two"><button class="ghost" type="button" id="qrPrint">카드 인쇄</button><button class="go" type="button" id="qrShare">링크 보내기</button></div>
   <button type="button" class="skip" id="qrNew">QR 새로 만들기 (예전 QR·링크는 못 쓰게 돼요)</button>
   <button class="ghost" type="button" id="qrClose" style="margin-top:10px">닫기</button>
+</div></div>
+<div class="sheet" id="ntSheet" hidden><div>
+  <h3 id="ntH">새 공지</h3>
+  <span class="lab">누구에게</span>
+  <div class="fl" id="ntAud" style="padding-top:0"><button type="button" data-v="all" aria-pressed="true">모두</button><button type="button" data-v="o" aria-pressed="false">대리점주만</button><button type="button" data-v="s" aria-pressed="false">직원만</button></div>
+  <label class="field" style="display:block"><span class="lab">제목</span><input class="inp" id="ntTitle" maxlength="80" placeholder="예) 12월 영업기회 포상 안내"></label>
+  <label class="field" style="display:block"><span class="lab">내용</span><textarea class="inp ta" id="ntBody" maxlength="4000" placeholder="알릴 내용을 자유롭게 써 주세요."></textarea></label>
+  <label class="tg"><input type="checkbox" id="ntRk"> 순위 붙이기</label>
+  <div id="ntRkBox" hidden>
+    <div class="fl" id="ntOf" style="padding-top:8px"><button type="button" data-v="store" aria-pressed="true">매장 순위</button><button type="button" data-v="staff" aria-pressed="false">직원 순위</button>
+      <span class="flsep"></span><button type="button" data-b="lead" aria-pressed="true">영업기회</button><button type="button" data-b="win" aria-pressed="false">계약</button></div>
+    <div class="fl" id="ntPer" style="padding-top:0"><button type="button" data-pr="m" aria-pressed="true">이번 달</button><button type="button" data-pr="pm" aria-pressed="false">지난 달</button><button type="button" data-pr="all" aria-pressed="false">전체</button><button type="button" data-pr="cus" aria-pressed="false">직접</button></div>
+    <div class="dates" id="ntDates" hidden><input type="date" id="ntP0"><span>~</span><input type="date" id="ntP1"></div>
+    <label class="field" style="display:flex;align-items:center;gap:10px"><span class="lab" style="margin:0">몇 위까지</span><input class="inp" id="ntTop" type="number" min="1" max="1000" value="10" style="width:110px;height:46px"><span class="lab" style="margin:0">위</span></label>
+    <span class="lab">포상 (줄마다 순위와 포상)</span>
+    <div id="ntPz"></div>
+    <button type="button" class="linkbtn" id="ntPzAdd">＋ 한 줄 더하기</button>
+    <p class="hint">순위는 올리는 순간 그대로 굳어요. 나중에 접수가 바뀌어도 발표한 순위는 그대로이고, 바꾸려면 「순위 다시 집계」를 눌러요.</p>
+  </div>
+  <p class="msg" id="ntMsg"></p>
+  <div class="two"><button class="ghost" type="button" id="ntClose">닫기</button><button class="go" type="button" id="ntSave">올리기</button></div>
 </div></div>
 <div class="sheet" id="instSheet" hidden><div>
   <div class="ihead"><img id="instIco" src="https://kt-synergy.com/ai/ws_icon_192.png" alt=""><div><h3 id="instT">홈 화면에 앱으로 설치</h3><p id="instS">다음부터는 아이콘 하나로 바로 열려요.</p></div></div>
@@ -566,6 +675,57 @@ const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const telFmt = (d) => { d = String(d || '').replace(/\D/g, '').slice(0, 11); return d.length < 4 ? d : d.length < 8 ? `${d.slice(0, 3)}-${d.slice(3)}` : `${d.slice(0, 3)}-${d.slice(3, d.length - 4)}-${d.slice(-4)}`; };
 const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); if (m < 1) return '방금'; if (m < 60) return `${m}분 전`; const h = Math.round(m / 60); if (h < 24) return `${h}시간 전`; return `${Math.round(h / 24)}일 전`; };
 const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+/* ── v1.08 공통: 계약 수량 · 사람 이름표 · 기간 · 순위 · 공지 · 엑셀 ── */
+const QTY = [['ho', '하이오더 테이블'], ['rb', '로봇'], ['net', '인터넷'], ['tv', 'TV'], ['mob', '모바일'], ['etc', '기타']];
+const whoTxt = (ro, no) => ro === 'o' ? '대리점주' : (no ? `${no}번 직원` : '직원');
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const perOf = (k) => { const n = new Date(); if (k === 'm') return [ymd(new Date(n.getFullYear(), n.getMonth(), 1)), ymd(new Date(n.getFullYear(), n.getMonth() + 1, 0))]; if (k === 'pm') return [ymd(new Date(n.getFullYear(), n.getMonth() - 1, 1)), ymd(new Date(n.getFullYear(), n.getMonth(), 0))]; return ['', '']; };
+const perTxt = (p0, p1) => !p0 && !p1 ? '전체 기간' : `${(p0 || '처음').replace(/-/g, '.')} ~ ${(p1 || '지금').replace(/-/g, '.')}`;
+const qtySum = (L) => { const o = {}; QTY.forEach(([k]) => { o[k] = 0; }); L.forEach((x) => { if (x.st !== '계약') return; QTY.forEach(([k]) => { o[k] += Number((x.qty || {})[k] || 0); }); }); return o; };
+/* 순위 — 같은 실적은 같은 순위(1·2·2·4). L: 접수 [{d, store, mem, dno, role, st}] */
+const rankRows = (L, rk, basis, p0, p1, S, topn) => {
+  const a = p0 || '0000-00-00', z = p1 || '9999-12-31', nm = {}; (S || []).forEach((s) => { nm[s.id] = s; });
+  const g = {};
+  L.forEach((x) => {
+    const d = String(x.d || '').slice(0, 10); if (d < a || d > z) return; if (rk === 'staff' && !x.mem) return;
+    const k = rk === 'staff' ? x.store + '|' + x.mem : x.store;
+    const o = g[k] || (g[k] = { id: x.store, nm: (nm[x.store] || {}).n || '', r: (nm[x.store] || {}).r || '', c: 0, w: 0, ...(rk === 'staff' ? { mem: x.mem, no: 0, ro: 's' } : {}) });
+    o.c++; if (x.st === '계약') o.w++;
+    if (rk === 'staff') { o.no = Math.max(o.no, x.dno || 0); if (x.role === 'o') o.ro = 'o'; }
+  });
+  const R = Object.values(g).sort((p, q) => basis === 'win' ? q.w - p.w || q.c - p.c : q.c - p.c || q.w - p.w);
+  let prev = null, k = 0; R.forEach((x, i) => { const v = basis === 'win' ? x.w + '|' + x.c : x.c + '|' + x.w; if (v !== prev) { k = i + 1; prev = v; } x.k = k; });
+  return topn ? R.slice(0, topn) : R;
+};
+const rkRow = (x, i, o) => `<div class="rkr k${x.k}${o.me && o.me(x) ? ' me' : ''}" style="animation-delay:${Math.min(i, 12) * 0.03}s"><span class="k">${x.k}</span>
+  <span class="t"><b>${esc(x.nm)}${o.staff ? ' · ' + esc(whoTxt(x.ro, x.no)) : ''}</b><small>${esc(x.r)}${o.t4 && o.t4(x) ? ' · 뒤 ' + esc(o.t4(x)) : ''}</small></span>
+  <span class="v"><b>${o.basis === 'win' ? x.w : x.c}</b>${o.basis === 'win' ? `계약 · 기회 ${x.c}` : `영업기회 · 계약 ${x.w}`}</span></div>`;
+const AUD = { all: '모두', o: '대리점주', s: '직원' };
+const noteHtml = (n, o) => `<div class="nt${n.on1 === 0 ? ' off' : ''}" data-nid="${esc(n.id)}">
+  <h3>${esc(n.title)}${o.admin ? `<span class="aud">${AUD[n.aud] || '모두'}에게${n.on1 === 0 ? ' · 내림' : ''}</span>` : ''}</h3>
+  <div class="when">${esc(String(n.upd || '').slice(0, 16))}</div>
+  ${n.body ? `<p class="body">${esc(n.body)}</p>` : ''}
+  ${(n.prizes || []).length ? `<div class="pz">${n.prizes.map((p) => `<div><b>${esc(p[0])}</b><span>${esc(p[1])}</span></div>`).join('')}</div>` : ''}
+  ${n.rk ? `<p class="rkcap">${n.rk === 'staff' ? '직원' : '매장'} ${n.basis === 'win' ? '계약' : '영업기회'} 순위 · ${perTxt(n.p0, n.p1)} · ${esc(String(n.snap_at || '').slice(5, 16).replace('-', '/'))} 기준</p>
+    <div class="rk">${(n.snap || []).map((x, i) => rkRow(x, i, { basis: n.basis, staff: n.rk === 'staff', me: o.me })).join('') || '<p class="empty">아직 실적이 없어요.</p>'}</div>` : ''}
+  ${o.admin ? `<div class="tools"><button type="button" data-ne>고치기</button>${n.rk ? '<button type="button" data-nr>순위 다시 집계</button>' : ''}<button type="button" data-no>${n.on1 === 0 ? '다시 올리기' : '내리기'}</button><button type="button" data-nd>지우기</button></div>` : ''}
+</div>`;
+let xlsxLib = null;
+const needXlsx = () => xlsxLib || (xlsxLib = new Promise((ok, no) => {
+  if (window.XLSX) { ok(window.XLSX); return; }
+  const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+  sc.onload = () => ok(window.XLSX); sc.onerror = () => { xlsxLib = null; no(new Error('xlsx')); }; document.head.appendChild(sc);
+}));
+const saveXlsx = async (file, sheets) => {
+  const X = await needXlsx(), wb = X.utils.book_new();
+  sheets.forEach((sh) => {
+    const ws = X.utils.aoa_to_sheet(sh.rows);
+    ws['!cols'] = sh.rows[0].map((h, i) => ({ wch: (sh.w && sh.w[i]) || Math.max(8, String(h).length * 2 + 2) }));
+    if (sh.rows.length > 1) ws['!autofilter'] = { ref: X.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: sh.rows.length - 1, c: sh.rows[0].length - 1 } }) };
+    X.utils.book_append_sheet(wb, ws, sh.name);
+  });
+  X.writeFile(wb, file);
+};
 const PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
 
 /* 눌렀을 때 물결 */
@@ -609,38 +769,85 @@ const DEMO = (() => {
     ['인천', '견본주방 마(남동)'], ['인천', '견본주방 바(부평)'], ['서울', '견본주방 사(중구)'], ['서울', '견본주방 아(성동)'],
     ['부산', '견본주방 자(부산)'], ['제주', '견본주방 차(제주)']
   ].map(([r, n], i) => ({ id: 'd' + (i + 1), r, n, jc: 'DEMO' + String(i + 1).padStart(2, '0') }));
-  const H = 3600000, now = Date.now();
-  const dev = { d1: 2, d2: 1, d5: 3, d6: 1, d7: 2 };
+  const H = 3600000, now = Date.now(), dstr = (t) => new Date(t).toISOString().slice(0, 16).replace('T', ' ');
+  let boss = '6686', mid = 20, nid = 3;
+  const MEM = [[1, 'd5', 'o', 0], [2, 'd5', 's', 1], [3, 'd5', 's', 2], [4, 'd5', 's', 3], [5, 'd2', 's', 1], [6, 'd1', 's', 1], [7, 'd1', 's', 2], [8, 'd6', 'o', 0], [9, 'd7', 's', 1]]
+    .map(([id, store, role, no]) => ({ id, store, role, no, tel: '0100000' + String(1000 + id), at: '2026-11-2' + (id % 9) }));
+  const mk = (id, h, mem, stage, shop, st, cp, prod, qty) => { const m = MEM.find((x) => x.id === mem); return { id: 'l' + id, t: now - h * H, d: dstr(now - h * H), s: m.store, stage, shop, tel: '0100000' + (2000 + id), st, cp, prod, memo: '', mem, no: m.no, ro: m.role, qty }; };
   const L = [
-    { id: 'l1', t: now - 12 * 60000, s: 'd5', stage: '오픈 준비 중', shop: '순대국 ○○집', tel: '01000001111', st: '새로 온', cp: '', prod: [], memo: '' },
-    { id: 'l2', t: now - 2 * H, s: 'd2', stage: '영업 중', shop: '○○닭갈비', tel: '01000002222', st: '새로 온', cp: '', prod: [], memo: '' },
-    { id: 'l3', t: now - 26 * H, s: 'd5', stage: '오픈 준비 중', shop: '○○포차', tel: '01000003333', st: '상담 중', cp: 'sent', prod: ['하이오더'], memo: '' },
-    { id: 'l4', t: now - 50 * H, s: 'd6', stage: '영업 중', shop: '○○반점', tel: '01000004444', st: '계약', cp: 'sent', prod: ['하이오더', 'KT 유·무선'], memo: '인터넷+TV' },
-    { id: 'l5', t: now - 74 * H, s: 'd7', stage: '영업 중', shop: '○○분식', tel: '01000005555', st: '불발', cp: 'sent', prod: [], memo: '' },
-    { id: 'l6', t: now - 5 * H, s: 'd1', stage: '오픈 준비 중', shop: '○○고깃집', tel: '01000006666', st: '상담 중', cp: '', prod: [], memo: '' }
+    mk(1, 0.2, 4, '오픈 준비 중', '순대국 ○○집', '새로 온', '', [], {}),
+    mk(2, 2, 5, '영업 중', '○○닭갈비', '새로 온', '', [], {}),
+    mk(3, 26, 2, '오픈 준비 중', '○○포차', '상담 중', 'sent', ['하이오더'], {}),
+    mk(4, 50, 8, '영업 중', '○○반점', '계약', 'sent', ['하이오더', 'KT 유·무선'], { ho: 12, net: 1, tv: 1 }),
+    mk(5, 74, 9, '영업 중', '○○분식', '불발', 'sent', [], {}),
+    mk(6, 5, 6, '오픈 준비 중', '○○고깃집', '상담 중', '', [], {}),
+    mk(7, 30, 4, '영업 중', '○○횟집', '계약', 'sent', ['하이오더'], { ho: 20, mob: 2 }),
+    mk(8, 40, 4, '오픈 준비 중', '○○카페', '계약', 'sent', ['하이오더', '로봇'], { ho: 8, rb: 1 }),
+    mk(9, 60, 3, '영업 중', '○○곱창', '상담 중', '', [], {}),
+    mk(10, 90, 2, '영업 중', '○○국밥', '계약', 'sent', ['KT 유·무선'], { net: 2, mob: 3 })
   ];
-  const mine = [], T = [];
-  const wait = (v) => new Promise((ok) => setTimeout(() => ok(v), 450));
+  const T = [], mine = [];
+  const NOTES = [{ id: 1, ts: now - 20 * H, upd: dstr(now - 20 * H), aud: 'o', title: '12월 영업기회 포상 안내', body: '이번 달 영업기회를 가장 많이 보내 주신 매장에 포상을 드립니다.\n순위는 매달 말일 기준으로 다시 알려 드려요.', rk: 'store', basis: 'lead', p0: '', p1: '', topn: 10, prizes: [['1위', '회식비 100만 원'], ['2위', '회식비 50만 원'], ['3위', '회식비 30만 원']], snap: [], snap_at: dstr(now - 20 * H), on1: 1 },
+    { id: 2, ts: now - 3 * H, upd: dstr(now - 3 * H), aud: 'all', title: '연말 상담 요청 이벤트', body: '12월에 보낸 상담 요청은 모두 커피 쿠폰을 드려요. 손님께 "KT 담당자가 전화드릴 거예요"라고 꼭 말씀해 주세요.', rk: '', basis: 'lead', p0: '', p1: '', topn: 10, prizes: [], snap: [], snap_at: '', on1: 1 }];
+  const rep = () => L.filter((x) => !x.del).map((x) => ({ id: x.id, d: x.d, store: x.s, mem: x.mem, dno: x.no, role: x.ro, stage: x.stage, shop: x.shop, tel: x.tel, st: x.st, cp: x.cp, prod: x.prod, qty: x.qty, memo: x.memo }));
+  NOTES[0].snap = rankRows(rep(), 'store', 'lead', '', '', S, 10);
+  let me = null;
+  const wait = (v) => new Promise((ok) => setTimeout(() => ok(v), 350));
+  const byCode = (c) => S.find((y) => y.jc === String(c || '').toUpperCase());
+  const joinMem = (store, tel, bc) => {
+    let m = MEM.find((x) => x.store === store && x.tel === tel);
+    if (bc && MEM.filter((x) => x.store === store && x.role === 'o' && x.tel !== tel).length >= 2) return { err: '이 매장 대리점주가 이미 두 분 등록돼 있어요.' };
+    if (m) { if (bc) m.role = 'o'; return m; }
+    m = { id: ++mid, store, tel, role: bc ? 'o' : 's', no: bc ? 0 : Math.max(0, ...MEM.filter((x) => x.store === store).map((x) => x.no)) + 1, at: ymd(new Date()) }; MEM.push(m); return m;
+  };
+  const regIn = (store, b) => {
+    const tel = String(b.tel || '').replace(/\D/g, '');
+    if (!/^01\d{8,9}$/.test(tel)) return { ok: false, tel: true, error: '휴대폰 번호를 다시 확인해 주세요.' };
+    if (b.boss && b.boss !== boss) return { ok: false, boss: true, error: '대리점주 코드가 맞지 않아요. 직원이면 칸을 비워 두세요.' };
+    const m = joinMem(store, tel, Boolean(b.boss)); if (m.err) return { ok: false, error: m.err };
+    me = { store, mem: m.id }; return { ok: true, no: m.no, role: m.role, mem: m.id };
+  };
   return {
-    join: (b) => { const x = S.find((y) => y.jc === String(b.code || '').toUpperCase()); return wait(x ? { ok: true, store: { id: x.id, n: x.n, r: x.r } } : { ok: false, bad: true, error: 'QR이 맞지 않아요. 매장에 붙은 새 QR을 찍어 주세요.' }); },
-    register: (b) => { const x = S.find((y) => y.jc === String(b.code || '').toUpperCase()); if (!x) return wait({ ok: false, bad: true }); dev[x.id] = (dev[x.id] || 0) + 1; return wait({ ok: true }); },
-    recode: (b) => { const x = S.find((y) => y.id === b.id); if (!x) return wait({ ok: false }); x.jc = 'DEMO' + Math.random().toString(36).slice(2, 4).toUpperCase(); return wait({ ok: true, jc: x.jc }); },
+    join: (b) => { const x = byCode(b.code); return wait(x ? { ok: true, store: { id: x.id, n: x.n, r: x.r } } : { ok: false, bad: true, error: 'QR이 맞지 않아요. 매장에 붙은 새 QR을 찍어 주세요.' }); },
+    register: (b) => { const x = byCode(b.code); return wait(x ? regIn(x.id, b) : { ok: false, bad: true }); },
+    me: () => { if (!me) return wait({ ok: false, rereg: true }); const m = MEM.find((x) => x.id === me.mem), s0 = S.find((x) => x.id === me.store); return wait({ ok: true, store: { id: s0.id, n: s0.n, r: s0.r }, needtel: !m, no: m ? m.no : 0, role: m ? m.role : 's', mem: m ? m.id : 0, t4: m ? m.tel.slice(-4) : '' }); },
+    bind: (b) => wait(me ? regIn(me.store, b) : { ok: false, rereg: true }),
     quota: () => wait({ ok: true, used: L.length + 30, limit: CFG.limit }),
     submit: (b) => {
       if (L.some((x) => x.tel === b.tel)) return wait({ ok: false, dup: true });
-      const x = { id: 'l' + (L.length + 1), t: Date.now(), s: b.store, stage: b.stage, shop: b.shop, tel: b.tel, st: '새로 온', cp: '', prod: [], memo: '' };
+      const m = MEM.find((x) => me && x.id === me.mem); if (!m) return wait({ ok: false, needtel: true });
+      const x = { id: 'l' + (L.length + 1), t: Date.now(), d: dstr(Date.now()), s: m.store, stage: b.stage, shop: b.shop, tel: b.tel, st: '새로 온', cp: '', prod: [], memo: '', mem: m.id, no: m.no, ro: m.role, qty: {} };
       L.unshift(x); mine.unshift(x);
       return wait({ ok: true, no: L.length + 30, limit: CFG.limit });
     },
     pushSub: () => wait({ ok: true }),
-    coupons: () => wait({ ok: true, list: [
-      ...mine.map((x) => ({ shop: x.shop, t: x.t, st: x.st, state: x.cp === 'sent' ? 'ready' : 'wait' })),
-      { shop: '○○반점(견본)', t: now - 50 * H, st: '계약', state: 'ready', name: '메가커피 아메리카노', until: '2026-12-31' },
-      { shop: '○○포차(견본)', t: now - 26 * H, st: '상담 중', state: 'wait' }
-    ] }),
+    coupons: () => {
+      const M = me ? L.filter((x) => x.mem === me.mem) : [], mo = ymd(new Date()).slice(0, 7);
+      return wait({ ok: true, stat: { n: M.length, w: M.filter((x) => x.st === '계약').length, mn: M.filter((x) => x.d.startsWith(mo)).length, mw: M.filter((x) => x.d.startsWith(mo) && x.st === '계약').length },
+        list: M.map((x) => ({ shop: x.shop, t: x.t, st: x.st, state: x.cp === 'sent' ? 'ready' : 'wait', name: x.cp === 'sent' ? '메가커피 아메리카노' : '', until: x.cp === 'sent' ? '2026-12-31' : '' })) });
+    },
+    notes: () => { const m = MEM.find((x) => me && x.id === me.mem), ro = m && m.role === 'o' ? 'o' : 's'; return wait({ ok: true, notes: NOTES.filter((n) => n.on1 && (n.aud === 'all' || n.aud === ro)), store: me ? me.store : '', mem: me ? me.mem : 0 }); },
+    mystore: (b) => {
+      const R = rep(), a = b.p0 || '0000', z = b.p1 || '9999', st = me.store, inP = (x) => x.d.slice(0, 10) >= a && x.d.slice(0, 10) <= z;
+      const rk = (basis) => { const X = rankRows(R, 'store', basis, b.p0, b.p1, S), f = X.find((x) => x.id === st); return { k: f ? f.k : 0, of: X.length }; };
+      return wait({ ok: true, mems: MEM.filter((x) => x.store === st).map((x) => ({ id: x.id, no: x.no, role: x.role, t4: x.tel.slice(-4), at: x.at })), leads: R.filter((x) => x.store === st && inP(x)), rank: { lead: rk('lead'), win: rk('win') } });
+    },
     login: (b) => wait(b.pin ? { ok: true, key: 'demo' } : { ok: false }),
     purge: (b) => { if (b.all) T.length = 0; else { const i = T.findIndex((y) => y.id === b.id); if (i >= 0) T.splice(i, 1); } return wait({ ok: true }); },
-    admin: () => wait({ ok: true, leads: L.filter((x) => !x.del), trash: T, stores: S, dev, limit: CFG.limit, month: L.length + 30, prods: ['하이오더', '로봇', 'KT 유·무선'], push: 0, vapid: '' }),
+    recode: (b) => { const x = S.find((y) => y.id === b.id); if (!x) return wait({ ok: false }); x.jc = 'DEMO' + Math.random().toString(36).slice(2, 4).toUpperCase(); return wait({ ok: true, jc: x.jc }); },
+    admin: () => wait({ ok: true, leads: L.filter((x) => !x.del), trash: T, stores: S, dev: {}, mems: MEM.map((x) => ({ id: x.id, store: x.store, no: x.no, role: x.role, t4: x.tel.slice(-4), at: x.at })), notes: NOTES, boss, limit: CFG.limit, month: L.length + 30, prods: ['하이오더', '로봇', 'KT 유·무선'], push: 0, vapid: '' }),
+    report: () => wait({ ok: true, leads: rep(), mems: MEM.map((x) => ({ id: x.id, store: x.store, no: x.no, role: x.role, t4: x.tel.slice(-4), at: x.at })) }),
+    note: (b) => {
+      const snap = b.rk ? rankRows(rep(), b.rk, b.basis, b.p0, b.p1, S, b.topn) : [];
+      const o = { aud: b.aud, title: b.title, body: b.body, rk: b.rk, basis: b.basis, p0: b.p0, p1: b.p1, topn: b.topn, prizes: b.prizes, on1: 1, upd: dstr(Date.now()) };
+      if (b.id) { const n = NOTES.find((x) => x.id === b.id); Object.assign(n, o, b.resnap || !n.snap.length ? { snap, snap_at: o.upd } : {}); }
+      else NOTES.unshift({ id: ++nid, ts: Date.now(), ...o, snap, snap_at: o.upd });
+      return wait({ ok: true });
+    },
+    noteDel: (b) => { const i = NOTES.findIndex((x) => x.id === b.id); if (i >= 0) NOTES.splice(i, 1); return wait({ ok: true }); },
+    noteOn: (b) => { const n = NOTES.find((x) => x.id === b.id); if (n) n.on1 = b.on1 ? 1 : 0; return wait({ ok: true }); },
+    unboss: (b) => { MEM.filter((x) => x.store === b.id && x.role === 'o').forEach((x) => { x.role = 's'; x.no = Math.max(0, ...MEM.filter((y) => y.store === b.id).map((y) => y.no)) + 1; }); return wait({ ok: true }); },
+    bossCode: (b) => { boss = String(b.code || ''); return wait({ ok: true }); },
     setLead: (b) => {
       const x = L.find((y) => y.id === b.id) || T.find((y) => y.id === b.id); if (!x) return wait({ ok: false });
       if (b.set.del === true) { x.del = new Date().toISOString().replace('T', ' ').slice(0, 16); T.unshift(x); }
@@ -671,13 +878,13 @@ if (CFG.demo) {
   sw.addEventListener('click', (e) => { e.preventDefault(); location.hash = IS_ADMIN ? 'demo' : 'demo-admin'; location.reload(); });
 }
 const show = (id) => {
-  ['reg', 'home', 'done', 'box', 'admin'].forEach((k) => { const el = $('#' + k); el.hidden = k !== id; el.classList.remove('view'); });
+  ['reg', 'home', 'done', 'box', 'note', 'mine', 'admin'].forEach((k) => { const el = $('#' + k); el.hidden = k !== id; el.classList.remove('view'); });
   const el = $('#' + id); void el.offsetWidth; el.classList.add('view');
-  $('#tab').hidden = !['home', 'done', 'box'].includes(id);
+  $('#tab').hidden = !['home', 'done', 'box', 'note', 'mine'].includes(id);
   $('#cpChip').hidden = !['home', 'done'].includes(id);
-  const tabId = id === 'box' ? 'box' : 'home';
-  $$('#tab button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.go === tabId)));
-  $('#tabInd').style.transform = tabId === 'box' ? 'translateX(100%)' : 'none';
+  const tabId = id === 'done' ? 'home' : id, TB = $$('#tab button'), ti = Math.max(0, TB.findIndex((b) => b.dataset.go === tabId));
+  TB.forEach((b) => b.setAttribute('aria-current', String(b.dataset.go === tabId)));
+  $('#tabInd').style.transform = `translateX(${ti * 100}%)`;
   window.scrollTo(0, 0);
 };
 
@@ -692,7 +899,7 @@ const INST = (() => {
     : /Android/i.test(ua) ? 'chrome' : 'pc';
   const isIos = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const standalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (_) { return false; } };
-  const NAME = IS_ADMIN ? '상담 관리' : 'KT 상담';
+  const NAME = '월드센스';
   const ICON = `https://kt-synergy.com/ai/${IS_ADMIN ? 'ws_admin' : 'ws_icon'}_192.png`;
   /* 매장 전용 QR의 가입 코드 — 바깥 브라우저로 넘길 때도 같이 실어 보낸다(v1.07) */
   const JQ = ((location.search.match(/[?&]j=([A-Za-z0-9]{4,8})/) || [])[1] || '').toUpperCase();
@@ -804,7 +1011,7 @@ if (IS_ADMIN) {
         <span class="t">
           <span class="tag ${x.stage === '오픈 준비 중' ? 'open' : ''}">${esc(x.stage)}</span>${win ? ' <span class="tag win">계약</span>' : ''}${x.st === '불발' ? ' <span class="tag">불발</span>' : ''}
           <b>${esc(x.shop)}</b>
-          <small>${esc(shopName(x.s))} · ${ago(x.t)}${(x.prod || []).length ? ' · ' + esc(x.prod.join(', ')) : ''}</small>
+          <small>${esc(shopName(x.s))}${x.mem ? ' ' + esc(whoTxt(x.ro, x.no)) : ''} · ${ago(x.t)}${(x.prod || []).length ? ' · ' + esc(x.prod.join(', ')) : ''}</small>
         </span>${CHEV}
       </button>
       <div class="more"><div><div class="in">
@@ -814,6 +1021,7 @@ if (IS_ADMIN) {
         <div class="steps">${['새로 온', '상담 중', '계약', '불발'].map((s) => `<button type="button" data-v="${s}" data-st aria-pressed="${String(s === x.st)}">${s}</button>`).join('')}</div>
         <p class="mini">상품</p>
         <div class="pchips">${PRODS.map((p) => `<button type="button" data-prod="${esc(p)}" aria-pressed="${String((x.prod || []).includes(p))}">${esc(p)}</button>`).join('')}</div>
+        ${x.st === '계약' ? `<p class="mini">계약 수량</p><div class="qty">${QTY.map(([k, l]) => `<div>${l}<span style="display:flex;align-items:center;gap:4px"><button type="button" data-q="${k}" data-d="-1" aria-label="${l} 빼기">−</button><i>${Number((x.qty || {})[k] || 0)}</i><button type="button" data-q="${k}" data-d="1" aria-label="${l} 더하기">＋</button></span></div>`).join('')}</div>` : ''}
         ${(x.prod || []).includes(WIRE) ? `<div class="memo"><input class="inp" type="text" data-memo maxlength="60" placeholder="무슨 상품인지 (예: 인터넷+TV)" value="${esc(x.memo || '')}"></div>` : ''}
         <button type="button" class="cpbtn${x.cp ? ' done' : ''}" data-cp>${x.cp === 'sent' ? '☕ 쿠폰 보냄' : x.cp === 'skip' ? '쿠폰 안 보냄' : '☕ 쿠폰 보내기'}</button>
         <button type="button" class="trashbtn" data-del>🗑 이 접수 휴지통으로</button>
@@ -830,15 +1038,16 @@ if (IS_ADMIN) {
     $('#leads').innerHTML = rows.length ? rows.map(leadHtml).join('') : '<p class="empty">해당하는 접수가 없어요.</p>';
     /* 매장 */
     const per = {};
-    A.stores.forEach((s) => { per[s.id] = { s, dev: A.dev[s.id] || 0, sent: 0, win: 0 }; });
+    A.stores.forEach((s) => { per[s.id] = { s, dev: A.dev[s.id] || 0, o: 0, m: 0, sent: 0, win: 0 }; });
+    (A.mems || []).forEach((m) => { const p = per[m.store]; if (!p) return; if (m.role === 'o') p.o++; else p.m++; });
     L.forEach((x) => { if (per[x.s]) { per[x.s].sent++; if (x.st === '계약') per[x.s].win++; } });
-    const P = Object.values(per), on = P.filter((p) => p.dev).length;
+    const P = Object.values(per), on = P.filter((p) => p.dev || p.o || p.m).length;
     const won = L.filter((x) => x.st === '계약');
     $('#shopSum').innerHTML = `전체 <b>${P.length}</b>개 매장 중 <b>${on}</b>개 설치 · <span class="hot">미설치 ${P.length - on}개</span><br>`
       + `<span style="font-size:13.5px">계약 상품 · ${PRODS.map((p) => `${esc(p)} <b>${won.filter((x) => (x.prod || []).includes(p)).length}</b>`).join(' · ')}</span>`;
-    const PR = P.filter((p) => sf !== 'off' || !p.dev).sort((a, b) => sf === 'hot' ? b.sent - a.sent || b.dev - a.dev : a.s.r.localeCompare(b.s.r, 'ko') || a.s.n.localeCompare(b.s.n, 'ko'));
+    const PR = P.filter((p) => sf !== 'off' || !(p.dev || p.o || p.m)).sort((a, b) => sf === 'hot' ? b.sent - a.sent || b.dev - a.dev : a.s.r.localeCompare(b.s.r, 'ko') || a.s.n.localeCompare(b.s.n, 'ko'));
     $('#shops').innerHTML = PR.slice(0, 600).map((p) => `<div class="shop"><span><b>${esc(p.s.n)}</b><small>${esc(p.s.r)}</small></span>
-      <span class="n${p.dev ? '' : ' z'}">${p.dev ? `휴대폰 ${p.dev}대 · 요청 ${p.sent} · 계약 ${p.win}` : '미설치'}</span><button type="button" class="qrb" data-qr="${esc(p.s.id)}">QR</button></div>`).join('') || '<p class="empty">해당하는 매장이 없어요.</p>';
+      <span class="n${p.dev || p.o || p.m ? '' : ' z'}">${p.dev || p.o || p.m ? `${p.o ? `대리점주 ${p.o} · ` : ''}직원 ${p.m}명 · 요청 ${p.sent} · 계약 ${p.win}` : '미설치'}</span><button type="button" class="qrb" data-qr="${esc(p.s.id)}">QR</button></div>`).join('') || '<p class="empty">해당하는 매장이 없어요.</p>';
     /* 인쇄할 지역 고르기 */
     const sel = $('#prR'), keep = sel.value, RG = [...new Set(A.stores.map((x) => x.r))];
     if (sel.options.length !== RG.length + 1) { sel.innerHTML = '<option value="">모든 지역</option>' + RG.map((r) => `<option value="${esc(r)}">${esc(r)}</option>`).join(''); sel.value = keep; }
@@ -895,7 +1104,8 @@ if (IS_ADMIN) {
   });
   $('#atab').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return; tab = b.dataset.t;
-    const idx = ['leads', 'shops', 'coupon'].indexOf(tab);
+    const idx = ['leads', 'shops', 'coupon', 'rank', 'notice'].indexOf(tab);
+    if (tab === 'rank') rkLoad(); if (tab === 'notice') drawNotes();
     $('#atab .ind').style.transform = `translateX(${idx * 100}%)`;
     $$('#atab button').forEach((x) => x.setAttribute('aria-current', String(x === b)));
     $$('[data-p]').forEach((p) => { p.hidden = p.dataset.p !== tab; if (!p.hidden) { p.classList.remove('view'); void p.offsetWidth; p.classList.add('view'); } });
@@ -916,6 +1126,13 @@ if (IS_ADMIN) {
       if (!wasOpen) { row.classList.add('open'); opened = id; } else opened = '';
       return;
     }
+    const qb = e.target.closest('[data-q]');
+    if (qb) {                                          /* 계약 수량 — 화면 값만 바로 바꾸고 0.6초 뒤 한 번 저장 */
+      x.qty = { ...(x.qty || {}) }; const k = qb.dataset.q; x.qty[k] = Math.max(0, Number(x.qty[k] || 0) + Number(qb.dataset.d));
+      qb.parentNode.querySelector('i').textContent = x.qty[k];
+      clearTimeout(qtyT[id]); qtyT[id] = setTimeout(() => api('setLead', { id, set: { qty: x.qty } }), 600);
+      return;
+    }
     const sb = e.target.closest('[data-st]');
     if (sb) {
       x.st = sb.dataset.v; $$('[data-st]', row).forEach((b) => b.setAttribute('aria-pressed', String(b === sb)));
@@ -934,6 +1151,7 @@ if (IS_ADMIN) {
     if (e.target.closest('[data-cp]')) { if (x.cp) return; openCp(x); }
     if (e.target.closest('[data-del]')) toBin(x, row);
   };
+  const qtyT = {};
   /* 휴지통 — 지우면 휴지통으로, 되돌리기·완전히 지우기·비우기 */
   let toastT = 0;
   const toast = (txt, undo) => {
@@ -1044,7 +1262,7 @@ if (IS_ADMIN) {
     sc.onload = () => ok(window.QRCode); sc.onerror = () => { qrLib = null; no(new Error('qr')); }; document.head.appendChild(sc);
   }));
   const qrSvg = async (txt) => (await needQr()).toString(txt, { type: 'svg', errorCorrectionLevel: 'M', margin: 0, color: { dark: '#000000', light: '#ffffff' } });
-  const prList = () => { const r = $('#prR').value; return A.stores.filter((x) => x.jc && (!r || x.r === r) && (sf !== 'off' || !(A.dev[x.id] || 0))); };
+  const prList = () => { const r = $('#prR').value, on = new Set((A.mems || []).map((m) => m.store)); return A.stores.filter((x) => x.jc && (!r || x.r === r) && (sf !== 'off' || !((A.dev[x.id] || 0) || on.has(x.id)))); };
   const prCount = () => { const n = prList().length; $('#prGo').textContent = `QR 카드 인쇄 ${n}장`; $('#prGo').disabled = !n; };
   $('#prR').addEventListener('change', prCount);
   /* 카드 인쇄 — 새 창에 A4 한 장 8장씩(흑백), 휴대폰은 거기서 PDF로 저장 */
@@ -1090,10 +1308,10 @@ ${pages.join('')}
     qrS = A.stores.find((x) => x.id === b.dataset.qr); if (!qrS) return;
     if (!qrS.jc) { toast('QR을 준비하고 있어요. 잠시 뒤 다시 눌러 주세요.'); load(); return; }
     qrArm = false; $('#qrNew').textContent = 'QR 새로 만들기 (예전 QR·링크는 못 쓰게 돼요)';
-    $('#qrSheet').hidden = false; drawQr();
+    drawMem(); $('#qrSheet').hidden = false; drawQr();
   });
   $('#qrShare').addEventListener('click', async () => {
-    const text = `[월드센스 × KT] ${qrS.n} 전용 상담 요청 앱\n\n이 링크를 누르면 우리 매장으로 바로 시작돼요. 카톡 안에서 열리면 화면의 「크롬으로 열기」(아이폰은 「Safari로 열기」)를 눌러 주세요.\n시작한 뒤 화면 안내대로 홈 화면에 설치해 두면 다음부터 ‘KT 상담’ 아이콘으로 바로 열려요.\n\n${jlink(qrS.jc)}`;
+    const text = `[월드센스 × KT] ${qrS.n} 전용 상담 요청 앱\n\n이 링크를 누르면 우리 매장으로 바로 시작돼요. 카톡 안에서 열리면 화면의 「크롬으로 열기」(아이폰은 「Safari로 열기」)를 눌러 주세요.\n시작한 뒤 화면 안내대로 홈 화면에 설치해 두면 다음부터 ‘월드센스’ 아이콘으로 바로 열려요.\n\n${jlink(qrS.jc)}`;
     if (navigator.share) { try { await navigator.share({ title: `${qrS.n} 상담 요청 앱`, text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(text); toast('안내 글을 복사했어요. 이 매장 카톡에 붙여 넣어 주세요.'); }
     catch (_) { toast('복사가 안 돼요. 아래 주소를 보내 주세요.'); }
@@ -1107,8 +1325,151 @@ ${pages.join('')}
     qrS.jc = j.jc; drawQr(); toast('새 QR로 바꿨어요. 이미 등록한 휴대폰은 그대로 써요.');
     $('#qrNew').textContent = 'QR 새로 만들기 (예전 QR·링크는 못 쓰게 돼요)';
   });
+  /* 대리점주·직원 수, 대리점주 해제(직원으로 바뀌고 새 번호) */
+  let ubArm = false;
+  const drawMem = () => {
+    const M = (A.mems || []).filter((m) => m.store === qrS.id), o = M.filter((m) => m.role === 'o').length;
+    $('#qrMem').innerHTML = `<span>대리점주 ${o}명 · 직원 ${M.length - o}명</span>${o ? '<button type="button" id="ubGo">대리점주 해제</button>' : ''}`;
+    ubArm = false;
+  };
+  $('#qrMem').addEventListener('click', async (e) => {
+    if (!e.target.closest('#ubGo')) return;
+    if (!ubArm) { ubArm = true; e.target.textContent = '한 번 더 누르면 해제'; setTimeout(() => { ubArm = false; const b = $('#ubGo'); if (b) b.textContent = '대리점주 해제'; }, 3000); return; }
+    const j = await api('unboss', { id: qrS.id }); if (!j.ok) { toast(j.error || '해제하지 못했어요.'); return; }
+    toast('대리점주를 직원으로 바꿨어요. 이제 새 대리점주가 등록할 수 있어요.'); await load(); drawMem();
+  });
   $('#qrClose').addEventListener('click', () => { $('#qrSheet').hidden = true; });
   $('#qrSheet').addEventListener('click', (e) => { if (e.target.id === 'qrSheet') $('#qrSheet').hidden = true; });
+  /* ── 순위 (v1.08) — 휴지통 뺀 접수 전체를 한 번 받아 화면에서 센다 ── */
+  let R = null, rAt = 0, rkOf = 'store', rkB = 'lead', rkP = 'm', rkShow = 50;
+  const rkLoad = async (force) => {
+    if (!R || force || Date.now() - rAt > 60000) {
+      $('#rkRows').innerHTML = '<p class="empty">불러오는 중…</p>';
+      const j = await api('report'); if (!j.ok) { $('#rkRows').innerHTML = '<p class="empty">불러오지 못했어요.</p>'; return; }
+      R = j; rAt = Date.now();
+    }
+    rkDraw();
+  };
+  const memT4 = (m) => ((R && R.mems) || []).find((x) => x.id === m) || {};
+  const rkPer = () => rkP === 'cus' ? [$('#rkP0').value, $('#rkP1').value] : perOf(rkP);
+  const rkDraw = () => {
+    const [p0, p1] = rkPer(), rows = rankRows(R.leads, rkOf, rkB, p0, p1, A.stores);
+    const c = rows.reduce((a, x) => a + x.c, 0), w = rows.reduce((a, x) => a + x.w, 0);
+    $('#rkSum').innerHTML = `${perTxt(p0, p1)} · ${rkOf === 'staff' ? `참여 <b>${rows.length}</b>명` : `참여 <b>${rows.length}</b>개 매장`} · 영업기회 <b>${c}</b>건 · 계약 <b>${w}</b>건`;
+    $('#rkRows').innerHTML = rows.slice(0, rkShow).map((x, i) => rkRow(x, i, { basis: rkB, staff: rkOf === 'staff', t4: rkOf === 'staff' ? (y) => memT4(y.mem).t4 : null })).join('') || '<p class="empty">이 기간에는 실적이 없어요.</p>';
+    $('#rkMore').hidden = rows.length <= rkShow;
+  };
+  $('#rkOf').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.v) { rkOf = b.dataset.v; $$('#rkOf [data-v]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }
+    if (b.dataset.b) { rkB = b.dataset.b; $$('#rkOf [data-b]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }
+    rkShow = 50; rkDraw();
+  });
+  $('#rkPer').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return; rkP = b.dataset.pr;
+    $$('#rkPer button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    $('#rkDates').hidden = rkP !== 'cus'; if (rkP === 'cus' && !$('#rkP0').value) { const [a0, z0] = perOf('m'); $('#rkP0').value = a0; $('#rkP1').value = z0; }
+    rkShow = 50; rkDraw();
+  });
+  $('#rkDates').addEventListener('change', rkDraw);
+  $('#rkMore').addEventListener('click', () => { rkShow += 100; rkDraw(); });
+  /* 엑셀 받기 — 매장별 · 직원별 · 접수 전체 · 월별 */
+  $('#xlsGo').addEventListener('click', async () => {
+    const b = $('#xlsGo'), old = b.textContent; b.disabled = true; b.textContent = '엑셀을 만들고 있어요…';
+    try {
+      await rkLoad(true);
+      const L = R.leads, M = R.mems, S = A.stores, sOf = {}; S.forEach((x) => { sOf[x.id] = x; });
+      const mo = ymd(new Date()).slice(0, 7), Q = QTY.map(([, l]) => l), qv = (q) => QTY.map(([k]) => q[k] || 0);
+      const rate = (w, c) => c ? Math.round(w / c * 1000) / 10 : 0;
+      const kOf = (rows) => { const o = {}; rows.forEach((x) => { o[x.id + (x.mem ? '|' + x.mem : '')] = x.k; }); return o; };
+      const sL = kOf(rankRows(L, 'store', 'lead', '', '', S)), sW = kOf(rankRows(L, 'store', 'win', '', '', S));
+      const mL = kOf(rankRows(L, 'staff', 'lead', '', '', S)), mW = kOf(rankRows(L, 'staff', 'win', '', '', S));
+      const st1 = [['지역', '매장', '대리점주(명)', '직원(명)', '영업기회 전체', '영업기회 이번 달', '계약 전체', '계약 이번 달', '계약률(%)', ...Q, '영업기회 순위', '계약 순위', '쿠폰 보낸 수', '마지막 접수일', '전용 링크']];
+      S.forEach((s0) => {
+        const X = L.filter((x) => x.store === s0.id), XM = X.filter((x) => x.d.startsWith(mo)), mm = M.filter((m) => m.store === s0.id), w = X.filter((x) => x.st === '계약').length;
+        st1.push([s0.r, s0.n, mm.filter((m) => m.role === 'o').length, mm.filter((m) => m.role !== 'o').length, X.length, XM.length, w, XM.filter((x) => x.st === '계약').length, rate(w, X.length), ...qv(qtySum(X)),
+          sL[s0.id] || '', sW[s0.id] || '', X.filter((x) => x.cp === 'sent').length, X.length ? X[X.length - 1].d.slice(0, 10) : '', s0.jc ? jlink(s0.jc) : '']);
+      });
+      const st2 = [['지역', '매장', '구분', '휴대폰 뒤 4자리', '등록일', '영업기회', '계약', '계약률(%)', ...Q, '매장 안 순위', '전체 영업기회 순위', '전체 계약 순위']];
+      const rows2 = M.map((m) => { const X = L.filter((x) => x.mem === m.id), w = X.filter((x) => x.st === '계약').length; return { m, X, w }; });
+      rows2.sort((p, q) => (sOf[p.m.store] || {}).r?.localeCompare((sOf[q.m.store] || {}).r || '', 'ko') || String((sOf[p.m.store] || {}).n).localeCompare(String((sOf[q.m.store] || {}).n), 'ko') || q.X.length - p.X.length);
+      rows2.forEach(({ m, X, w }) => {
+        const s0 = sOf[m.store] || {}, same = rows2.filter((y) => y.m.store === m.store).map((y) => y.X.length).sort((a, z) => z - a);
+        st2.push([s0.r || '', s0.n || '', whoTxt(m.role, m.no), m.t4 || '', String(m.at || '').slice(0, 10), X.length, w, rate(w, X.length), ...qv(qtySum(X)), same.indexOf(X.length) + 1, mL[m.store + '|' + m.id] || '', mW[m.store + '|' + m.id] || '']);
+      });
+      const mOf = {}; M.forEach((m) => { mOf[m.id] = m; });
+      const st3 = [['접수일', '지역', '매장', '보낸 사람', '가게 상태', '가게 이름', '손님 연락처', '진행', '상품', ...Q, '메모', '쿠폰']];
+      L.slice().reverse().forEach((x) => { const s0 = sOf[x.store] || {}, m = mOf[x.mem];
+        st3.push([x.d, s0.r || '', s0.n || '', x.mem ? whoTxt(m ? m.role : x.role, m ? m.no : x.dno) : '', x.stage, x.shop, telFmt(x.tel), x.st, (x.prod || []).join(', '), ...(x.st === '계약' ? qv(x.qty || {}) : Q.map(() => '')), x.memo || '', x.cp === 'sent' ? '보냄' : x.cp === 'skip' ? '안 보냄' : '']); });
+      const byM = {}; L.forEach((x) => { (byM[x.d.slice(0, 7)] = byM[x.d.slice(0, 7)] || []).push(x); });
+      const st4 = [['월', '영업기회', '계약', '계약률(%)', ...Q, '참여 매장 수', '참여 사람 수']];
+      Object.keys(byM).sort().reverse().forEach((k) => { const X = byM[k], w = X.filter((x) => x.st === '계약').length;
+        st4.push([k, X.length, w, rate(w, X.length), ...qv(qtySum(X)), new Set(X.map((x) => x.store)).size, new Set(X.filter((x) => x.mem).map((x) => x.mem)).size]); });
+      await saveXlsx(`월드센스_상담요청_${ymd(new Date()).replace(/-/g, '')}.xlsx`, [
+        { name: '매장별', rows: st1, w: [7, 30, 10, 9, 11, 13, 9, 11, 9, 13, 6, 7, 6, 7, 6, 11, 9, 10, 12, 42] },
+        { name: '직원별', rows: st2, w: [7, 30, 11, 12, 11, 9, 7, 9, 13, 6, 7, 6, 7, 6, 10, 14, 12] },
+        { name: '접수 전체', rows: st3, w: [17, 7, 30, 11, 11, 22, 15, 8, 20, 13, 6, 7, 6, 7, 6, 20, 8] },
+        { name: '월별', rows: st4, w: [9, 9, 7, 9, 13, 6, 7, 6, 7, 6, 12, 12] }
+      ]);
+      toast('엑셀을 받았어요.');
+    } catch (_) { toast('엑셀을 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.'); }
+    b.disabled = false; b.textContent = old;
+  });
+
+  /* ── 공지 (v1.08) — 대상 모두/대리점주/직원 · 순위는 올리는 순간 굳힌다 ── */
+  let ntId = 0, ntAud = 'all', ntOf = 'store', ntB = 'lead', ntP = 'm';
+  const drawNotes = () => {
+    $('#bossNow').textContent = A.boss || '6686';
+    $('#ntList').innerHTML = (A.notes || []).map((n) => noteHtml(n, { admin: true })).join('') || '<p class="empty">아직 올린 공지가 없어요.</p>';
+  };
+  const pick = (box, attr, v) => $$(`#${box} [data-${attr}]`).forEach((x) => x.setAttribute('aria-pressed', String(x.dataset[attr] === v)));
+  const pzRow = (a, b) => `<div class="pzr"><input value="${esc(a || '')}" placeholder="1위" maxlength="20"><input value="${esc(b || '')}" placeholder="예) 회식비 100만 원" maxlength="80"><button type="button" aria-label="이 줄 지우기">✕</button></div>`;
+  const openNote = (n) => {
+    ntId = n ? n.id : 0; ntAud = n ? n.aud : 'all'; ntOf = n && n.rk ? n.rk : 'store'; ntB = n ? n.basis : 'lead';
+    const [m0, m1] = perOf('m'), [pm0, pm1] = perOf('pm');
+    ntP = !n ? 'm' : (!n.p0 && !n.p1 ? 'all' : n.p0 === m0 && n.p1 === m1 ? 'm' : n.p0 === pm0 && n.p1 === pm1 ? 'pm' : 'cus');
+    $('#ntH').textContent = n ? '공지 고치기' : '새 공지'; $('#ntSave').textContent = n ? '고친 대로 올리기' : '올리기';
+    $('#ntTitle').value = n ? n.title : ''; $('#ntBody').value = n ? n.body : '';
+    $('#ntRk').checked = Boolean(n && n.rk); $('#ntRkBox').hidden = !$('#ntRk').checked;
+    $('#ntTop').value = n ? n.topn : 10; $('#ntP0').value = n ? n.p0 : m0; $('#ntP1').value = n ? n.p1 : m1; $('#ntDates').hidden = ntP !== 'cus';
+    $('#ntPz').innerHTML = (n && n.prizes.length ? n.prizes : [['1위', ''], ['2위', ''], ['3위', '']]).map((p) => pzRow(p[0], p[1])).join('');
+    pick('ntAud', 'v', ntAud); pick('ntOf', 'v', ntOf); pick('ntOf', 'b', ntB); pick('ntPer', 'pr', ntP);
+    $('#ntMsg').textContent = ''; $('#ntSheet').hidden = false;
+  };
+  $('#ntNew').addEventListener('click', () => openNote(null));
+  $('#ntAud').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; ntAud = b.dataset.v; pick('ntAud', 'v', ntAud); });
+  $('#ntOf').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.v) { ntOf = b.dataset.v; pick('ntOf', 'v', ntOf); } if (b.dataset.b) { ntB = b.dataset.b; pick('ntOf', 'b', ntB); } });
+  $('#ntPer').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; ntP = b.dataset.pr; pick('ntPer', 'pr', ntP); $('#ntDates').hidden = ntP !== 'cus'; });
+  $('#ntRk').addEventListener('change', () => { $('#ntRkBox').hidden = !$('#ntRk').checked; });
+  $('#ntPzAdd').addEventListener('click', () => { const n = $$('#ntPz .pzr').length + 1; $('#ntPz').insertAdjacentHTML('beforeend', pzRow(n + '위', '')); });
+  $('#ntPz').addEventListener('click', (e) => { if (e.target.closest('button')) e.target.closest('.pzr').remove(); });
+  $('#ntClose').addEventListener('click', () => { $('#ntSheet').hidden = true; });
+  $('#ntSave').addEventListener('click', async () => {
+    const rk = $('#ntRk').checked ? ntOf : '', [p0, p1] = ntP === 'cus' ? [$('#ntP0').value, $('#ntP1').value] : perOf(ntP);
+    const body = { id: ntId || 0, aud: ntAud, title: $('#ntTitle').value.trim(), body: $('#ntBody').value, rk, basis: ntB, p0, p1, topn: Number($('#ntTop').value) || 10,
+      prizes: $$('#ntPz .pzr').map((r) => [r.children[0].value.trim(), r.children[1].value.trim()]).filter((x) => x[0] || x[1]) };
+    if (!body.title) { $('#ntMsg').textContent = '제목을 넣어 주세요.'; return; }
+    const b = $('#ntSave'); b.disabled = true; const j = await api('note', body); b.disabled = false;
+    if (!j.ok) { $('#ntMsg').textContent = j.error || '올리지 못했어요.'; return; }
+    $('#ntSheet').hidden = true; toast(ntId ? '공지를 고쳤어요.' : '공지를 올렸어요.'); await load(); drawNotes();
+  });
+  $('#ntList').addEventListener('click', async (e) => {
+    const card = e.target.closest('[data-nid]'); if (!card) return;
+    const n = (A.notes || []).find((x) => String(x.id) === card.dataset.nid); if (!n) return;
+    if (e.target.closest('[data-ne]')) { openNote(n); return; }
+    if (e.target.closest('[data-nr]')) { const j = await api('note', { ...n, resnap: true }); toast(j.ok ? '지금 실적으로 순위를 다시 굳혔어요.' : (j.error || '다시 집계하지 못했어요.')); await load(); drawNotes(); return; }
+    if (e.target.closest('[data-no]')) { await api('noteOn', { id: n.id, on1: n.on1 === 0 }); await load(); drawNotes(); return; }
+    const d = e.target.closest('[data-nd]');
+    if (d) {
+      if (d.dataset.arm !== '1') { d.dataset.arm = '1'; d.textContent = '한 번 더'; setTimeout(() => { d.dataset.arm = ''; d.textContent = '지우기'; }, 2500); return; }
+      await api('noteDel', { id: n.id }); toast('공지를 지웠어요.'); await load(); drawNotes();
+    }
+  });
+  $('#bossGo').addEventListener('click', async () => {
+    const c = (window.prompt('새 대리점주 코드(4~8자리 번호)를 넣어 주세요. 이미 대리점주인 분은 그대로예요.', A.boss || '') || '').replace(/\D/g, '');
+    if (!c) return; const j = await api('bossCode', { code: c });
+    if (!j.ok) { toast(j.error || '바꾸지 못했어요.'); return; } A.boss = c; drawNotes(); toast('대리점주 코드를 바꿨어요.');
+  });
   $('#leads').addEventListener('click', act);
   $('#cq').addEventListener('click', act);
   $('#leads').addEventListener('change', async (e) => {
@@ -1120,8 +1481,20 @@ ${pages.join('')}
 }
 
 /* ═════════ 직원 화면 ═════════ */
-let me = store.get('store');     // { id, n, r }
-const setMe = () => { if (me) $('#meName').textContent = me.n; };
+let me = store.get('store');     // { id, n, r, no, role }
+/* 아래 탭 — 직원: 상담 요청·내 쿠폰함·공지 / 대리점주: 상담 요청·우리 매장·쿠폰함·공지 (v1.08) */
+const TABI = {
+  home: '<path d="M4 20l1.5-4.5L16 5a2.1 2.1 0 0 1 3 3L8.5 18.5z"/>',
+  mine: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3.2 3.2 0 0 1 0 6.3M18 14.3c1.8.8 3 2.7 3 5.7"/>',
+  box: '<path d="M4 8h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/><path d="M14 8v12" stroke-dasharray="2 2"/>',
+  note: '<path d="M4 10v4h3l6 4V6L7 10z"/><path d="M17 9a4 4 0 0 1 0 6"/>'
+};
+const buildTabs = () => {
+  const own = me && me.role === 'o', T = own ? [['home', '상담 요청'], ['mine', '우리 매장'], ['box', '쿠폰함'], ['note', '공지']] : [['home', '상담 요청'], ['box', '내 쿠폰함'], ['note', '공지']];
+  const box = $('#tabIn'); box.style.gridTemplateColumns = `repeat(${T.length},1fr)`; box.classList.toggle('t4', T.length > 3);
+  box.innerHTML = `<span class="ind" id="tabInd" style="width:calc((100% - 12px)/${T.length})"></span>` + T.map(([k, l]) => `<button type="button" data-go="${k}" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TABI[k]}</svg>${l}${k === 'box' ? '<span class="dot" id="cpDot" hidden></span>' : ''}</button>`).join('');
+};
+const setMe = () => { if (!me) return; $('#meName').textContent = me.n; $('#meWho').textContent = whoTxt(me.role, me.no); buildTabs(); };
 
 /* ① 매장 전용 QR로 시작 — 매장 목록은 없다(대리점끼리 서로를 몰라야 해서, v1.07) */
 const cleanUrl = () => { try { history.replaceState(null, '', location.pathname + location.hash); } catch (_) {} };
@@ -1130,7 +1503,15 @@ const openReg = (msg, wait) => {
   const m = $('#regMsg'); m.textContent = msg || ''; m.hidden = !msg; m.classList.toggle('wait', Boolean(wait));
   $('#regBack').hidden = !me; $('#regDemo').hidden = !CFG.demo || Boolean(me);
 };
-let pickS = null, pickC = '';
+let pickS = null, pickC = '', shMode = 'join';
+const openSheet = (mode, title) => {
+  shMode = mode; $('#shTitle').textContent = title; $('#shMsg').textContent = '';
+  $('#shSub').textContent = mode === 'bind' ? '이제 직원마다 번호가 붙어요. 내 휴대폰 번호를 한 번만 넣어 주세요.' : '이 휴대폰에서 보낸 상담 요청이 이 매장 이름으로 들어가요. 다른 매장으로 옮기면 그 매장 QR을 찍으면 돼요.';
+  $('#shNo').textContent = mode === 'bind' ? '나중에' : '아니에요';
+  $('#shBossBox').hidden = true; $('#shBoss').value = ''; $('#sheet').hidden = false;
+};
+$('#shTel').addEventListener('input', (e) => { e.target.value = telFmt(e.target.value); e.target.classList.remove('bad'); });
+$('#shBossT').addEventListener('click', () => { $('#shBossBox').hidden = !$('#shBossBox').hidden; if (!$('#shBossBox').hidden) $('#shBoss').focus(); });
 const join = async (code) => {
   if (!me) openReg('매장을 확인하고 있어요…', true);
   const j = await api('join', { code });
@@ -1142,18 +1523,26 @@ const join = async (code) => {
   if (me && me.id === j.store.id) { cleanUrl(); openHome(); return; }
   pickS = j.store; pickC = code;
   if (me) openHome(); else openReg('');
-  $('#shTitle').textContent = me ? `‘${pickS.n}’ 매장으로 바꿀까요?` : `‘${pickS.n}’ 직원으로 시작할까요?`;
-  $('#sheet').hidden = false;
+  openSheet('join', me ? `‘${pickS.n}’ 매장으로 바꿀까요?` : `‘${pickS.n}’에서 시작할까요?`);
 };
-$('#shNo').addEventListener('click', () => { $('#sheet').hidden = true; cleanUrl(); if (me) openHome(); else openReg(''); });
+$('#shNo').addEventListener('click', () => { $('#sheet').hidden = true; if (shMode === 'bind') return; cleanUrl(); if (me) openHome(); else openReg(''); });
 $('#sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') $('#shNo').click(); });
 $('#shYes').addEventListener('click', async () => {
+  const tel = $('#shTel').value.replace(/\D/g, ''), boss = $('#shBossBox').hidden ? '' : $('#shBoss').value.replace(/\D/g, '');
+  if (!/^01\d{8,9}$/.test(tel)) { $('#shMsg').textContent = '내 휴대폰 번호를 넣어 주세요. (예: 010-1234-5678)'; bad($('#shTel')); $('#shTel').focus(); return; }
   const b = $('#shYes'); b.disabled = true;
-  const j = await api('register', { code: pickC, prev: me ? me.id : '' });
+  const j = shMode === 'bind' ? await api('bind', { tel, boss }) : await api('register', { code: pickC, tel, boss, prev: me ? me.id : '' });
   b.disabled = false;
-  if (!j.ok) { $('#shTitle').textContent = j.bad ? 'QR이 바뀌었어요. 매장에 붙은 새 QR을 찍어 주세요.' : '연결이 잠깐 안 돼요. 다시 눌러 주세요.'; return; }
-  me = { id: pickS.id, n: pickS.n, r: pickS.r }; store.set('store', me);
+  if (!j.ok) {
+    if (j.tel) { $('#shMsg').textContent = j.error; bad($('#shTel')); return; }
+    if (j.boss) { $('#shMsg').textContent = j.error; bad($('#shBoss')); return; }
+    if (j.rereg) { $('#sheet').hidden = true; me = null; store.set('store', null); openReg('매장 QR을 다시 찍어 주세요.'); return; }
+    $('#shMsg').textContent = j.bad ? 'QR이 바뀌었어요. 매장에 붙은 새 QR을 찍어 주세요.' : (j.error && j.error !== 'net' && j.error !== 'slow' ? j.error : '연결이 잠깐 안 돼요. 다시 눌러 주세요.'); return;
+  }
+  if (shMode === 'join') me = { id: pickS.id, n: pickS.n, r: pickS.r };
+  me.no = j.no; me.role = j.role; me.mem = j.mem; store.set('store', me);
   $('#sheet').hidden = true; cleanUrl(); setMe(); openHome();
+  if (j.role === 'o' && INST.flash) INST.flash('대리점주로 들어왔어요. 아래 「우리 매장」에서 직원별 실적을 봐요.');
   if (!INST.standalone() && !store.get('instAsk')) { store.set('instAsk', 1); setTimeout(() => INST.open('reg'), 700); }
 });
 $('#change').addEventListener('click', () => openReg('옮긴 매장에 붙은 QR을 찍어 주세요. 지금 매장 그대로 쓰려면 돌아가기를 눌러요.', true));
@@ -1190,6 +1579,7 @@ f.addEventListener('submit', async (e) => {
   go.disabled = false; go.textContent = '상담 요청 보내기';
   if (j.dup) { say('이미 상담 요청이 들어온 연락처예요. 담당자가 연락드리고 있어요.'); return; }
   if (j.rereg) { me = null; store.set('store', null); openReg(); return; }
+  if (j.needtel) { openSheet('bind', '휴대폰 번호를 넣어 주세요'); return; }
   if (!j.ok) { say(j.error === 'slow' ? '연결이 늦어요. 잠시 뒤 다시 눌러 주세요.' : (j.error && j.error !== 'net' ? j.error : '보내지 못했어요. 잠시 뒤 다시 눌러 주세요.')); return; }
   $('#doneBox').innerHTML = `${esc(shop)}<small>${esc(stage)}</small>`;
   const inQuota = j.no && j.no <= j.limit;
@@ -1208,6 +1598,8 @@ const flowOf = (st) => st === '계약' || st === '불발' ? 2 : st === '상담 �
 const openBox = async () => {
   show('box'); $('#cpns').innerHTML = '<p class="empty">불러오는 중…</p>';
   const j = await api('coupons'); const L = j.ok ? j.list : [];
+  const st = j.stat; $('#myStat').hidden = !st;
+  if (st) $('#myStat').innerHTML = `<div><b>${st.mn}</b>이번 달 보낸 기회</div><div style="animation-delay:.06s"><b>${st.mw}</b>이번 달 계약</div><div style="animation-delay:.12s"><b>${st.n}</b>지금까지 보낸 기회</div>`;
   const ready = L.filter((c) => c.state === 'ready').length;
   $('#cpDot').hidden = !ready; $('#cpDot').textContent = ready;
   $('#cpns').innerHTML = L.length ? L.map((c, i) => {
@@ -1227,7 +1619,55 @@ const openBox = async () => {
 };
 $('#cpns').addEventListener('click', (e) => { const im = e.target.closest('.cimg'); if (!im) return; $('#zoomImg').src = im.src; $('#zoom').hidden = false; });
 $('#zoom').addEventListener('click', () => { $('#zoom').hidden = true; });
-$('#tab').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; b.dataset.go === 'box' ? openBox() : openHome(); });
+$('#tab').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const g = b.dataset.go; g === 'box' ? openBox() : g === 'note' ? openNote() : g === 'mine' ? openMine() : openHome(); });
+
+/* ⑥ 공지 — 모두·직원용(직원) / 모두·대리점주용(대리점주) · 우리 매장 줄은 진하게 */
+const openNote = async () => {
+  show('note'); $('#notes').innerHTML = '<p class="empty">불러오는 중…</p>';
+  const j = await api('notes');
+  $('#notes').innerHTML = j.ok && j.notes.length ? j.notes.map((n) => noteHtml(n, { me: (x) => n.rk === 'staff' ? x.mem === j.mem : x.id === j.store })).join('') : '<p class="empty">아직 공지가 없어요.</p>';
+};
+/* ⑦ 우리 매장 — 대리점주만: 사람별 영업기회·계약·수량, 전체 매장 중 우리 순위, 엑셀 */
+let mP = 'm', MS = null;
+const openMine = async () => {
+  show('mine'); $('#mRows').innerHTML = '<p class="empty">불러오는 중…</p>'; $('#mSum').textContent = '';
+  const [p0, p1] = perOf(mP), j = await api('mystore', { p0, p1 });
+  if (!j.ok) { $('#mRows').innerHTML = `<p class="empty">${esc(j.error && j.error !== 'net' && j.error !== 'slow' ? j.error : '불러오지 못했어요.')}</p>`; return; }
+  MS = j;
+  const rows = j.mems.map((m) => { const X = j.leads.filter((x) => x.mem === m.id); return { m, X, c: X.length, w: X.filter((x) => x.st === '계약').length, q: qtySum(X) }; }).sort((a, b) => b.c - a.c || b.w - a.w);
+  let prev = null, k = 0; rows.forEach((r, i) => { const v = r.c + '|' + r.w; if (v !== prev) { k = i + 1; prev = v; } r.k = k; });
+  const C = j.leads.length, W = j.leads.filter((x) => x.st === '계약').length;
+  $('#mSum').innerHTML = `전체 매장 중 영업기회 <b>${j.rank.lead.k ? j.rank.lead.k + '위' : '–'}</b> · 계약 <b>${j.rank.win.k ? j.rank.win.k + '위' : '–'}</b><br>우리 매장 영업기회 <b>${C}</b>건 · 계약 <b>${W}</b>건 · 등록한 사람 <b>${j.mems.length}</b>명`;
+  $('#mRows').innerHTML = `<div class="rk">${rows.map((r, i) => `<div class="rkr k${r.k}${me && r.m.id === me.mem ? ' me mi' : ''}" style="animation-delay:${Math.min(i, 12) * 0.03}s"><span class="k">${r.k}</span>
+    <span class="t"><b>${esc(whoTxt(r.m.role, r.m.no))}</b><small>뒤 ${esc(r.m.t4 || '')} · ${esc(String(r.m.at || '').slice(5, 10).replace('-', '/'))} 등록${r.q.ho ? ` · 테이블 ${r.q.ho}` : ''}</small></span>
+    <span class="v"><b>${r.c}</b>영업기회 · 계약 ${r.w}</span></div>`).join('') || '<p class="empty">아직 등록한 직원이 없어요. 매장 QR을 직원들에게 찍게 해 주세요.</p>'}</div>`;
+};
+$('#mper').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return; mP = b.dataset.pr;
+  const i = ['m', 'pm', 'all'].indexOf(mP); $('#mper .ind').style.transform = `translateX(${i * 100}%)`;
+  $$('#mper button').forEach((x) => x.setAttribute('aria-current', String(x === b))); openMine();
+});
+$('#mXls').addEventListener('click', async () => {
+  if (!MS) return; const b = $('#mXls'); b.disabled = true;
+  try {
+    const Q = QTY.map(([, l]) => l), qv = (q) => QTY.map(([k]) => q[k] || 0), [p0, p1] = perOf(mP), mOf = {}; MS.mems.forEach((m) => { mOf[m.id] = m; });
+    const s1 = [['구분', '휴대폰 뒤 4자리', '등록일', '영업기회', '계약', '계약률(%)', ...Q]];
+    MS.mems.map((m) => { const X = MS.leads.filter((x) => x.mem === m.id); return { m, X, w: X.filter((x) => x.st === '계약').length }; }).sort((a, z) => z.X.length - a.X.length)
+      .forEach(({ m, X, w }) => s1.push([whoTxt(m.role, m.no), m.t4 || '', String(m.at || '').slice(0, 10), X.length, w, X.length ? Math.round(w / X.length * 1000) / 10 : 0, ...qv(qtySum(X))]));
+    const s2 = [['접수일', '보낸 사람', '가게 상태', '가게 이름', '진행', '상품', ...Q]];
+    MS.leads.forEach((x) => { const m = mOf[x.mem]; s2.push([x.d, m ? whoTxt(m.role, m.no) : whoTxt(x.role, x.dno), x.stage, x.shop, x.st, (x.prod || []).join(', '), ...(x.st === '계약' ? qv(x.qty || {}) : Q.map(() => ''))]); });
+    await saveXlsx(`${me.n}_${perTxt(p0, p1).replace(/[ .~]/g, '')}.xlsx`.replace(/[\\/:*?"<>|]/g, ''), [{ name: '사람별', rows: s1 }, { name: '접수', rows: s2, w: [17, 11, 11, 22, 8, 20] }]);
+  } catch (_) { INST.flash('엑셀을 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.'); }
+  b.disabled = false;
+});
+/* 열 때마다 내 번호·역할을 서버에서 다시 받는다 — 번호가 없던 휴대폰이면 한 번 묻는다 */
+const refreshMe = async () => {
+  if (!me) return;
+  const j = await api('me'); if (!j.ok) { if (j.rereg) { me = null; store.set('store', null); openReg('매장 등록이 풀렸어요. 매장 QR을 다시 찍어 주세요.'); } return; }
+  me = { ...me, id: j.store.id, n: j.store.n, r: j.store.r, no: j.no, role: j.role, mem: j.mem }; store.set('store', me); setMe();
+  const cur = ['home', 'done', 'box', 'note', 'mine'].find((k) => !$('#' + k).hidden); if (cur) show(cur);
+  if (j.needtel) openSheet('bind', '휴대폰 번호를 넣어 주세요');
+};
 
 /* 시작 — 주소에 매장 QR 코드(?j=)가 있으면 그 매장으로. 카톡 안 브라우저면 먼저 크롬으로 열기를 권한다 */
 setMe();
@@ -1237,7 +1677,7 @@ if (INST.JQ && INST.inapp && !me) {
   h.type = 'button'; h.className = 'here'; h.textContent = '여기서 그냥 시작할게요';
   h.addEventListener('click', () => join(INST.JQ)); w.appendChild(h);
 } else if (INST.JQ) join(INST.JQ);
-else if (me) openHome(); else openReg();
+else if (me) { openHome(); refreshMe(); } else openReg();
 })();
 </script>
 </body>
