@@ -25,6 +25,9 @@
 </script>
 <!--
   월드센스 거래처 직원용 KT 상담 요청 화면
+  v1.07 (2026-12-01 사용자 요청 — 대리점끼리 서로를 몰라야 한다: 매장 고르기(지역·목록·검색)를 없애고 매장 전용 QR(?j=가입 코드)로만 시작.
+        서버는 코드가 맞을 때 그 매장 하나만 답한다(문지기 v2.51) · 대표 매장 탭: 매장마다 QR(링크 보내기·카드 인쇄·QR 새로 만들기) + 지역별 QR 카드 한꺼번에 인쇄(A4 한 장에 8장) ·
+        견본 모드 매장 이름을 지어낸 이름으로(공개 저장소) · 전체 설치 안내 보내기 단추는 뺌(링크가 매장마다 달라서))
   v1.06 (2026-12-01 사용자 요청 — 홈 화면에 웹앱으로 설치: 설정 파일 ws.webmanifest(직원 「KT 상담」)·ws-admin.webmanifest(대표 「상담 관리」) · 아이콘 ai/ws_*.png ·
         설치 안내 창(크롬 한 번 누르기 · 크롬 메뉴 4단계 · 삼성 인터넷 · 아이폰 · 카톡 안 브라우저면 바깥 브라우저로) · 직원은 매장 등록 직후 한 번 권하고 쿠폰함 아래 한 줄 ·
         대표는 설치 줄 + 매장 탭 「거래처에 설치 안내 보내기」 · 아이폰은 홈 화면 앱 저장소가 사파리와 따로라 등록을 주소에 실어 넘김)
@@ -338,6 +341,25 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
 .iwarn .go{height:46px;font-size:15px;margin-top:10px;box-shadow:none}
 .instline{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:16px 0 0;height:48px;border:1.5px dashed #C9CDD2;border-radius:var(--r2);background:transparent;color:var(--txt);font-weight:700;font-size:14.5px}
 .instline img{width:22px;height:22px;border-radius:6px}
+/* 매장 전용 QR (v1.07) */
+.scanart{width:150px;margin:6px 0 4px}
+.scanart svg{display:block;width:100%}
+.scanart .ph{animation:scanph 2.6s var(--ease) infinite}
+.scanart .beam{animation:beam 1.3s ease-in-out infinite alternate}
+@keyframes scanph{0%,100%{transform:translateX(0)}50%{transform:translateX(-6px)}}
+@keyframes beam{from{transform:translateY(-14px)}to{transform:translateY(14px)}}
+.regmsg{background:var(--red-s);color:var(--red-d);border-radius:var(--r2);padding:12px 14px;font-size:14.5px;font-weight:600;margin:0 0 12px}
+.regmsg.wait{background:var(--soft);color:var(--mute);font-weight:500}
+.iwarn .here{display:block;margin:10px auto 0;border:0;background:none;color:var(--amber-t);text-decoration:underline;text-underline-offset:3px;font-size:13.5px;font-weight:600}
+.list .shop .qrb{flex:none;display:inline-flex;justify-content:center;width:auto;min-height:0;height:34px;padding:0 11px;margin-left:2px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-weight:800;font-size:13px;color:var(--ink);animation:none}
+.shop>span:first-child{flex:1;min-width:0}
+.list .shop .qrb:active{transform:scale(.95);background:var(--soft)}
+.prrow{display:flex;gap:8px;margin:0 0 12px}
+.prrow select{flex:1;min-width:0;height:44px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:0 10px;font:600 14.5px Pretendard,system-ui,sans-serif;color:var(--ink)}
+.prrow button{flex:none;height:44px;padding:0 14px;border:0;border-radius:12px;background:var(--ink);color:#fff;font-weight:800;font-size:14px}
+.qrbox{width:220px;height:220px;margin:4px auto 10px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:16px;animation:pop .4s var(--spring) both}
+.qrbox svg{display:block;width:100%;height:100%}
+.qrlink{text-align:center;font-size:12.5px!important;color:var(--mute);word-break:break-all;margin:0 0 14px!important}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
@@ -346,21 +368,25 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
 <div class="demo" id="demoBar" hidden>견본 화면입니다. 실제로 보내지지 않아요 · <a href="#" id="demoSwap"></a></div>
 <main>
   <header class="top">
-    <div class="brand">월드센스 <em>×</em> KT<span class="ver">v1.06</span></div>
+    <div class="brand">월드센스 <em>×</em> KT<span class="ver">v1.07</span></div>
     <div class="chip" id="cpChip" hidden>☕ <b id="cpLeft">0</b>잔 남음</div>
   </header>
 
-  <!-- ① 처음 한 번 — 매장 등록 -->
+  <!-- ① 처음 한 번 — 매장 전용 QR로 시작(v1.07 — 매장 목록 없음) -->
   <section id="reg" hidden>
     <div class="st">
-      <h1>어느 매장에서<br>일하세요?</h1>
-      <p class="sub">처음 한 번만 고르면 돼요. 이름은 받지 않아요.</p>
+      <div class="scanart" aria-hidden="true"><svg viewBox="0 0 160 120" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="14" y="22" width="62" height="78" rx="8" fill="#fff" stroke="#14161A" stroke-width="2.4"/>
+        <g fill="#14161A"><rect x="24" y="32" width="14" height="14" rx="2"/><rect x="52" y="32" width="14" height="14" rx="2"/><rect x="24" y="60" width="14" height="14" rx="2"/><rect x="44" y="52" width="6" height="6"/><rect x="54" y="62" width="6" height="6"/><rect x="44" y="68" width="6" height="6"/><rect x="58" y="52" width="6" height="6"/></g>
+        <path d="M26 86h38" stroke="#ED1B23" stroke-width="3"/>
+        <g class="ph"><rect x="92" y="14" width="52" height="92" rx="10" fill="#fff" stroke="#14161A" stroke-width="2.4"/><path d="M106 40h-4v-4M130 36h4v4M134 76v4h-4M102 76v4h4" stroke="#14161A" stroke-width="2.2"/><path class="beam" d="M100 58h36" stroke="#ED1B23" stroke-width="2.4"/></g>
+      </svg></div>
+      <h1>매장 QR을<br>찍어 주세요</h1>
+      <p class="sub">월드센스 매장에 붙은 ‘KT 상담 요청’ QR을 휴대폰 카메라로 찍거나, 담당자가 보낸 링크를 누르면 우리 매장으로 바로 시작돼요.</p>
       <div class="iwarn" id="inappWarn" hidden></div>
-      <div class="pills" id="regions"></div>
-      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input class="inp" type="search" id="q" placeholder="매장 이름 두세 글자" autocomplete="off"></div>
-      <div class="list" id="stores"></div>
-      <p class="note">목록에 우리 매장이 없으면 월드센스 담당자에게 말씀해 주세요.</p>
+      <p class="regmsg" id="regMsg" hidden></p>
+      <button class="ghost" type="button" id="regBack" hidden>돌아가기</button>
+      <button class="ghost" type="button" id="regDemo" hidden style="margin-top:10px">견본 매장으로 시작해 보기</button>
     </div>
   </section>
 
@@ -461,9 +487,9 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
           <button type="button" data-f="off" aria-pressed="false">미설치 매장만</button>
           <button type="button" data-f="hot" aria-pressed="false">많이 보낸 순</button>
         </div>
+        <div class="prrow"><select id="prR" aria-label="인쇄할 지역"><option value="">모든 지역</option></select><button type="button" id="prGo">QR 카드 인쇄</button></div>
         <div class="list" id="shops"></div>
-        <button type="button" class="ghost" id="shareInst" style="margin-top:14px">📲 거래처에 설치 안내 보내기</button>
-        <p class="note">미설치 매장은 찾아가서 앱 설치를 도와주세요. 다른 매장으로 옮긴 직원은 앱에서 매장을 직접 바꿀 수 있어요.</p>
+        <p class="note">매장마다 QR이 달라요. 링크는 단톡방이 아니라 그 매장에만 보내 주세요. 다른 매장으로 옮긴 직원은 새 매장 QR을 찍으면 돼요.</p>
       </div>
 
       <div data-p="coupon" hidden>
@@ -482,8 +508,8 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
 
 <div class="sheet" id="sheet" hidden><div>
   <h3 id="shTitle"></h3>
-  <p>등록하면 이 휴대폰에서 보낸 상담 요청이 이 매장 이름으로 들어가요. 나중에 바꿀 수 있어요.</p>
-  <div class="two"><button class="ghost" type="button" id="shNo">다시 고르기</button><button class="go" type="button" id="shYes">맞아요</button></div>
+  <p>이 휴대폰에서 보낸 상담 요청이 이 매장 이름으로 들어가요. 다른 매장으로 옮기면 그 매장 QR을 찍으면 돼요.</p>
+  <div class="two"><button class="ghost" type="button" id="shNo">아니에요</button><button class="go" type="button" id="shYes">맞아요</button></div>
 </div></div>
 
 <div class="sheet" id="cpSheet" hidden><div>
@@ -504,6 +530,15 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
   <p>지운 접수는 여기에 30일 동안 있다가 저절로 지워져요. 휴지통에 있는 동안은 집계와 쿠폰 몫에서 빠져요.</p>
   <div id="bins"></div>
   <div class="two" style="margin-top:14px"><button class="ghost" type="button" id="binClose">닫기</button><button class="go" type="button" id="binAll">휴지통 비우기</button></div>
+</div></div>
+<div class="sheet" id="qrSheet" hidden><div>
+  <h3 id="qrName"></h3>
+  <p id="qrSub">이 매장 전용 QR이에요. 링크는 이 매장에만 보내 주세요.</p>
+  <div class="qrbox" id="qrBox"></div>
+  <p class="qrlink" id="qrLink"></p>
+  <div class="two"><button class="ghost" type="button" id="qrPrint">카드 인쇄</button><button class="go" type="button" id="qrShare">링크 보내기</button></div>
+  <button type="button" class="skip" id="qrNew">QR 새로 만들기 (예전 QR·링크는 못 쓰게 돼요)</button>
+  <button class="ghost" type="button" id="qrClose" style="margin-top:10px">닫기</button>
 </div></div>
 <div class="sheet" id="instSheet" hidden><div>
   <div class="ihead"><img id="instIco" src="https://kt-synergy.com/ai/ws_icon_192.png" alt=""><div><h3 id="instT">홈 화면에 앱으로 설치</h3><p id="instS">다음부터는 아이콘 하나로 바로 열려요.</p></div></div>
@@ -568,11 +603,12 @@ if (!device) { device = (crypto.randomUUID ? crypto.randomUUID() : String(Date.n
 
 /* ── 서버와 주고받기 ── 견본 모드면 아래 DEMO가 대신 답한다 */
 const DEMO = (() => {
+  /* 견본 매장 이름은 지어낸 것(공개 저장소라 실제 거래처 이름을 넣지 않는다 — v1.07) */
   const S = [
-    ['강원', '현대종합주방(춘천)'], ['경기', '그릇나라(광명)'], ['경기', '삼성종합주방(수원)'], ['경기', '광명종합주방(광명)'],
-    ['인천', '두원종합주방 (인천 남동구)'], ['인천', '한국주방(간석)'], ['서울', '행남주방(남대문)'], ['서울', '돌체주방(황학동)'],
-    ['부산', '키친뱅크(부산)'], ['제주', '대흥상회(제주)']
-  ].map(([r, n], i) => ({ id: 'd' + (i + 1), r, n }));
+    ['강원', '견본주방 가(춘천)'], ['경기', '견본주방 나(광명)'], ['경기', '견본주방 다(수원)'], ['경기', '견본주방 라(부천)'],
+    ['인천', '견본주방 마(남동)'], ['인천', '견본주방 바(부평)'], ['서울', '견본주방 사(중구)'], ['서울', '견본주방 아(성동)'],
+    ['부산', '견본주방 자(부산)'], ['제주', '견본주방 차(제주)']
+  ].map(([r, n], i) => ({ id: 'd' + (i + 1), r, n, jc: 'DEMO' + String(i + 1).padStart(2, '0') }));
   const H = 3600000, now = Date.now();
   const dev = { d1: 2, d2: 1, d5: 3, d6: 1, d7: 2 };
   const L = [
@@ -586,8 +622,9 @@ const DEMO = (() => {
   const mine = [], T = [];
   const wait = (v) => new Promise((ok) => setTimeout(() => ok(v), 450));
   return {
-    stores: () => wait({ ok: true, stores: S }),
-    register: (b) => { dev[b.store] = (dev[b.store] || 0) + 1; return wait({ ok: true }); },
+    join: (b) => { const x = S.find((y) => y.jc === String(b.code || '').toUpperCase()); return wait(x ? { ok: true, store: { id: x.id, n: x.n, r: x.r } } : { ok: false, bad: true, error: 'QR이 맞지 않아요. 매장에 붙은 새 QR을 찍어 주세요.' }); },
+    register: (b) => { const x = S.find((y) => y.jc === String(b.code || '').toUpperCase()); if (!x) return wait({ ok: false, bad: true }); dev[x.id] = (dev[x.id] || 0) + 1; return wait({ ok: true }); },
+    recode: (b) => { const x = S.find((y) => y.id === b.id); if (!x) return wait({ ok: false }); x.jc = 'DEMO' + Math.random().toString(36).slice(2, 4).toUpperCase(); return wait({ ok: true, jc: x.jc }); },
     quota: () => wait({ ok: true, used: L.length + 30, limit: CFG.limit }),
     submit: (b) => {
       if (L.some((x) => x.tel === b.tel)) return wait({ ok: false, dup: true });
@@ -657,7 +694,9 @@ const INST = (() => {
   const standalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (_) { return false; } };
   const NAME = IS_ADMIN ? '상담 관리' : 'KT 상담';
   const ICON = `https://kt-synergy.com/ai/${IS_ADMIN ? 'ws_admin' : 'ws_icon'}_192.png`;
-  const HOME = 'https://kt-synergy.com/ws.html' + (IS_ADMIN ? '?admin' : '');
+  /* 매장 전용 QR의 가입 코드 — 바깥 브라우저로 넘길 때도 같이 실어 보낸다(v1.07) */
+  const JQ = ((location.search.match(/[?&]j=([A-Za-z0-9]{4,8})/) || [])[1] || '').toUpperCase();
+  const HOME = 'https://kt-synergy.com/ws.html' + (IS_ADMIN ? '?admin' : JQ ? '?j=' + JQ : '');
   let ev = null;
   const flash = (txt) => {
     const old = $('.toast'); if (old) old.remove();
@@ -746,7 +785,7 @@ const INST = (() => {
     const rb = $('#regOut'); if (rb) rb.addEventListener('click', () => { location.href = o; });
   }
   sync();
-  return { open, standalone, flash, HOME };
+  return { open, standalone, flash, HOME, JQ, inapp: kind === 'kakao' || kind === 'inapp' };
 })();
 
 /* ═════════ 대표 화면 ═════════ */
@@ -798,8 +837,12 @@ if (IS_ADMIN) {
     $('#shopSum').innerHTML = `전체 <b>${P.length}</b>개 매장 중 <b>${on}</b>개 설치 · <span class="hot">미설치 ${P.length - on}개</span><br>`
       + `<span style="font-size:13.5px">계약 상품 · ${PRODS.map((p) => `${esc(p)} <b>${won.filter((x) => (x.prod || []).includes(p)).length}</b>`).join(' · ')}</span>`;
     const PR = P.filter((p) => sf !== 'off' || !p.dev).sort((a, b) => sf === 'hot' ? b.sent - a.sent || b.dev - a.dev : a.s.r.localeCompare(b.s.r, 'ko') || a.s.n.localeCompare(b.s.n, 'ko'));
-    $('#shops').innerHTML = PR.slice(0, 300).map((p) => `<div class="shop"><span><b>${esc(p.s.n)}</b><small>${esc(p.s.r)}</small></span>
-      <span class="n${p.dev ? '' : ' z'}">${p.dev ? `휴대폰 ${p.dev}대 · 요청 ${p.sent} · 계약 ${p.win}` : '미설치'}</span></div>`).join('') || '<p class="empty">해당하는 매장이 없어요.</p>';
+    $('#shops').innerHTML = PR.slice(0, 600).map((p) => `<div class="shop"><span><b>${esc(p.s.n)}</b><small>${esc(p.s.r)}</small></span>
+      <span class="n${p.dev ? '' : ' z'}">${p.dev ? `휴대폰 ${p.dev}대 · 요청 ${p.sent} · 계약 ${p.win}` : '미설치'}</span><button type="button" class="qrb" data-qr="${esc(p.s.id)}">QR</button></div>`).join('') || '<p class="empty">해당하는 매장이 없어요.</p>';
+    /* 인쇄할 지역 고르기 */
+    const sel = $('#prR'), keep = sel.value, RG = [...new Set(A.stores.map((x) => x.r))];
+    if (sel.options.length !== RG.length + 1) { sel.innerHTML = '<option value="">모든 지역</option>' + RG.map((r) => `<option value="${esc(r)}">${esc(r)}</option>`).join(''); sel.value = keep; }
+    prCount();
     /* 쿠폰 */
     const sent = L.filter((x) => x.cp === 'sent').length, waitL = L.filter((x) => !x.cp && x.st !== '새로 온');
     const left = Math.max(0, (A.limit ?? CFG.limit) - (A.month ?? L.filter((x) => month(x.t)).length));
@@ -992,13 +1035,80 @@ if (IS_ADMIN) {
   $('#cpSkip').addEventListener('click', () => cpDone('skip'));
   $('#cpClose').addEventListener('click', () => { $('#cpSheet').hidden = true; });
   $('#cpSheet').addEventListener('click', (e) => { if (e.target.id === 'cpSheet') $('#cpSheet').hidden = true; });
-  /* 거래처에 설치 안내 보내기 — 휴대폰이면 공유 창(카톡 단톡방으로 바로), 아니면 글 복사 */
-  $('#shareInst').addEventListener('click', async () => {
-    const text = `[월드센스 × KT] 상담 요청 앱 설치 안내\n\n손님 가게 이름과 연락처만 보내면 KT 담당자가 전화드려요. 통화가 끝나면 메가커피 쿠폰도 드려요(한 달 선착순).\n\n① 아래 주소를 눌러 열어요 (카톡 안에서 열리면 화면의 「크롬으로 열기」, 아이폰은 「Safari로 열기」)\n② 처음 한 번 우리 매장을 골라요\n③ 화면 안내대로 「홈 화면에 설치」 — 다음부터 ‘KT 상담’ 아이콘으로 바로 열려요\n\nhttps://kt-synergy.com/ws.html`;
-    if (navigator.share) { try { await navigator.share({ title: '상담 요청 앱 설치 안내', text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
-    try { await navigator.clipboard.writeText(text); toast('안내 글을 복사했어요. 거래처 단톡방에 붙여 넣어 주세요.'); }
-    catch (_) { toast('복사가 안 돼요. 주소 kt-synergy.com/ws.html 을 보내 주세요.'); }
+  /* ── 매장 전용 QR (v1.07) — 매장마다 가입 코드 jc, 링크 kt-synergy.com/ws.html?j=코드 ── */
+  const jlink = (jc) => `https://kt-synergy.com/ws.html?j=${jc}`;
+  let qrLib = null;
+  const needQr = () => qrLib || (qrLib = new Promise((ok, no) => {
+    if (window.QRCode && window.QRCode.toString) { ok(window.QRCode); return; }
+    const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.1/qrcode.min.js';
+    sc.onload = () => ok(window.QRCode); sc.onerror = () => { qrLib = null; no(new Error('qr')); }; document.head.appendChild(sc);
+  }));
+  const qrSvg = async (txt) => (await needQr()).toString(txt, { type: 'svg', errorCorrectionLevel: 'M', margin: 0, color: { dark: '#000000', light: '#ffffff' } });
+  const prList = () => { const r = $('#prR').value; return A.stores.filter((x) => x.jc && (!r || x.r === r) && (sf !== 'off' || !(A.dev[x.id] || 0))); };
+  const prCount = () => { const n = prList().length; $('#prGo').textContent = `QR 카드 인쇄 ${n}장`; $('#prGo').disabled = !n; };
+  $('#prR').addEventListener('change', prCount);
+  /* 카드 인쇄 — 새 창에 A4 한 장 8장씩(흑백), 휴대폰은 거기서 PDF로 저장 */
+  const printCards = async (list) => {
+    if (!list.length) { toast('인쇄할 매장이 없어요.'); return; }
+    const w = window.open('', '_blank');
+    if (!w) { toast('새 창이 막혔어요. 팝업을 허용해 주세요.'); return; }
+    w.document.write('<p style="font:16px sans-serif;padding:24px">QR 카드를 만들고 있어요…</p>');
+    let svgs;
+    try { svgs = await Promise.all(list.map((x) => qrSvg(jlink(x.jc)))); } catch (_) { w.close(); toast('QR을 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.'); return; }
+    const card = (x, i) => `<div class="c"><div class="q">${svgs[i]}</div><div class="t"><i>월드센스 × KT</i><b>KT 상담 요청</b><em>${esc(x.n)}</em><p>휴대폰 카메라로 찍으면<br>우리 매장으로 바로 시작돼요</p><small>직원용 · ${esc(x.jc)}</small></div></div>`;
+    const pages = []; for (let k = 0; k < list.length; k += 8) pages.push(`<div class="pg">${list.slice(k, k + 8).map((x, n) => card(x, k + n)).join('')}</div>`);
+    const d = new Date(), day = `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`;
+    w.document.open();
+    w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>월드센스 QR 카드 ${list.length}장 · ${day}</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>@page{size:A4;margin:8mm}*{box-sizing:border-box}body{margin:0;font-family:Pretendard,system-ui,sans-serif;color:#000;background:#eee}
+.bar{position:sticky;top:0;display:flex;gap:10px;align-items:center;padding:12px 16px;background:#14161A;color:#fff;font-size:14px;z-index:2}.bar b{flex:1}.bar button{height:40px;padding:0 16px;border:0;border-radius:10px;background:#ED1B23;color:#fff;font:800 15px Pretendard,sans-serif}
+.pg{width:194mm;margin:8mm auto;background:#fff;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,68mm);break-after:page}
+.pg:last-child{break-after:auto}
+.c{display:flex;align-items:center;gap:5mm;padding:6mm;border:.3mm dashed #999;break-inside:avoid}
+.q{flex:none;width:40mm;height:40mm}.q svg{display:block;width:100%;height:100%}
+.t{min-width:0}.t i{display:block;font-style:normal;font-size:8pt;font-weight:700;color:#444}
+.t b{display:block;font-size:16pt;font-weight:800;margin:1mm 0 2mm;letter-spacing:-.02em}
+.t em{display:inline-block;font-style:normal;font-size:9.5pt;font-weight:700;padding:1mm 2.5mm;border:.35mm solid #000;border-radius:2mm;margin-bottom:2.5mm;word-break:keep-all}
+.t p{margin:0 0 2mm;font-size:8.5pt;line-height:1.4}.t small{font-size:7pt;color:#666;letter-spacing:.04em}
+@media print{body{background:#fff}.bar{display:none}.pg{margin:0}}</style></head><body>
+<div class="bar"><b>QR 카드 ${list.length}장 · 점선대로 잘라 매장에 붙여 주세요</b><button onclick="print()">인쇄 · PDF 저장</button></div>
+${pages.join('')}
+<script>(document.fonts ? document.fonts.ready : Promise.resolve()).then(function(){setTimeout(function(){print()},400)});<\/script></body></html>`);
+    w.document.close();
+  };
+  $('#prGo').addEventListener('click', () => printCards(prList()));
+  /* 매장 하나 — QR 크게 · 링크 보내기 · 카드 인쇄 · 새로 만들기 */
+  let qrS = null, qrArm = false;
+  const drawQr = async () => {
+    $('#qrName').textContent = qrS.n; $('#qrLink').textContent = jlink(qrS.jc).replace('https://', '');
+    $('#qrBox').innerHTML = '';
+    try { $('#qrBox').innerHTML = await qrSvg(jlink(qrS.jc)); } catch (_) { $('#qrBox').innerHTML = '<p class="empty">QR을 그리지 못했어요.</p>'; }
+  };
+  $('#shops').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-qr]'); if (!b) return;
+    qrS = A.stores.find((x) => x.id === b.dataset.qr); if (!qrS) return;
+    if (!qrS.jc) { toast('QR을 준비하고 있어요. 잠시 뒤 다시 눌러 주세요.'); load(); return; }
+    qrArm = false; $('#qrNew').textContent = 'QR 새로 만들기 (예전 QR·링크는 못 쓰게 돼요)';
+    $('#qrSheet').hidden = false; drawQr();
   });
+  $('#qrShare').addEventListener('click', async () => {
+    const text = `[월드센스 × KT] ${qrS.n} 전용 상담 요청 앱\n\n이 링크를 누르면 우리 매장으로 바로 시작돼요. 카톡 안에서 열리면 화면의 「크롬으로 열기」(아이폰은 「Safari로 열기」)를 눌러 주세요.\n시작한 뒤 화면 안내대로 홈 화면에 설치해 두면 다음부터 ‘KT 상담’ 아이콘으로 바로 열려요.\n\n${jlink(qrS.jc)}`;
+    if (navigator.share) { try { await navigator.share({ title: `${qrS.n} 상담 요청 앱`, text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(text); toast('안내 글을 복사했어요. 이 매장 카톡에 붙여 넣어 주세요.'); }
+    catch (_) { toast('복사가 안 돼요. 아래 주소를 보내 주세요.'); }
+  });
+  $('#qrPrint').addEventListener('click', () => printCards([qrS]));
+  $('#qrNew').addEventListener('click', async () => {
+    if (!qrArm) { qrArm = true; $('#qrNew').textContent = '한 번 더 누르면 새 QR로 바뀌어요'; setTimeout(() => { qrArm = false; $('#qrNew').textContent = 'QR 새로 만들기 (예전 QR·링크는 못 쓰게 돼요)'; }, 3000); return; }
+    qrArm = false;
+    const j = await api('recode', { id: qrS.id });
+    if (!j.ok) { toast(j.error || '새로 만들지 못했어요.'); return; }
+    qrS.jc = j.jc; drawQr(); toast('새 QR로 바꿨어요. 이미 등록한 휴대폰은 그대로 써요.');
+    $('#qrNew').textContent = 'QR 새로 만들기 (예전 QR·링크는 못 쓰게 돼요)';
+  });
+  $('#qrClose').addEventListener('click', () => { $('#qrSheet').hidden = true; });
+  $('#qrSheet').addEventListener('click', (e) => { if (e.target.id === 'qrSheet') $('#qrSheet').hidden = true; });
   $('#leads').addEventListener('click', act);
   $('#cq').addEventListener('click', act);
   $('#leads').addEventListener('change', async (e) => {
@@ -1011,48 +1121,44 @@ if (IS_ADMIN) {
 
 /* ═════════ 직원 화면 ═════════ */
 let me = store.get('store');     // { id, n, r }
-let STORES = [];
 const setMe = () => { if (me) $('#meName').textContent = me.n; };
 
-/* ① 매장 등록 */
-let region = '';
-const drawStores = () => {
-  const q = $('#q').value.trim().replace(/\s/g, '');
-  const rows = STORES.filter((s) => (!region || s.r === region) && (!q || s.n.replace(/\s/g, '').includes(q)));
-  $('#stores').innerHTML = rows.length
-    ? rows.slice(0, 60).map((s, i) => `<button type="button" data-id="${esc(s.id)}" style="animation-delay:${Math.min(i, 12) * 0.025}s">${esc(s.n)}<span>${esc(s.r)}</span></button>`).join('')
-    : `<p class="empty">${q ? '찾는 매장이 없어요. 매장 이름을 두세 글자만 넣어 보세요.' : '지역을 고르거나 매장 이름을 넣어 주세요.'}</p>`;
-};
-const openReg = async () => {
+/* ① 매장 전용 QR로 시작 — 매장 목록은 없다(대리점끼리 서로를 몰라야 해서, v1.07) */
+const cleanUrl = () => { try { history.replaceState(null, '', location.pathname + location.hash); } catch (_) {} };
+const openReg = (msg, wait) => {
   show('reg');
-  if (!STORES.length) { $('#stores').innerHTML = '<p class="empty">매장 목록을 불러오는 중…</p>'; const j = await api('stores'); STORES = j.ok ? j.stores : []; }
-  const R = [...new Set(STORES.map((s) => s.r))];
-  $('#regions').innerHTML = ['전체', ...R].map((r) => `<button type="button" data-r="${esc(r === '전체' ? '' : r)}" aria-pressed="${String((r === '전체' ? '' : r) === region)}">${esc(r)}</button>`).join('');
-  drawStores();
+  const m = $('#regMsg'); m.textContent = msg || ''; m.hidden = !msg; m.classList.toggle('wait', Boolean(wait));
+  $('#regBack').hidden = !me; $('#regDemo').hidden = !CFG.demo || Boolean(me);
 };
-$('#regions').addEventListener('click', (e) => {
-  const b = e.target.closest('button'); if (!b) return; region = b.dataset.r;
-  $$('#regions button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); drawStores();
-});
-$('#q').addEventListener('input', drawStores);
-let pickS = null;
-$('#stores').addEventListener('click', (e) => {
-  const b = e.target.closest('button[data-id]'); if (!b) return;
-  pickS = STORES.find((s) => s.id === b.dataset.id);
-  $('#shTitle').textContent = `‘${pickS.n}’ 직원으로 등록할까요?`; $('#sheet').hidden = false;
-});
-$('#shNo').addEventListener('click', () => { $('#sheet').hidden = true; });
-$('#sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') $('#sheet').hidden = true; });
+let pickS = null, pickC = '';
+const join = async (code) => {
+  if (!me) openReg('매장을 확인하고 있어요…', true);
+  const j = await api('join', { code });
+  if (!j.ok) {
+    cleanUrl();
+    openReg(j.bad ? 'QR이 맞지 않아요. 매장에 붙은 새 QR을 찍어 주세요.' : (j.error === 'slow' || j.error === 'net' || !j.error ? '연결이 잠깐 안 돼요. QR을 다시 찍어 주세요.' : j.error));
+    return;
+  }
+  if (me && me.id === j.store.id) { cleanUrl(); openHome(); return; }
+  pickS = j.store; pickC = code;
+  if (me) openHome(); else openReg('');
+  $('#shTitle').textContent = me ? `‘${pickS.n}’ 매장으로 바꿀까요?` : `‘${pickS.n}’ 직원으로 시작할까요?`;
+  $('#sheet').hidden = false;
+};
+$('#shNo').addEventListener('click', () => { $('#sheet').hidden = true; cleanUrl(); if (me) openHome(); else openReg(''); });
+$('#sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') $('#shNo').click(); });
 $('#shYes').addEventListener('click', async () => {
   const b = $('#shYes'); b.disabled = true;
-  const j = await api('register', { store: pickS.id, prev: me ? me.id : '' });
+  const j = await api('register', { code: pickC, prev: me ? me.id : '' });
   b.disabled = false;
-  if (!j.ok) { $('#shTitle').textContent = '연결이 잠깐 안 돼요. 다시 눌러 주세요.'; return; }
+  if (!j.ok) { $('#shTitle').textContent = j.bad ? 'QR이 바뀌었어요. 매장에 붙은 새 QR을 찍어 주세요.' : '연결이 잠깐 안 돼요. 다시 눌러 주세요.'; return; }
   me = { id: pickS.id, n: pickS.n, r: pickS.r }; store.set('store', me);
-  $('#sheet').hidden = true; setMe(); openHome();
+  $('#sheet').hidden = true; cleanUrl(); setMe(); openHome();
   if (!INST.standalone() && !store.get('instAsk')) { store.set('instAsk', 1); setTimeout(() => INST.open('reg'), 700); }
 });
-$('#change').addEventListener('click', openReg);
+$('#change').addEventListener('click', () => openReg('옮긴 매장에 붙은 QR을 찍어 주세요. 지금 매장 그대로 쓰려면 돌아가기를 눌러요.', true));
+$('#regBack').addEventListener('click', () => openHome());
+$('#regDemo').addEventListener('click', () => join('DEMO01'));
 
 /* ② 상담 요청 */
 const quota = async () => {
@@ -1123,9 +1229,15 @@ $('#cpns').addEventListener('click', (e) => { const im = e.target.closest('.cimg
 $('#zoom').addEventListener('click', () => { $('#zoom').hidden = true; });
 $('#tab').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; b.dataset.go === 'box' ? openBox() : openHome(); });
 
-/* 시작 */
+/* 시작 — 주소에 매장 QR 코드(?j=)가 있으면 그 매장으로. 카톡 안 브라우저면 먼저 크롬으로 열기를 권한다 */
 setMe();
-if (me) openHome(); else openReg();
+if (INST.JQ && INST.inapp && !me) {
+  openReg();
+  const w = $('#inappWarn'), h = document.createElement('button');
+  h.type = 'button'; h.className = 'here'; h.textContent = '여기서 그냥 시작할게요';
+  h.addEventListener('click', () => join(INST.JQ)); w.appendChild(h);
+} else if (INST.JQ) join(INST.JQ);
+else if (me) openHome(); else openReg();
 })();
 </script>
 </body>
