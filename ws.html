@@ -25,6 +25,10 @@
 </script>
 <!--
   월드센스 거래처 직원용 KT 상담 요청 화면
+  v1.09 (2026-12-04 사용자 요청 — 대표가 매장마다 팩스·문자로 QR을 보내는 반복 작업 줄이기, 문지기 v2.53과 짝):
+        매장 탭 거르기 「설치 매장만」(미설치 매장만의 반대 — QR 카드 인쇄도 따라감) · 위 요약 줄 「○개 설치」·「미설치 ○개」를 누르면 바로 거름 ·
+        매장 줄 「문자」 단추와 QR 창 「문자 보내기」 → 휴대폰 문자 앱에 그 매장 링크·안내 글을 채워 연다(매장 연락처를 넣어 두면 받는 번호까지) ·
+        매장 연락처는 QR 창에서 대표가 넣음(대표만 봄) · 누른 날을 「문자 12.4」로 줄에 남김(실제 보냈는지는 모름) · 문자 글에 대리점주 코드는 넣지 않음
   v1.08 (2026-12-01 사용자 요청 — 대리점주·직원 번호·계약 수량·공지·순위·엑셀, 문지기 v2.52와 짝):
         홈 화면 앱 이름은 직원·대표 모두 「월드센스」(사용자 요청 — 설정 파일 둘·아이폰 이름·설치 안내 글, 아이콘 그림은 그대로 빨강 상담·검정 관리) ·
         QR을 찍고 내 휴대폰 번호를 넣으면 등록(같은 번호면 휴대폰을 바꿔도 같은 사람) · 대리점주 코드를 넣으면 대리점주(매장마다 둘까지) ·
@@ -360,6 +364,15 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
 .list .shop .qrb{flex:none;display:inline-flex;justify-content:center;width:auto;min-height:0;height:34px;padding:0 11px;margin-left:2px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-weight:800;font-size:13px;color:var(--ink);animation:none}
 .shop>span:first-child{flex:1;min-width:0}
 .list .shop .qrb:active{transform:scale(.95);background:var(--soft)}
+/* v1.09 문자 보내기 · 매장 연락처 · 요약 줄 거르기 */
+.list .shop .qrb.sms{border-color:var(--ink);background:var(--ink);color:#fff}
+.shop small em{font-style:normal}
+.shop small em.z{color:var(--red-d);font-weight:700}
+.say2 .sfk{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;cursor:pointer}
+.qrtel{display:flex;gap:8px;margin:0 0 12px}
+.qrtel .inp{flex:1;min-width:0;height:46px;font-size:16px}
+.qrtel button{flex:none;height:46px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-weight:800;font-size:14px;color:var(--ink)}
+.qrsms{display:block;width:100%;margin:10px 0 0}
 .prrow{display:flex;gap:8px;margin:0 0 12px}
 .prrow select{flex:1;min-width:0;height:44px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:0 10px;font:600 14.5px Pretendard,system-ui,sans-serif;color:var(--ink)}
 .prrow button{flex:none;height:44px;padding:0 14px;border:0;border-radius:12px;background:var(--ink);color:#fff;font-weight:800;font-size:14px}
@@ -409,7 +422,7 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
 <div class="demo" id="demoBar" hidden>견본 화면입니다. 실제로 보내지지 않아요 · <a href="#" id="demoSwap"></a></div>
 <main>
   <header class="top">
-    <div class="brand">월드센스 <em>×</em> KT<span class="ver">v1.08</span></div>
+    <div class="brand">월드센스 <em>×</em> KT<span class="ver">v1.09</span></div>
     <div class="chip" id="cpChip" hidden>☕ <b id="cpLeft">0</b>잔 남음</div>
   </header>
 
@@ -550,6 +563,7 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
         <div class="fl" id="sf">
           <button type="button" data-f="all" aria-pressed="true">전체</button>
           <button type="button" data-f="off" aria-pressed="false">미설치 매장만</button>
+          <button type="button" data-f="on" aria-pressed="false">설치 매장만</button>
           <button type="button" data-f="hot" aria-pressed="false">많이 보낸 순</button>
         </div>
         <div class="prrow"><select id="prR" aria-label="인쇄할 지역"><option value="">모든 지역</option></select><button type="button" id="prGo">QR 카드 인쇄</button></div>
@@ -624,7 +638,9 @@ nav.tab .dot{min-width:18px;height:18px;border-radius:9px;background:var(--red);
   <div class="qrbox" id="qrBox"></div>
   <p class="qrlink" id="qrLink"></p>
   <div class="qrmem" id="qrMem"></div>
-  <div class="two"><button class="ghost" type="button" id="qrPrint">카드 인쇄</button><button class="go" type="button" id="qrShare">링크 보내기</button></div>
+  <div class="qrtel"><input class="inp" id="qrTel" type="tel" inputmode="tel" maxlength="16" placeholder="매장 연락처 (문자 받을 번호)" aria-label="매장 연락처"><button type="button" id="qrTelSave">저장</button></div>
+  <div class="two"><button class="ghost" type="button" id="qrPrint">카드 인쇄</button><button class="ghost" type="button" id="qrShare">카톡·링크 보내기</button></div>
+  <button class="go qrsms" type="button" id="qrSms">문자 보내기</button>
   <button type="button" class="skip" id="qrNew">QR 새로 만들기 (예전 QR·링크는 못 쓰게 돼요)</button>
   <button class="ghost" type="button" id="qrClose" style="margin-top:10px">닫기</button>
 </div></div>
@@ -673,6 +689,9 @@ const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const telFmt = (d) => { d = String(d || '').replace(/\D/g, '').slice(0, 11); return d.length < 4 ? d : d.length < 8 ? `${d.slice(0, 3)}-${d.slice(3)}` : `${d.slice(0, 3)}-${d.slice(3, d.length - 4)}-${d.slice(-4)}`; };
+/* v1.09 매장 연락처(지역번호 02 포함) · 문자 누른 날 「12.4」 */
+const stTel = (d) => { d = String(d || '').replace(/\D/g, ''); if (d.length < 9) return d; const h = d.startsWith('02') ? 2 : 3; return `${d.slice(0, h)}-${d.slice(h, d.length - 4)}-${d.slice(-4)}`; };
+const smsDay = (at) => { const m = String(at || '').match(/^\d{4}-(\d\d)-(\d\d)/); return m ? `${+m[1]}.${+m[2]}` : ''; };
 const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); if (m < 1) return '방금'; if (m < 60) return `${m}분 전`; const h = Math.round(m / 60); if (h < 24) return `${h}시간 전`; return `${Math.round(h / 24)}일 전`; };
 const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
 /* ── v1.08 공통: 계약 수량 · 사람 이름표 · 기간 · 순위 · 공지 · 엑셀 ── */
@@ -768,7 +787,7 @@ const DEMO = (() => {
     ['강원', '견본주방 가(춘천)'], ['경기', '견본주방 나(광명)'], ['경기', '견본주방 다(수원)'], ['경기', '견본주방 라(부천)'],
     ['인천', '견본주방 마(남동)'], ['인천', '견본주방 바(부평)'], ['서울', '견본주방 사(중구)'], ['서울', '견본주방 아(성동)'],
     ['부산', '견본주방 자(부산)'], ['제주', '견본주방 차(제주)']
-  ].map(([r, n], i) => ({ id: 'd' + (i + 1), r, n, jc: 'DEMO' + String(i + 1).padStart(2, '0') }));
+  ].map(([r, n], i) => ({ id: 'd' + (i + 1), r, n, jc: 'DEMO' + String(i + 1).padStart(2, '0'), tel: i === 4 ? '0325550000' : '', sms_at: i === 4 ? '2026-12-03 14:20' : '' }));
   const H = 3600000, now = Date.now(), dstr = (t) => new Date(t).toISOString().slice(0, 16).replace('T', ' ');
   let boss = '6686', mid = 20, nid = 3;
   const MEM = [[1, 'd5', 'o', 0], [2, 'd5', 's', 1], [3, 'd5', 's', 2], [4, 'd5', 's', 3], [5, 'd2', 's', 1], [6, 'd1', 's', 1], [7, 'd1', 's', 2], [8, 'd6', 'o', 0], [9, 'd7', 's', 1]]
@@ -834,6 +853,8 @@ const DEMO = (() => {
     },
     login: (b) => wait(b.pin ? { ok: true, key: 'demo' } : { ok: false }),
     purge: (b) => { if (b.all) T.length = 0; else { const i = T.findIndex((y) => y.id === b.id); if (i >= 0) T.splice(i, 1); } return wait({ ok: true }); },
+    stel: (b) => { const x = S.find((y) => y.id === b.id); if (!x) return wait({ ok: false }); x.tel = String(b.tel || ''); return wait({ ok: true, tel: x.tel }); },
+    ssent: (b) => { const x = S.find((y) => y.id === b.id); if (x) x.sms_at = dstr(Date.now() + 9 * H); return wait({ ok: true, at: x ? x.sms_at : '' }); },
     recode: (b) => { const x = S.find((y) => y.id === b.id); if (!x) return wait({ ok: false }); x.jc = 'DEMO' + Math.random().toString(36).slice(2, 4).toUpperCase(); return wait({ ok: true, jc: x.jc }); },
     admin: () => wait({ ok: true, leads: L.filter((x) => !x.del), trash: T, stores: S, dev: {}, mems: MEM.map((x) => ({ id: x.id, store: x.store, no: x.no, role: x.role, t4: x.tel.slice(-4), at: x.at })), notes: NOTES, boss, limit: CFG.limit, month: L.length + 30, prods: ['하이오더', '로봇', 'KT 유·무선'], push: 0, vapid: '' }),
     report: () => wait({ ok: true, leads: rep(), mems: MEM.map((x) => ({ id: x.id, store: x.store, no: x.no, role: x.role, t4: x.tel.slice(-4), at: x.at })) }),
@@ -1043,11 +1064,11 @@ if (IS_ADMIN) {
     L.forEach((x) => { if (per[x.s]) { per[x.s].sent++; if (x.st === '계약') per[x.s].win++; } });
     const P = Object.values(per), on = P.filter((p) => p.dev || p.o || p.m).length;
     const won = L.filter((x) => x.st === '계약');
-    $('#shopSum').innerHTML = `전체 <b>${P.length}</b>개 매장 중 <b>${on}</b>개 설치 · <span class="hot">미설치 ${P.length - on}개</span><br>`
+    $('#shopSum').innerHTML = `전체 <b>${P.length}</b>개 매장 중 <button type="button" class="sfk" data-sfk="on"><b>${on}</b>개 설치</button> · <button type="button" class="sfk hot" data-sfk="off">미설치 ${P.length - on}개</button><br>`
       + `<span style="font-size:13.5px">계약 상품 · ${PRODS.map((p) => `${esc(p)} <b>${won.filter((x) => (x.prod || []).includes(p)).length}</b>`).join(' · ')}</span>`;
-    const PR = P.filter((p) => sf !== 'off' || !(p.dev || p.o || p.m)).sort((a, b) => sf === 'hot' ? b.sent - a.sent || b.dev - a.dev : a.s.r.localeCompare(b.s.r, 'ko') || a.s.n.localeCompare(b.s.n, 'ko'));
-    $('#shops').innerHTML = PR.slice(0, 600).map((p) => `<div class="shop"><span><b>${esc(p.s.n)}</b><small>${esc(p.s.r)}</small></span>
-      <span class="n${p.dev || p.o || p.m ? '' : ' z'}">${p.dev || p.o || p.m ? `${p.o ? `대리점주 ${p.o} · ` : ''}직원 ${p.m}명 · 요청 ${p.sent} · 계약 ${p.win}` : '미설치'}</span><button type="button" class="qrb" data-qr="${esc(p.s.id)}">QR</button></div>`).join('') || '<p class="empty">해당하는 매장이 없어요.</p>';
+    const PR = P.filter((p) => sf === 'off' ? !(p.dev || p.o || p.m) : sf === 'on' ? !!(p.dev || p.o || p.m) : true).sort((a, b) => sf === 'hot' ? b.sent - a.sent || b.dev - a.dev : a.s.r.localeCompare(b.s.r, 'ko') || a.s.n.localeCompare(b.s.n, 'ko'));
+    $('#shops').innerHTML = PR.slice(0, 600).map((p) => `<div class="shop"><span><b>${esc(p.s.n)}</b><small>${esc(p.s.r)} · <em${p.dev || p.o || p.m ? '' : ' class="z"'}>${p.dev || p.o || p.m ? `${p.o ? `대리점주 ${p.o} · ` : ''}직원 ${p.m}명 · 요청 ${p.sent} · 계약 ${p.win}` : '미설치'}</em>${p.s.sms_at ? ` · 문자 ${smsDay(p.s.sms_at)}` : ''}</small></span>
+      <button type="button" class="qrb sms" data-sms="${esc(p.s.id)}">문자</button><button type="button" class="qrb" data-qr="${esc(p.s.id)}">QR</button></div>`).join('') || '<p class="empty">해당하는 매장이 없어요.</p>';
     /* 인쇄할 지역 고르기 */
     const sel = $('#prR'), keep = sel.value, RG = [...new Set(A.stores.map((x) => x.r))];
     if (sel.options.length !== RG.length + 1) { sel.innerHTML = '<option value="">모든 지역</option>' + RG.map((r) => `<option value="${esc(r)}">${esc(r)}</option>`).join(''); sel.value = keep; }
@@ -1116,6 +1137,10 @@ if (IS_ADMIN) {
   });
   filt($('#lf'), (v) => { lf = v; });
   filt($('#sf'), (v) => { sf = v; });
+  $('#shopSum').addEventListener('click', (e) => {               /* v1.09 「○개 설치」·「미설치 ○개」를 누르면 바로 거름 */
+    const b = e.target.closest('[data-sfk]'); if (!b) return; sf = b.dataset.sfk;
+    $$('#sf button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.f === sf))); render();
+  });
   /* 접수 줄 — 누르면 펼침, 안에서 상태·상품·쿠폰 */
   const act = async (e) => {
     const row = e.target.closest('[data-id]'); if (!row) return;
@@ -1262,7 +1287,7 @@ if (IS_ADMIN) {
     sc.onload = () => ok(window.QRCode); sc.onerror = () => { qrLib = null; no(new Error('qr')); }; document.head.appendChild(sc);
   }));
   const qrSvg = async (txt) => (await needQr()).toString(txt, { type: 'svg', errorCorrectionLevel: 'M', margin: 0, color: { dark: '#000000', light: '#ffffff' } });
-  const prList = () => { const r = $('#prR').value, on = new Set((A.mems || []).map((m) => m.store)); return A.stores.filter((x) => x.jc && (!r || x.r === r) && (sf !== 'off' || !((A.dev[x.id] || 0) || on.has(x.id)))); };
+  const prList = () => { const r = $('#prR').value, on = new Set((A.mems || []).map((m) => m.store)); return A.stores.filter((x) => { const i = !!((A.dev[x.id] || 0) || on.has(x.id)); return x.jc && (!r || x.r === r) && (sf === 'off' ? !i : sf === 'on' ? i : true); }); };
   const prCount = () => { const n = prList().length; $('#prGo').textContent = `QR 카드 인쇄 ${n}장`; $('#prGo').disabled = !n; };
   $('#prR').addEventListener('change', prCount);
   /* 카드 인쇄 — 새 창에 A4 한 장 8장씩(흑백), 휴대폰은 거기서 PDF로 저장 */
@@ -1303,13 +1328,33 @@ ${pages.join('')}
     $('#qrBox').innerHTML = '';
     try { $('#qrBox').innerHTML = await qrSvg(jlink(qrS.jc)); } catch (_) { $('#qrBox').innerHTML = '<p class="empty">QR을 그리지 못했어요.</p>'; }
   };
+  /* v1.09 문자 보내기 — 휴대폰 문자 앱에 그 매장 링크·안내 글을 채워 연다(연락처가 있으면 받는 번호까지). 누른 때는 서버에 남긴다 */
+  const smsBody = (x) => `[월드센스 × KT] ${x.n} 전용 상담 요청 앱\n\n아래 링크를 누르면 우리 매장으로 바로 시작돼요. 휴대폰 번호만 넣으면 끝이에요.\n시작한 뒤 화면 안내대로 홈 화면에 설치하면 다음부터 ‘월드센스’ 아이콘으로 바로 열려요.\n\n${jlink(x.jc)}`;
+  const sendSms = async (x) => {
+    if (!x.jc) { toast('QR을 준비하고 있어요. 잠시 뒤 다시 눌러 주세요.'); load(); return; }
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    location.href = `sms:${x.tel || ''}${ios ? '&' : '?'}body=${encodeURIComponent(smsBody(x))}`;
+    try { const j = await api('ssent', { id: x.id }); if (j.ok) { x.sms_at = j.at; setTimeout(render, 600); } } catch (_) {}
+  };
   $('#shops').addEventListener('click', (e) => {
+    const m = e.target.closest('[data-sms]');
+    if (m) { const x = A.stores.find((y) => y.id === m.dataset.sms); if (x) sendSms(x); return; }
     const b = e.target.closest('[data-qr]'); if (!b) return;
     qrS = A.stores.find((x) => x.id === b.dataset.qr); if (!qrS) return;
     if (!qrS.jc) { toast('QR을 준비하고 있어요. 잠시 뒤 다시 눌러 주세요.'); load(); return; }
     qrArm = false; $('#qrNew').textContent = 'QR 새로 만들기 (예전 QR·링크는 못 쓰게 돼요)';
-    drawMem(); $('#qrSheet').hidden = false; drawQr();
+    drawMem(); $('#qrTel').value = stTel(qrS.tel || ''); $('#qrSms').textContent = qrS.tel ? `문자 보내기 (${stTel(qrS.tel)})` : '문자 보내기'; $('#qrSheet').hidden = false; drawQr();
   });
+  const saveTel = async () => {
+    const t = $('#qrTel').value.replace(/\D/g, '');
+    if (t === (qrS.tel || '')) return true;
+    if (t && (t.length < 9 || t.length > 12)) { toast('연락처를 확인해 주세요.'); return false; }
+    const j = await api('stel', { id: qrS.id, tel: t }); if (!j.ok) { toast(j.error || '저장하지 못했어요.'); return false; }
+    qrS.tel = j.tel; $('#qrTel').value = stTel(j.tel); $('#qrSms').textContent = j.tel ? `문자 보내기 (${stTel(j.tel)})` : '문자 보내기'; toast(j.tel ? '매장 연락처를 저장했어요.' : '매장 연락처를 지웠어요.'); return true;
+  };
+  $('#qrTelSave').addEventListener('click', saveTel);
+  $('#qrTel').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveTel(); } });
+  $('#qrSms').addEventListener('click', async () => { if (await saveTel()) sendSms(qrS); });
   $('#qrShare').addEventListener('click', async () => {
     const text = `[월드센스 × KT] ${qrS.n} 전용 상담 요청 앱\n\n이 링크를 누르면 우리 매장으로 바로 시작돼요. 카톡 안에서 열리면 화면의 「크롬으로 열기」(아이폰은 「Safari로 열기」)를 눌러 주세요.\n시작한 뒤 화면 안내대로 홈 화면에 설치해 두면 다음부터 ‘월드센스’ 아이콘으로 바로 열려요.\n\n${jlink(qrS.jc)}`;
     if (navigator.share) { try { await navigator.share({ title: `${qrS.n} 상담 요청 앱`, text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
@@ -1384,11 +1429,11 @@ ${pages.join('')}
       const kOf = (rows) => { const o = {}; rows.forEach((x) => { o[x.id + (x.mem ? '|' + x.mem : '')] = x.k; }); return o; };
       const sL = kOf(rankRows(L, 'store', 'lead', '', '', S)), sW = kOf(rankRows(L, 'store', 'win', '', '', S));
       const mL = kOf(rankRows(L, 'staff', 'lead', '', '', S)), mW = kOf(rankRows(L, 'staff', 'win', '', '', S));
-      const st1 = [['지역', '매장', '대리점주(명)', '직원(명)', '영업기회 전체', '영업기회 이번 달', '계약 전체', '계약 이번 달', '계약률(%)', ...Q, '영업기회 순위', '계약 순위', '쿠폰 보낸 수', '마지막 접수일', '전용 링크']];
+      const st1 = [['지역', '매장', '대리점주(명)', '직원(명)', '영업기회 전체', '영업기회 이번 달', '계약 전체', '계약 이번 달', '계약률(%)', ...Q, '영업기회 순위', '계약 순위', '쿠폰 보낸 수', '마지막 접수일', '전용 링크', '매장 연락처', '문자 누른 날']];
       S.forEach((s0) => {
         const X = L.filter((x) => x.store === s0.id), XM = X.filter((x) => x.d.startsWith(mo)), mm = M.filter((m) => m.store === s0.id), w = X.filter((x) => x.st === '계약').length;
         st1.push([s0.r, s0.n, mm.filter((m) => m.role === 'o').length, mm.filter((m) => m.role !== 'o').length, X.length, XM.length, w, XM.filter((x) => x.st === '계약').length, rate(w, X.length), ...qv(qtySum(X)),
-          sL[s0.id] || '', sW[s0.id] || '', X.filter((x) => x.cp === 'sent').length, X.length ? X[X.length - 1].d.slice(0, 10) : '', s0.jc ? jlink(s0.jc) : '']);
+          sL[s0.id] || '', sW[s0.id] || '', X.filter((x) => x.cp === 'sent').length, X.length ? X[X.length - 1].d.slice(0, 10) : '', s0.jc ? jlink(s0.jc) : '', stTel(s0.tel || ''), s0.sms_at || '']);
       });
       const st2 = [['지역', '매장', '구분', '휴대폰 뒤 4자리', '등록일', '영업기회', '계약', '계약률(%)', ...Q, '매장 안 순위', '전체 영업기회 순위', '전체 계약 순위']];
       const rows2 = M.map((m) => { const X = L.filter((x) => x.mem === m.id), w = X.filter((x) => x.st === '계약').length; return { m, X, w }; });
@@ -1406,7 +1451,7 @@ ${pages.join('')}
       Object.keys(byM).sort().reverse().forEach((k) => { const X = byM[k], w = X.filter((x) => x.st === '계약').length;
         st4.push([k, X.length, w, rate(w, X.length), ...qv(qtySum(X)), new Set(X.map((x) => x.store)).size, new Set(X.filter((x) => x.mem).map((x) => x.mem)).size]); });
       await saveXlsx(`월드센스_상담요청_${ymd(new Date()).replace(/-/g, '')}.xlsx`, [
-        { name: '매장별', rows: st1, w: [7, 30, 10, 9, 11, 13, 9, 11, 9, 13, 6, 7, 6, 7, 6, 11, 9, 10, 12, 42] },
+        { name: '매장별', rows: st1, w: [7, 30, 10, 9, 11, 13, 9, 11, 9, 13, 6, 7, 6, 7, 6, 11, 9, 10, 12, 42, 15, 16] },
         { name: '직원별', rows: st2, w: [7, 30, 11, 12, 11, 9, 7, 9, 13, 6, 7, 6, 7, 6, 10, 14, 12] },
         { name: '접수 전체', rows: st3, w: [17, 7, 30, 11, 11, 22, 15, 8, 20, 13, 6, 7, 6, 7, 6, 20, 8] },
         { name: '월별', rows: st4, w: [9, 9, 7, 9, 13, 6, 7, 6, 7, 6, 12, 12] }
