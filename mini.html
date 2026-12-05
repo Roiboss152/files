@@ -104,7 +104,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1>우리집 <b>집사</b><span class="ver">v1.01</span></h1>
+    <h1>우리집 <b>집사</b><span class="ver">v1.02</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
     <button class="hb stop" id="bStop" type="button" title="기다리는 글을 거두고 처리 중인 일을 끊습니다">멈춤</button>
@@ -143,7 +143,8 @@
 
   /* 열쇠: 알림함으로 받은 링크(#k=…)를 한 번 열면 이 기기에 기억하고 주소창에서는 지운다 */
   (function () {
-    var m = /(?:^|[#&])k=([A-Za-z0-9_-]{40,})/.exec(location.hash || '');
+    var h = location.hash || ''; try { h = decodeURIComponent(h); } catch (e) {}
+    var m = /(?:^|[#&])k=([A-Za-z0-9_-]{40,})/.exec(h.replace(/[\s\u200b-\u200d\ufeff]/g, ''));
     if (m) { store(KEY_STORE, m[1]); try { history.replaceState(null, '', location.pathname); } catch (e) { location.hash = ''; } }
     key = store(KEY_STORE) || '';
   })();
@@ -158,8 +159,16 @@
   function gate(why) {
     clearTimeout(timer); store(KEY_STORE, null); key = '';
     $('foot').style.display = 'none';
-    list.innerHTML = '<div class="gate"><h2>열쇠가 필요합니다</h2><p>' + esc(why || '이 화면은 주인만 씁니다.') + '<br>알림함으로 받은 「채팅 열기」 링크를 이 기기에서 한 번 열면 저절로 들어갑니다. 그 링크를 통째로 아래 칸에 붙여 넣어도 됩니다.</p><input id="kIn" type="password" autocomplete="off" placeholder="링크 전체 또는 열쇠"><button id="kGo" type="button">들어가기</button></div>';
-    $('kGo').onclick = function () { var v = $('kIn').value.trim(), mm = /k=([A-Za-z0-9_-]{40,})/.exec(v); if (mm) v = mm[1]; if (!/^[A-Za-z0-9_-]{40,}$/.test(v)) { toast('열쇠 모양이 맞지 않습니다'); return; } store(KEY_STORE, v); key = v; start(); };
+    list.innerHTML = '<div class="gate"><h2>열쇠가 필요합니다</h2><p>' + esc(why || '이 화면은 주인만 씁니다.') + '<br>알림함으로 받은 「채팅 열기」 링크를 이 기기에서 한 번 열면 저절로 들어갑니다. 그 링크를 통째로 아래 칸에 붙여 넣어도 됩니다.</p><input id="kIn" type="text" name="mini-link-' + Date.now() + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="url" data-lpignore="true" data-1p-ignore placeholder="링크 전체 또는 열쇠"><div id="kWhy" style="margin-top:8px;font-size:12.5px;color:#fca5a5;min-height:1em"></div><button id="kGo" type="button">들어가기</button></div>';
+    /* v1.02: 붙여 넣은 글자에서 공백·줄바꿈·보이지 않는 글자를 걷고, 링크면 k= 뒤만 쓴다. 칸은 일반 글자 칸(브라우저 비밀번호 관리자가 저장해 둔 다른 열쇠를 채워 넣지 못하게) */
+    $('kGo').onclick = function () {
+      var raw = $('kIn').value, v = raw.replace(/[\s\u00a0\u200b-\u200d\u2060\ufeff]/g, ''), mm = /k=([A-Za-z0-9_-]+)/.exec(v); if (mm) v = mm[1];
+      var bad = v.replace(/[A-Za-z0-9_-]/g, '');
+      if (!v) { $('kWhy').textContent = '칸이 비어 있습니다'; return; }
+      if (bad) { $('kWhy').textContent = '열쇠에 들어갈 수 없는 글자가 섞였습니다(' + bad.slice(0, 5) + ') — 링크를 다시 복사해 주세요'; return; }
+      if (v.length < 40) { $('kWhy').textContent = '열쇠가 짧습니다(' + v.length + '글자) — 끝까지 복사됐는지 봐 주세요'; return; }
+      store(KEY_STORE, v); key = v; start();
+    };
   }
 
   /* 글 꾸밈: 먼저 모두 이스케이프한 뒤 ```코드```·`코드`·**굵게**·링크만 살린다 */
