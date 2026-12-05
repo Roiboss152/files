@@ -9,8 +9,8 @@
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="미니PC">
-<title>미니PC 클로드</title>
+<meta name="apple-mobile-web-app-title" content="집사">
+<title>집사</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   :root{--bg:#020204;--panel:rgba(15,19,26,.86);--line:rgba(255,255,255,.08);--acc:#4facfe;--acc2:#7cc4ff;--mut:#8b93a1;--dim:#5a6270;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;}
@@ -86,6 +86,16 @@
   .gate p{margin:0 0 14px;color:var(--mut);font-size:14px;line-height:1.7}
   .gate input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(79,172,254,.3);background:rgba(255,255,255,.05);color:#fff;font-size:15px;outline:none}
   .gate button{margin-top:12px;width:100%;padding:13px;border:none;border-radius:12px;background:linear-gradient(180deg,#7cc4ff,#2f7fd6);color:#fff;font-weight:800;font-size:15.5px;cursor:pointer}
+  .f .med{display:flex;flex-direction:column;gap:3px}
+  .f .sv{font-size:11.5px;color:var(--mut);text-decoration:none}
+  .f img{cursor:zoom-in}
+  .chip .pg{color:var(--acc2);font-variant-numeric:tabular-nums}
+  .lb{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+  .lb.show{opacity:1;pointer-events:auto}
+  .lb img{max-width:96vw;max-height:86vh;border-radius:10px;transform:scale(.94);transition:transform .35s cubic-bezier(.22,1,.36,1)}
+  .lb.show img{transform:none}
+  .lb .bar{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center}
+  .lb .bar a,.lb .bar button{padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.1);color:#fff;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
   .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:rgba(30,36,48,.96);border:1px solid var(--line);color:#fff;padding:10px 16px;border-radius:12px;font-size:13.5px;opacity:0;pointer-events:none;transition:all .35s cubic-bezier(.22,1,.36,1);z-index:9;max-width:90%}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
@@ -94,8 +104,8 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1>미니PC <b>클로드</b><span class="ver">v1.00</span></h1>
-    <span class="pcs" id="pc" title="미니PC 다리가 3초마다 새 글을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
+    <h1>우리집 <b>집사</b><span class="ver">v1.01</span></h1>
+    <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
     <button class="hb stop" id="bStop" type="button" title="기다리는 글을 거두고 처리 중인 일을 끊습니다">멈춤</button>
   </header>
@@ -105,17 +115,18 @@
     <div class="row">
       <button class="ib" id="bAtt" type="button" aria-label="파일 첨부" title="사진·파일 첨부"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></button>
       <input type="file" id="file" multiple hidden>
-      <textarea id="txt" rows="1" placeholder="미니PC에게 할 말" enterkeyhint="send"></textarea>
+      <textarea id="txt" rows="1" placeholder="집사에게 맡길 일" enterkeyhint="send"></textarea>
       <button class="ib" id="bMic" type="button" aria-label="말로 입력" title="말로 입력" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg></button>
       <button class="ib go" id="bGo" type="button" aria-label="보내기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 4px 0;font-size:11.5px;color:var(--dim)">
-      <span>미니PC가 꺼져 있으면 글은 기다렸다가 켜지면 처리됩니다</span>
+      <span>집사가 쉬고 있으면 맡긴 일은 기다렸다가 돌아오면 처리합니다</span>
       <label style="display:flex;gap:5px;align-items:center;cursor:pointer;white-space:nowrap"><input type="checkbox" id="speak"> 답 읽어 주기</label>
     </div>
   </footer>
 </div>
 <div class="toast" id="toast"></div>
+<div class="lb" id="lb"><img id="lbImg" alt=""><div class="bar"><a id="lbSave" href="#" target="_blank" rel="noopener">휴대폰에 저장</a><button type="button" id="lbX">닫기</button></div></div>
 <noscript><p style="position:fixed;inset:auto 0 0;padding:16px;background:#300;color:#fff;text-align:center">이 화면은 자바스크립트가 켜져 있어야 동작합니다.</p></noscript>
 <script>
 (function () {
@@ -147,8 +158,8 @@
   function gate(why) {
     clearTimeout(timer); store(KEY_STORE, null); key = '';
     $('foot').style.display = 'none';
-    list.innerHTML = '<div class="gate"><h2>열쇠가 필요합니다</h2><p>' + esc(why || '이 화면은 주인만 씁니다.') + '<br>알림함으로 받은 「미니PC 채팅」 링크를 이 기기에서 한 번 열면 저절로 들어갑니다. 열쇠 글자를 직접 붙여 넣어도 됩니다.</p><input id="kIn" type="password" autocomplete="off" placeholder="열쇠"><button id="kGo" type="button">들어가기</button></div>';
-    $('kGo').onclick = function () { var v = $('kIn').value.trim(); if (!/^[A-Za-z0-9_-]{40,}$/.test(v)) { toast('열쇠 모양이 맞지 않습니다'); return; } store(KEY_STORE, v); key = v; start(); };
+    list.innerHTML = '<div class="gate"><h2>열쇠가 필요합니다</h2><p>' + esc(why || '이 화면은 주인만 씁니다.') + '<br>알림함으로 받은 「채팅 열기」 링크를 이 기기에서 한 번 열면 저절로 들어갑니다. 그 링크를 통째로 아래 칸에 붙여 넣어도 됩니다.</p><input id="kIn" type="password" autocomplete="off" placeholder="링크 전체 또는 열쇠"><button id="kGo" type="button">들어가기</button></div>';
+    $('kGo').onclick = function () { var v = $('kIn').value.trim(), mm = /k=([A-Za-z0-9_-]{40,})/.exec(v); if (mm) v = mm[1]; if (!/^[A-Za-z0-9_-]{40,}$/.test(v)) { toast('열쇠 모양이 맞지 않습니다'); return; } store(KEY_STORE, v); key = v; start(); };
   }
 
   /* 글 꾸밈: 먼저 모두 이스케이프한 뒤 ```코드```·`코드`·**굵게**·링크만 살린다 */
@@ -169,12 +180,14 @@
     if (!fs || !fs.length) return '';
     return '<div class="f">' + fs.map(function (q) {
       var u = esc(q.url), n = esc(q.name || 'file');
-      if (/^image\//.test(q.type)) return '<a href="' + u + '" target="_blank" rel="noopener"><img src="' + u + '" alt="' + n + '" loading="lazy"></a>';
-      if (/^video\//.test(q.type)) return '<video src="' + u + '" controls playsinline preload="metadata"></video>';
-      if (/^audio\//.test(q.type)) return '<audio src="' + u + '" controls preload="none"></audio>';
+      var sv = '<a class="sv" href="' + u + '?dl=1" target="_blank" rel="noopener">↓ 저장 · ' + n + (q.size ? ' · ' + size(q.size) : '') + '</a>';
+      if (/^image\//.test(q.type)) return '<span class="med"><img src="' + u + '" alt="' + n + '" loading="lazy" data-big="' + u + '">' + sv + '</span>';
+      if (/^video\//.test(q.type)) return '<span class="med"><video src="' + u + '#t=0.1" controls playsinline preload="metadata"></video>' + sv + '</span>';
+      if (/^audio\//.test(q.type)) return '<span class="med"><audio src="' + u + '" controls preload="none"></audio>' + sv + '</span>';
       return '<a class="file" href="' + u + '?dl=1" target="_blank" rel="noopener">📎 ' + n + '</a>';
     }).join('') + '</div>';
   }
+  function size(b) { b = Number(b) || 0; return b >= 1048576 ? (b / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(b / 1024)) + 'KB'; }
   function draw(x) {
     var el = document.createElement('div');
     el.className = 'm ' + (x.who === 'me' ? 'me' : x.who === 'pc' ? 'pc' : 'sys');
@@ -197,8 +210,8 @@
         if (x.who === 'pc' && !firstLoad) { if ($('speak').checked) say(x.body); if (document.hidden && navigator.vibrate) navigator.vibrate(80); }
       });
       Object.keys(j.sts || {}).forEach(function (id) { var el = document.querySelector('#m' + id + ' .sti'); if (el) el.innerHTML = stHtml(j.sts[id]); });
-      if (firstLoad && !list.children.length) list.innerHTML = '<div class="empty"><b>미니PC 클로드</b>에게 무엇이든 시켜 보세요.<br>사진·파일도 보낼 수 있고, 다 되면 휴대폰 알림으로 알려 드립니다.<br><span style="font-size:12.5px;color:var(--dim)">/새 대화 — 앞 이야기를 잊고 새로 · /멈춤 — 하던 일 끊기</span></div>';
-      var pc = $('pc'); pc.classList.toggle('on', !!(j.pc && j.pc.on)); $('pcT').textContent = j.pc && j.pc.on ? '미니PC 켜짐' : ('미니PC 꺼짐' + (j.pc && j.pc.last ? ' · ' + j.pc.last.slice(5) : ''));
+      if (firstLoad && !list.children.length) list.innerHTML = '<div class="empty"><b>집사</b>에게 무엇이든 맡겨 보세요.<br>사진·파일도 보낼 수 있고, 다 되면 휴대폰 알림으로 알려 드립니다.<br><span style="font-size:12.5px;color:var(--dim)">/새 대화 — 앞 이야기를 잊고 새로 · /멈춤 — 하던 일 끊기</span></div>';
+      var pc = $('pc'); pc.classList.toggle('on', !!(j.pc && j.pc.on)); $('pcT').textContent = j.pc && j.pc.on ? '집사 대기 중' : ('집사 쉬는 중' + (j.pc && j.pc.last ? ' · ' + j.pc.last.slice(5) : ''));
       if (added && stick) list.scrollTop = list.scrollHeight;
       firstLoad = false;
       var running = Object.keys(j.sts || {}).some(function (id) { return j.sts[id] === 'wait' || j.sts[id] === 'run'; });
@@ -206,20 +219,28 @@
     }).catch(function (e) { if (e.message !== 'key') { $('pcT').textContent = '연결 끊김'; timer = setTimeout(poll, 8000); } });
   }
 
-  function upload(f) {
-    return api('up', { method: 'POST', headers: { 'Content-Type': f.type || 'application/octet-stream', 'X-Name': encodeURIComponent(f.name || 'file') }, body: f });
+  /* 큰 사진·동영상은 올라가는 정도를 보여 준다(XHR 진행률) */
+  function upload(f, onp) {
+    return new Promise(function (ok, no) {
+      var x = new XMLHttpRequest(); x.open('POST', GATE + '/mini/up');
+      x.setRequestHeader('X-Mini-Key', key); x.setRequestHeader('Content-Type', f.type || 'application/octet-stream'); x.setRequestHeader('X-Name', encodeURIComponent(f.name || 'file'));
+      x.upload.onprogress = function (e) { if (e.lengthComputable && onp) onp(Math.round(e.loaded / e.total * 100)); };
+      x.onload = function () { var j = {}; try { j = JSON.parse(x.responseText); } catch (e) {} if (x.status === 403) { gate(j.error); return no(new Error('key')); } if (x.status >= 300 || j.error) return no(new Error(j.error || ('오류 ' + x.status))); ok(j); };
+      x.onerror = function () { no(new Error('연결이 끊겼습니다')); };
+      x.send(f);
+    });
   }
   function drawChips() {
-    chips.innerHTML = pending.map(function (q, i) { return '<span class="chip">' + (q.k ? '📎 ' : '⏳ ') + esc(q.name) + ' <button type="button" data-i="' + i + '" aria-label="빼기">✕</button></span>'; }).join('');
+    chips.innerHTML = pending.map(function (q, i) { return '<span class="chip">' + (q.k ? '📎 ' : '⏳ ') + esc(q.name) + (q.k ? '' : ' <span class="pg">' + (q.pct || 0) + '%</span>') + ' <button type="button" data-i="' + i + '" aria-label="빼기">✕</button></span>'; }).join('');
     Array.prototype.forEach.call(chips.querySelectorAll('button'), function (b) { b.onclick = function () { pending.splice(+b.dataset.i, 1); drawChips(); }; });
   }
   $('bAtt').onclick = function () { $('file').click(); };
   $('file').onchange = function () {
     var fs = Array.prototype.slice.call(this.files || []); this.value = '';
     fs.forEach(function (f) {
-      if (f.size > 90 * 1024 * 1024) { toast(f.name + ' — 90MB가 넘어 올릴 수 없습니다'); return; }
+      if (f.size > 90 * 1024 * 1024) { toast(f.name + ' — 90MB가 넘어 올릴 수 없습니다(영상은 휴대폰에서 화질을 낮춰 찍거나 잘라서 보내 주세요)'); return; }
       var q = { name: f.name, k: '' }; pending.push(q); drawChips();
-      upload(f).then(function (j) { q.k = j.k; q.type = j.type; q.size = j.size; drawChips(); }).catch(function (e) { pending.splice(pending.indexOf(q), 1); drawChips(); toast('올리지 못했습니다 — ' + e.message); });
+      upload(f, function (p) { q.pct = p; drawChips(); }).then(function (j) { q.k = j.k; q.type = j.type; q.size = j.size; drawChips(); }).catch(function (e) { pending.splice(pending.indexOf(q), 1); drawChips(); toast('올리지 못했습니다 — ' + e.message); });
     });
   };
 
@@ -279,6 +300,10 @@
     var u = new SpeechSynthesisUtterance(s); u.lang = 'ko-KR'; speechSynthesis.cancel(); speechSynthesis.speak(u);
   }
 
+  /* 그림 누르면 크게 보기 */
+  list.addEventListener('click', function (e) { var t = e.target; if (t.tagName === 'IMG' && t.dataset.big) { $('lbImg').src = t.dataset.big; $('lbSave').href = t.dataset.big + '?dl=1'; $('lb').classList.add('show'); } });
+  $('lbX').onclick = function () { $('lb').classList.remove('show'); };
+  $('lb').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('show'); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
   function start() { $('foot').style.display = ''; list.innerHTML = ''; seen = {}; last = 0; firstLoad = true; poll(); }
   if (key) start(); else gate();
