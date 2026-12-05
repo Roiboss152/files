@@ -18,12 +18,13 @@
    v1.05 (2026-10-30): 카드 아래 저작권 표시 한 줄
    v1.06 (2026-11-02, 문지기 v1.58과 함께): 주소 끝이 #edu 면 강의 실습 입장 — 소속·이름·전화번호(또는 명함 사진)로 들어온다
    v1.07 (2026-11-02): 명함 읽기를 휴대폰 안의 Tesseract.js로
-   v1.08 (2026-11-02, 사용자 요청): 명함 사진 읽기는 뺌 — 소속·이름·전화번호 직접 입력만 */
+   v1.08 (2026-11-02, 사용자 요청): 명함 사진 읽기는 뺌 — 소속·이름·전화번호 직접 입력만
+   v1.09 (2026-12-05): 390 폭 휴대폰에서 카드가 화면 밖으로 75px 넘치던 것 — 바깥 칸 폭을 정함(grid-template-columns) */
 :root{--paper:#fff;--panel:#F5F5F7;--ink:#201E1D;--sub:#6E6E73;--faint:#86868B;--accent:#EC3013;--accent-ink:#AE1800}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{background:#DCDCE1;color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;
-  font-size:13px;line-height:1.6;word-break:keep-all;-webkit-font-smoothing:antialiased;display:grid;place-items:center;padding:24px}
+  font-size:13px;line-height:1.6;word-break:keep-all;-webkit-font-smoothing:antialiased;display:grid;place-items:center;grid-template-columns:minmax(0,420px);justify-content:center;padding:24px}
 .card{width:min(420px,100%);background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
   border:1px solid rgba(255,255,255,.8);border-radius:20px;padding:30px 24px 22px;box-shadow:0 30px 80px rgba(32,30,29,.20),inset 0 1px 0 rgba(255,255,255,.95)}
 .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
@@ -64,7 +65,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </head>
 <body>
 <main class="card">
-  <div class="top"><div class="name">밑그림<span class="ai">AI</span></div><div class="ver" id="ver">입구 v1.08</div></div>
+  <div class="top"><div class="name">밑그림<span class="ai">AI</span></div><div class="ver" id="ver">입구 v1.09</div></div>
   <div class="tag"><span class="en">SKETCH</span><em>밑</em>천이 되는 <em>그림</em></div>
   <form id="f" autocomplete="off">
     <input id="c" type="password" placeholder="승인 코드" aria-label="승인 코드" autocomplete="off" spellcheck="false" required>
