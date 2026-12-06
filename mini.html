@@ -47,10 +47,39 @@
   aside{display:none}
   @media (min-width:1100px){
     .app{max-width:1240px}
-    aside{display:flex;flex-direction:column;gap:14px;width:300px;flex-shrink:0;border-left:1px solid var(--line);padding:16px 14px;overflow-y:auto;background:rgba(6,9,14,.55)}
+    aside{display:flex;flex-direction:column;gap:14px;width:320px;flex-shrink:0;border-right:1px solid var(--line);padding:16px 14px;overflow-y:auto;background:rgba(6,9,14,.55);order:-1}   /* v1.09 정보 칸은 왼쪽(시안) */
+    .app{max-width:1320px}
+    .pstrip{display:none!important}
     #bJobs{display:none}
   }
-  aside h4{margin:0 0 8px;font-size:12.5px;color:var(--mut);font-weight:700;letter-spacing:.02em}
+  aside h4,#portM h4{margin:0 0 8px;font-size:12.5px;color:var(--mut);font-weight:700;letter-spacing:.02em}
+  /* v1.09 포털 칸 */
+  #portM .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .pago{float:right;font-weight:500;color:var(--dim)}
+  .pmore{float:right;font-weight:600;color:var(--dim);text-decoration:none}
+  .pbar{margin:6px 0 9px}.pbar .pl{display:flex;justify-content:space-between;font-size:12.5px;color:#dbe4ef}.pbar .pl b{font-size:13px}
+  .pbar .pt{height:8px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:4px}
+  .pbar .pt i{display:block;height:100%;width:0;border-radius:9px;transition:width 1.1s cubic-bezier(.22,1,.36,1)}
+  .pbar small,.pmoney small{display:block;color:var(--dim);font-size:11px;margin-top:3px}
+  .pmoney{font-size:13px;font-weight:700;margin-top:4px}
+  .ptop{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}.ptop div{font-size:12px;color:var(--mut);padding:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ptop span{color:#dbe4ef;margin-right:6px}
+  .pnone{color:var(--dim);font-size:12.5px}
+  .pwx b{font-size:22px;margin-right:6px}.pwx span{font-size:12.5px;color:#dbe4ef}.pwx small{display:block;color:var(--mut);font-size:12px;margin-top:4px}
+  .pq{margin-top:10px;display:grid;gap:4px}.pq div{display:grid;grid-template-columns:1fr auto 64px;gap:8px;font-size:12.5px;align-items:baseline}
+  .pq span{color:var(--mut)}.pq b{font-variant-numeric:tabular-nums}.pq em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
+  .pq em.up{color:#f87171}.pq em.dn{color:#60a5fa}
+  .pit{padding:6px 0;border-top:1px solid var(--line);animation:rise .5s both}.pit:first-of-type{border-top:0}
+  .pit a{color:#e6edf6;text-decoration:none;font-size:13px;line-height:1.45;display:block}.pit a:hover{color:var(--acc2)}
+  .pit a i{font-style:normal;color:var(--acc);font-weight:800;margin-right:6px}
+  .pit small{display:block;color:var(--mut);font-size:11.5px;margin-top:2px;line-height:1.45}
+  .pcm{color:var(--dim);font-size:11px}
+  .pit .pask{margin-top:4px;background:rgba(79,172,254,.12);border:1px solid rgba(79,172,254,.3);color:#cfe6ff;border-radius:999px;padding:2px 9px;font:inherit;font-size:11px;cursor:pointer}
+  .pyt{display:grid;grid-template-columns:72px 1fr;gap:8px;align-items:start}.pyt img{width:72px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;display:block}
+  .psk{font-size:13px;color:#dbe4ef;line-height:1.7}.psk b{color:#fff}.psk .bad{color:var(--warn)}
+  .pstrip{display:flex;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-size:12.5px;color:#dbe4ef;background:rgba(6,9,14,.6);cursor:pointer;white-space:nowrap;overflow:hidden}
+  .pstrip span{opacity:.9}.pstrip em{font-style:normal}.pstrip em.up{color:#f87171}.pstrip em.dn{color:#60a5fa}
+  .pstrip .mini{flex:0 0 46px;height:6px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}.pstrip .mini i{display:block;height:100%}
+  .pstrip .go{margin-left:auto;color:var(--acc)}
   aside .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;animation:rise .5s both}
   .st2{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
   .st2 i{width:10px;height:10px;border-radius:50%;background:var(--dim)}
@@ -133,12 +162,14 @@
   .tg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .tg button,.rf button.tr{position:relative;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#000;cursor:pointer;aspect-ratio:9/16}
   .tg img,.rf button.tr img{width:100%;height:100%;object-fit:cover;display:block}
+  .tg button.used img,.rf button.tr.used img{opacity:.45}
+  .tg button.used small,.rf button.tr.used small{background:rgba(79,172,254,.75);color:#04121f;font-weight:700}
   .tg small,.rf button.tr small{position:absolute;left:0;right:0;bottom:0;padding:3px;background:rgba(0,0,0,.6);font-size:10.5px;color:#dbe4ef}
   .ovf{margin-top:12px;text-align:right}.ovf button{background:rgba(255,255,255,.08);border:0;color:#dbe4ef;border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer}
   #cardL button{display:block;width:100%;text-align:left;margin-bottom:6px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#fff;font:inherit;cursor:pointer}
   .b a{word-break:break-all}
   .f{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-  .f img,.f video{max-width:240px;max-height:240px;border-radius:12px;border:1px solid var(--line);display:block}
+  .f img,.f video{max-width:240px;max-height:320px;width:auto;height:auto;object-fit:contain;border-radius:12px;border:1px solid var(--line);display:block}
   .f a.file{display:inline-flex;gap:6px;align-items:center;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:#dbe4ef;text-decoration:none;font-size:13px}
   .empty{margin:auto;text-align:center;color:var(--mut);font-size:14.5px;line-height:1.8;animation:rise .6s both}
   .empty b{color:#fff}
@@ -161,7 +192,7 @@
   .gate p{margin:0 0 14px;color:var(--mut);font-size:14px;line-height:1.7}
   .gate input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(79,172,254,.3);background:rgba(255,255,255,.05);color:#fff;font-size:15px;outline:none}
   .gate button{margin-top:12px;width:100%;padding:13px;border:none;border-radius:12px;background:linear-gradient(180deg,#7cc4ff,#2f7fd6);color:#fff;font-weight:800;font-size:15.5px;cursor:pointer}
-  .f .med{display:flex;flex-direction:column;gap:3px}
+  .f .med{display:flex;flex-direction:column;align-items:flex-start;gap:3px}   /* v1.08 그림이 저장 글줄 너비로 늘어나 비율이 바뀌던 것 */
   .f .sv{font-size:11.5px;color:var(--mut);text-decoration:none}
   .f img{cursor:zoom-in}
   .chip .pg{color:var(--acc2);font-variant-numeric:tabular-nums}
@@ -179,12 +210,13 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1>우리집 <b>집사</b><span class="ver">v1.07</span></h1>
+    <h1>우리집 <b>집사</b><span class="ver">v1.09</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="정해 둔 때에 집사가 스스로 하는 일">예약</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
     <button class="hb stop" id="bStop" type="button" title="기다리는 글을 거두고 처리 중인 일을 끊습니다">멈춤</button>
   </header>
+  <div class="pstrip" id="pstrip" hidden></div>
   <div class="body"><div class="chat">
   <div id="list" aria-live="polite"></div>
   <footer id="foot">
@@ -213,10 +245,12 @@
       <label style="display:flex;gap:5px;align-items:center;cursor:pointer;white-space:nowrap"><input type="checkbox" id="speak"> 답 읽어 주기</label>
     </div>
   </footer>
+  <div class="ov" id="portOv" hidden><div class="ovb"><div class="ovh"><b>오늘</b><span id="portAt"></span><button type="button" class="x" data-close>✕</button></div><div id="portM"></div></div></div>
   <div class="ov" id="trayOv" hidden><div class="ovb"><div class="ovh"><b>📱 폰 스크린샷</b><span>집사 앱이 올려 둔 것(24시간) — 누르면 첨부</span><button type="button" class="x" data-close>✕</button></div><div class="tg" id="trayG"></div><div class="ovf"><button type="button" id="trayClr">모두 비우기</button></div></div></div>
   <div class="ov" id="cardOv" hidden><div class="ovb"><div class="ovh"><b>🖥 캡처카드 고르기</b><span>회사 PC 화면이 들어오는 장치</span><button type="button" class="x" data-close>✕</button></div><div id="cardL"></div><div class="ovf" style="color:var(--dim);font-size:12px;text-align:left">OBS가 켜져 있으면 장치를 열 수 없습니다 — OBS를 끄고 다시 눌러 주세요.</div></div></div>
   </div>
   <aside id="side" aria-label="옆 칸">
+    <div id="sidePortal" style="display:flex;flex-direction:column;gap:14px"></div>
     <div class="box"><h4>집사</h4><div class="st2" id="sideSt"><i></i><div><span id="sideStT">확인 중</span><small id="sideStS"></small></div></div></div>
     <div class="box"><h4>⏰ 예약 <a href="#" id="sideJobsAll" style="float:right;font-weight:600;color:var(--acc);text-decoration:none">고치기</a></h4><div id="sideJobs"><span style="color:var(--dim);font-size:12.5px">불러오는 중…</span></div></div>
     <div class="box"><h4>📱 폰 스크린샷 <a href="#" id="sideTrayClr" style="float:right;font-weight:600;color:var(--dim);text-decoration:none">비우기</a></h4><div class="rf" id="sideTray"><span style="color:var(--dim);font-size:12.5px;grid-column:1/-1">폰에서 찍으면 여기 뜹니다</span></div></div>
@@ -433,17 +467,27 @@
 
   /* 폰 스크린샷 칸 — 집사 앱이 올려 둔 것을 골라 첨부 */
   var trayItems = [];
-  function trayLoad() { return api('tray').then(function (j) { trayItems = j.items || []; trayDraw(); return trayItems; }).catch(function () { return []; }); }
-  function trayHtml(cls) { return trayItems.map(function (x) { return '<button type="button" class="' + cls + '" data-id="' + x.id + '"><img src="' + esc(x.url) + '" alt="" loading="lazy"><small>' + esc((x.at || '').slice(11, 16)) + '</small></button>'; }).join(''); }
+  var trayTop = -1;
+  function trayLoad() {
+    return api('tray').then(function (j) {
+      var it = j.items || [], top = it.length ? it[0].id : 0;
+      if (trayTop >= 0 && top > trayTop) toast('📱 폰 스크린샷이 왔어요');   /* v1.08 새로 온 것 알림 */
+      trayTop = top; trayItems = it; trayDraw(); return trayItems;
+    }).catch(function () { return []; });
+  }
+  /* v1.08 첨부해도 칸에서 지우지 않고 ✓만 붙인다(24시간 뒤 저절로 사라짐 · 「비우기」로 지움) */
+  var trayUsed = {}; try { trayUsed = JSON.parse(localStorage.getItem('mini.trayUsed') || '{}') || {}; } catch (_) {}
+  function trayHtml(cls) { return trayItems.map(function (x) { var u = trayUsed[x.id]; return '<button type="button" class="' + cls + (u ? ' used' : '') + '" data-id="' + x.id + '"><img src="' + esc(x.url) + '" alt="" loading="lazy"><small>' + (u ? '✓ 첨부함 · ' : '') + esc((x.at || '').slice(11, 16)) + '</small></button>'; }).join(''); }
   function trayDraw() {
     $('trayG').innerHTML = trayItems.length ? trayHtml('') : '<div style="grid-column:1/-1;color:var(--mut);font-size:13.5px;line-height:1.7">아직 없어요. 폰에서 전원 + 볼륨 아래로 찍으면 집사 앱이 여기로 올립니다(집사 앱 v0.4).</div>';
     $('sideTray').innerHTML = trayItems.length ? trayHtml('tr') : '<span style="color:var(--dim);font-size:12.5px;grid-column:1/-1">폰에서 찍으면 여기 뜹니다</span>';
   }
   function trayUse(id) {
     var x = trayItems.filter(function (y) { return String(y.id) === String(id); })[0]; if (!x) return;
+    if (pending.some(function (q) { return q.k === x.k; })) { toast('이미 첨부 칸에 있어요'); return; }
     pending.push({ name: x.name, k: x.k, type: x.type, size: x.size }); drawChips();
-    trayItems = trayItems.filter(function (y) { return y !== x; }); trayDraw();
-    api('traydel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: x.id }) }).catch(function () {});
+    trayUsed[x.id] = 1; try { var keep = {}; trayItems.forEach(function (y) { if (trayUsed[y.id]) keep[y.id] = 1; }); trayUsed = keep; localStorage.setItem('mini.trayUsed', JSON.stringify(keep)); } catch (_) {}
+    trayDraw();
   }
   /* v1.07 휴대폰에서: 집사 앱 안이면 앱이 최근 스크린샷을 바로 올려 첨부(누를 때마다 그 전 것), 브라우저면 사진 고르기 */
   var shotN = 0;
@@ -457,12 +501,50 @@
     if (window.matchMedia && matchMedia('(pointer:coarse)').matches) { $('file').click(); return; }
     $('trayOv').hidden = false; trayLoad();
   }
-  $('trayG').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { trayUse(b.dataset.id); if (!trayItems.length) $('trayOv').hidden = true; } });
+  $('trayG').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { trayUse(b.dataset.id); $('trayOv').hidden = true; } });
   $('sideTray').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) trayUse(b.dataset.id); });
   function trayClear() { if (!confirm2('폰 스크린샷 칸을 비울까요?')) return; api('traydel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ all: 1 }) }).then(function () { trayItems = []; trayDraw(); }).catch(function (e) { toast(e.message); }); }
   $('trayClr').onclick = trayClear;
   $('sideTrayClr').onclick = function (e) { e.preventDefault(); trayClear(); };
-  setInterval(function () { if (key && !document.hidden && (window.innerWidth >= 1100 || !$('trayOv').hidden)) trayLoad(); }, 15000);
+  /* v1.08 옆 칸이 보이면 4초마다(전엔 15초) · 창으로 돌아오면 바로 다시 본다 */
+  setInterval(function () { if (key && !document.hidden && (window.innerWidth >= 1100 || !$('trayOv').hidden)) trayLoad(); }, 4000);
+  window.addEventListener('focus', function () { if (key) trayLoad(); });
+  document.addEventListener('visibilitychange', function () { if (key && !document.hidden) trayLoad(); });
+
+  /* ── v1.09 포털 — 문지기가 모아 둔 정보(사용량·날씨·시세·오늘의 화제·깃허브 AI·유튜브·밑그림) ── */
+  var PORT = null, portFirst = true;
+  function portLoad() { if (!key) return; return api('portal').then(function (j) { PORT = j; portDraw(); }).catch(function () {}); }
+  function ago(at) { if (!at) return ''; var m = Math.round((Date.now() - at) / 60000); return m < 1 ? '방금' : m < 60 ? m + '분 전' : Math.round(m / 60) + '시간 전'; }
+  function fmtN(v) { v = Number(v); if (!isFinite(v)) return ''; return v >= 1000 ? v.toLocaleString('ko-KR', { maximumFractionDigits: 0 }) : v.toLocaleString('ko-KR', { maximumFractionDigits: 2 }); }
+  function pcol(p) { return p >= 90 ? 'var(--bad)' : p >= 70 ? 'var(--warn)' : 'var(--acc)'; }
+  function pbar(lbl, o) { if (!o) return ''; var p = Math.max(0, Math.min(100, Number(o.pct) || 0)); return '<div class="pbar"><div class="pl"><span>' + lbl + '</span><b>' + p + '%</b></div><div class="pt"><i data-w="' + p + '" style="background:' + pcol(p) + '"></i></div>' + (o.resets ? '<small>초기화 ' + esc(String(o.resets).slice(5)) + '</small>' : '') + '</div>'; }
+  function pask(u, t) { return '<button type="button" class="pask" data-u="' + esc(u) + '" data-t="' + esc(t) + '">집사에게 물어보기</button>'; }
+  function portHtml() {
+    var j = PORT || {}, h = '', u = j.usage, w = j.wx, q = j.quote;
+    h += '<div class="box"><h4>📊 사용량 <span class="pago">' + (u ? ago(u.at) : '') + '</span></h4>' + (u ? pbar('5시간 한도', u.five) + pbar('주간 한도', u.seven) + '<div class="pmoney">오늘 $' + (Number(u.today) || 0).toFixed(2) + ' · 이번 주 $' + (Number(u.week) || 0).toFixed(1) + '<small>API 정가 환산 — Max 요금제라 따로 청구되지 않음</small></div>' + ((u.top || []).length ? '<div class="ptop">' + u.top.map(function (x) { return '<div><span>$' + (Number(x.usd) || 0).toFixed(2) + '</span>' + esc(x.q) + '</div>'; }).join('') + '</div>' : '') : '<div class="pnone">집사가 다음 일을 마치면 나옵니다</div>') + '</div>';
+    if (w || q) h += '<div class="box"><h4>🌤 오늘 <span class="pago">' + ago((q || w).at) + '</span></h4>' + (w ? '<div class="pwx"><b>' + w.ico + ' ' + w.t + '°</b><span>' + esc(w.place) + ' · ' + esc(w.txt) + ' · 체감 ' + w.feel + '°</span><small>오늘 ' + w.today.lo + '~' + w.today.hi + '° · 비 ' + (w.today.rain || 0) + '%　내일 ' + w.tomorrow.ico + ' ' + w.tomorrow.lo + '~' + w.tomorrow.hi + '°</small></div>' : '') + (q ? '<div class="pq">' + q.items.map(function (x) { var p = x.pct; return '<div><span>' + esc(x.nm) + '</span><b>' + fmtN(x.c) + '</b><em class="' + (p > 0 ? 'up' : p < 0 ? 'dn' : '') + '">' + (p == null ? '' : (p > 0 ? '+' : '') + Number(p).toFixed(2) + '%') + '</em></div>'; }).join('') + '</div>' : '') + '</div>';
+    if (j.inven && (j.inven.items || []).length) h += '<div class="box"><h4>🔥 오늘의 화제 <a class="pmore" href="https://m.inven.co.kr/board/webzine/2097/#open-issue-topic" target="_blank" rel="noopener">인벤 ↗</a></h4>' + j.inven.items.map(function (x, i) { return '<div class="pit" style="animation-delay:' + (i * 0.04) + 's"><a href="' + esc(x.url) + '" target="_blank" rel="noopener"><i>' + x.n + '</i>' + esc(x.title) + (x.cm ? ' <span class="pcm">[' + x.cm + ']</span>' : '') + '</a>' + (x.sum ? '<small>' + esc(x.sum) + '</small>' : '') + '</div>'; }).join('') + '</div>';
+    if (j.gh && (j.gh.items || []).length) h += '<div class="box"><h4>🧪 이번 주 뜨는 AI · 깃허브</h4>' + j.gh.items.map(function (x, i) { return '<div class="pit" style="animation-delay:' + (i * 0.04) + 's"><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.name) + ' <span class="pcm">★' + fmtN(x.stars) + '</span></a><small>' + esc(x.ko || x.desc || '') + '</small>' + pask(x.url, '이 깃허브 저장소가 뭔지, 우리 일(밑그림·집사·영상)에 쓸 데가 있는지 짧게 알려 줘') + '</div>'; }).join('') + '</div>';
+    if (j.yt && (j.yt.items || []).length) h += '<div class="box"><h4>▶️ 유튜브 · AI 새 영상</h4>' + j.yt.items.map(function (x, i) { return '<div class="pit pyt" style="animation-delay:' + (i * 0.04) + 's"><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + (x.thumb ? '<img src="' + esc(x.thumb) + '" alt="" loading="lazy">' : '') + '</a><div><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a><small>' + esc(x.ch) + '</small></div></div>'; }).join('') + '</div>';
+    var k = j.sketch; if (k) h += '<div class="box"><h4>🗺 밑그림 오늘</h4><div class="psk">접속 <b>' + k.people + '</b>명 · 수집 <b>' + k.collect + '</b> · 출력 <b>' + k.print + '</b> · 카톡 <b>' + k.kakao + '</b>' + (k.keyBad ? '<br><span class="bad">⚠ 키 문제 ' + k.keyBad + '개 — 관리 화면 키 장부 확인</span>' : '') + '</div></div>';
+    return h;
+  }
+  function portDraw() {
+    var h = portHtml(); $('sidePortal').innerHTML = h; if (!$('portOv').hidden) $('portM').innerHTML = h;
+    setTimeout(function () { Array.prototype.forEach.call(document.querySelectorAll('.pbar .pt i'), function (i) { i.style.width = i.dataset.w + '%'; }); }, portFirst ? 120 : 0); portFirst = false;
+    var j = PORT || {}, st = [], w = j.wx, u = j.usage, q = j.quote;
+    if (w) st.push('<span>' + w.ico + ' ' + w.t + '°</span>');
+    if (q) (q.items || []).filter(function (x) { return x.k === 'wti' || x.k === 'kospi'; }).forEach(function (x) { var p = x.pct; st.push('<span>' + esc(x.nm) + ' <em class="' + (p > 0 ? 'up' : p < 0 ? 'dn' : '') + '">' + (p == null ? '' : (p > 0 ? '+' : '') + Number(p).toFixed(1) + '%') + '</em></span>'); });
+    if (u && u.five) st.push('<span>한도</span><span class="mini"><i style="width:' + (u.five.pct || 0) + '%;background:' + pcol(u.five.pct || 0) + '"></i></span><span>' + (u.five.pct || 0) + '%</span>');
+    var ps = $('pstrip'); ps.innerHTML = st.join('') + '<span class="go">펼치기 ›</span>'; ps.hidden = !st.length;
+  }
+  $('pstrip').onclick = function () { $('portM').innerHTML = portHtml(); $('portAt').textContent = PORT && PORT.usage ? '사용량 ' + ago(PORT.usage.at) : ''; $('portOv').hidden = false; setTimeout(function () { Array.prototype.forEach.call($('portM').querySelectorAll('.pbar .pt i'), function (i) { i.style.width = i.dataset.w + '%'; }); }, 80); };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.pask'); if (!b) return;
+    $('portOv').hidden = true; txt.value = b.dataset.t + '\n' + b.dataset.u; send();
+  });
+  setInterval(function () { if (key && !document.hidden) portLoad(); }, 60000);
+  window.addEventListener('focus', function () { portLoad(); });
 
   /* 빠른 단추 — 첨부가 있을 때 할 일을 한 번에 */
   var QUICK = { '글로 옮기기': '사진·문서 속 글을 빠짐없이 그대로 옮겨 줘(표는 표로).', '요약': '핵심만 짧게 요약해 줘.', '문서로 만들기': '이 자료로 정리된 문서를 만들어 줘(인쇄용 파일도).', '회의록': '첨부한 사진·녹음·메모를 하나로 합쳐 회의록을 만들어 줘(인쇄용 파일도).' };
@@ -574,7 +656,7 @@
   $('sheetX').onclick = function () { $('sheet').classList.remove('show'); };
   $('sheet').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('show'); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
-  function start() { $('foot').style.display = ''; list.innerHTML = ''; seen = {}; last = 0; firstLoad = true; recent = []; poll(); sideJobs(); trayLoad(); setInterval(sideJobs, 300000); }
+  function start() { $('foot').style.display = ''; list.innerHTML = ''; seen = {}; last = 0; firstLoad = true; recent = []; poll(); sideJobs(); trayLoad(); portLoad(); setInterval(sideJobs, 300000); }
   if (key) start(); else gate();
 })();
 </script>
