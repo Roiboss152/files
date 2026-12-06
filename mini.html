@@ -163,6 +163,11 @@
   .rf{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
   .rf a{display:block;aspect-ratio:1;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#cfe6ff;font-size:11px;text-decoration:none;position:relative}
   .rf img{width:100%;height:100%;object-fit:cover;display:block}
+  .rf a.cap video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+  .rf a.cap{border-color:rgba(79,172,254,.55);cursor:pointer}
+  .rf a.cap.used{opacity:.55;border-color:var(--line)}
+  .rf .cb,.rf .cu{position:absolute;left:4px;font-size:10px;font-weight:700;padding:1px 5px;border-radius:5px;background:rgba(0,0,0,.65);color:#fff}
+  .rf .cb{top:4px}.rf .cu{bottom:4px}.rf .cu.add{background:var(--acc);color:#04121f}
   .rf .fx{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;word-break:break-all}
   .drop{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(2,6,14,.82);border:3px dashed rgba(79,172,254,.6);font-size:20px;font-weight:800;color:#cfe6ff;opacity:0;pointer-events:none;transition:opacity .2s}
   .drop.show{opacity:1}
@@ -416,7 +421,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.13</span></h1>
+    <h1><b>집사</b><span class="ver">v1.14</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -424,7 +429,7 @@
   </header>
   <div class="pstrip" id="pstrip" hidden></div>
   <div class="body"><div class="chat">
-    <div class="viewer" id="viewer" hidden><div class="vh"><b id="vT"></b><form id="vYs" class="vys" hidden><input id="vYq" type="search" placeholder="유튜브 검색" autocomplete="off" enterkeyhint="search"><button type="submit" aria-label="검색">🔍</button></form><button type="button" id="vShot" title="이 창을 한 장 찍어 첨부">📸</button><button type="button" id="vRec" title="이 창을 녹화해 첨부(소리 포함)">⏺ 녹화</button><button type="button" id="vAsk">집사에게 요약</button><a id="vNew" href="#" target="_blank" rel="noopener">새 창 ↗</a><button type="button" class="vx" id="vX" aria-label="닫기">✕</button></div><iframe id="vF" title="보기 창" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="vyr" id="vYr" hidden></div></div>
+    <div class="viewer" id="viewer" hidden><div class="vh"><b id="vT"></b><form id="vYs" class="vys" hidden><input id="vYq" type="search" placeholder="유튜브 검색" autocomplete="off" enterkeyhint="search"><button type="submit" aria-label="검색">🔍</button></form><button type="button" id="vShot" title="이 창을 한 장 찍어 최근 파일에 — 누르면 첨부">📸</button><button type="button" id="vRec" title="이 창을 녹화해 최근 파일에(소리 포함) — 누르면 첨부">⏺ 녹화</button><button type="button" id="vAsk">집사에게 요약</button><a id="vNew" href="#" target="_blank" rel="noopener">새 창 ↗</a><button type="button" class="vx" id="vX" aria-label="닫기">✕</button></div><iframe id="vF" title="보기 창" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="vyr" id="vYr" hidden></div></div>
     <div class="viewer" id="calv" hidden><div class="vh"><b>📅 달력 · 메모</b><span style="font-size:11.5px;color:var(--dim)">일정·메모는 끌어서 다른 날로 · Esc 닫기</span><button type="button" class="vx" id="calX" aria-label="닫기">✕</button></div><div class="bigcal"><div id="bcGrid" style="flex:1;min-width:0;display:flex"></div><div class="dayp"><div id="bcDay" style="display:flex;flex-direction:column;gap:12px"></div><div id="bcMemo" class="memo"></div></div></div></div>
     <div class="alarm" id="alarm" hidden><div class="ring">⏰</div><div class="ar1">일정 시간이에요</div><div class="ar2" id="alT">--:--</div><div class="ar3" id="alN"></div><div class="ar4" id="alL"></div><div class="ab"><button type="button" id="alOk">확인</button><button type="button" class="s" id="alSn">10분 뒤 다시</button></div></div>
   <div id="list" aria-live="polite"></div>
@@ -852,7 +857,7 @@
       setTimeout(function () {
         var c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
         st.getTracks().forEach(function (t) { t.stop(); });
-        c.toBlob(function (b) { if (!b) { toast('찍지 못했어요'); return; } addFile(new File([b], '화면_' + stamp() + '.png', { type: 'image/png' }), 'shot'); toast('찍은 화면을 첨부했어요'); }, 'image/png');
+        c.toBlob(function (b) { if (!b) { toast('찍지 못했어요'); return; } capSave(new File([b], '화면_' + stamp() + '.png', { type: 'image/png' })); }, 'image/png');
       }, 450);
     }).catch(function (e) { if (e && e.name !== 'NotAllowedError') toast('화면을 찍지 못했어요 — ' + e.message); });
   };
@@ -866,7 +871,7 @@
       b.classList.add('on'); b.textContent = '⏹ 0:00';
       r.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
       r.onstop = function () { clearInterval(rec.iv); st.getTracks().forEach(function (t) { t.stop(); }); rec = null; b.classList.remove('on'); b.textContent = '⏺ 녹화';
-        var blob = new Blob(chunks, { type: 'video/webm' }); if (!blob.size) return; addFile(new File([blob], '녹화_' + stamp() + '.webm', { type: 'video/webm' }), 'rec'); toast('녹화한 영상을 첨부했어요'); };
+        var blob = new Blob(chunks, { type: 'video/webm' }); if (!blob.size) return; capSave(new File([blob], '녹화_' + stamp() + '.webm', { type: 'video/webm' })); };
       st.getVideoTracks()[0].addEventListener('ended', function () { if (rec && rec.r.state !== 'inactive') rec.r.stop(); });
       r.start(1000);
     }).catch(function (e) { if (e && e.name !== 'NotAllowedError') toast('녹화하지 못했어요 — ' + e.message); });
@@ -999,13 +1004,31 @@
   $('lbX').onclick = function () { $('lb').classList.remove('show'); };
   $('lb').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('show'); });
   /* v1.04 옆 칸(넓은 화면): 최근 파일 · 예약 */
+  /* v1.14 찍은 화면·녹화는 바로 첨부하지 않고 「최근 파일」 맨 앞에 둔다 — 누르면 그때 첨부 칸으로(보내는 순서를 내가 정한다) */
+  var CAPS = [];
+  try { CAPS = (JSON.parse(localStorage.getItem('mini.caps') || '[]') || []).filter(function (x) { return Date.now() - x.at < 2 * 864e5; }); } catch (_) { CAPS = []; }
+  function capKeep() { try { localStorage.setItem('mini.caps', JSON.stringify(CAPS.slice(0, 24))); } catch (_) {} }
+  function capSave(f) {
+    toast((/^video/.test(f.type) ? '녹화한 영상을' : '찍은 화면을') + ' 최근 파일에 넣는 중…');
+    upload(f, function () {}).then(function (j) {
+      CAPS.unshift({ k: j.k, name: f.name, type: j.type || f.type, size: j.size || f.size, url: GATE + '/mf/' + String(j.k).slice(2), at: Date.now(), used: false });
+      capKeep(); sideFiles(); toast('최근 파일에 넣었어요 — 보낼 때 눌러서 첨부');
+    }).catch(function (e) { toast('올리지 못했어요 — ' + e.message); });
+  }
   function sideFiles() {
-    var L = recent.slice(0, 12); if (!L.length) return;
-    $('sideFiles').innerHTML = L.map(function (q) { var u = esc(q.url), n = esc(q.name || 'file');
+    var C = CAPS.slice(0, 9), L = recent.slice(0, 12 - Math.min(6, C.length)); if (!L.length && !C.length) return;
+    $('sideFiles').innerHTML = C.map(function (q, i) { var u = esc(q.url), n = esc(q.name || 'file'), v = /^video\//.test(q.type);
+      return '<a href="#" class="cap' + (q.used ? ' used' : '') + '" data-cap="' + i + '" title="' + n + ' — 누르면 첨부 칸으로">' + (v ? '<video src="' + u + '#t=0.5" muted preload="metadata"></video>' : '<img src="' + u + '" alt="" loading="lazy">') + '<b class="cb">' + (v ? '🎬 녹화' : '📸 캡처') + '</b>' + (q.used ? '<b class="cu">✓ 첨부함</b>' : '<b class="cu add">＋ 첨부</b>') + '</a>'; }).join('')
+      + L.map(function (q) { var u = esc(q.url), n = esc(q.name || 'file');
       return /^image\//.test(q.type) ? '<a href="#" data-big="' + u + '" title="' + n + '"><img src="' + u + '" alt="' + n + '" loading="lazy" data-big="' + u + '"></a>'
         : '<a href="' + u + '?dl=1" target="_blank" rel="noopener" title="' + n + '"><span class="fx">' + (/^video\//.test(q.type) ? '🎬 ' : '📎 ') + n + '</span></a>'; }).join('');
   }
-  $('sideFiles').addEventListener('click', function (e) { var t = e.target.closest('[data-big]'); if (!t) return; e.preventDefault(); $('lbImg').src = t.dataset.big; $('lbSave').href = t.dataset.big + '?dl=1'; $('lb').classList.add('show'); });
+  $('sideFiles').addEventListener('click', function (e) {
+    var c = e.target.closest('[data-cap]');
+    if (c) { e.preventDefault(); var q = CAPS[+c.dataset.cap]; if (!q) return;
+      if (pending.some(function (x) { return x.k === q.k; })) { toast('이미 첨부 칸에 있어요'); return; }
+      pending.push({ name: q.name, k: q.k, type: q.type, size: q.size }); drawChips(); q.used = true; capKeep(); sideFiles(); toast('첨부 칸에 넣었어요'); return; }
+    var t = e.target.closest('[data-big]'); if (!t) return; e.preventDefault(); $('lbImg').src = t.dataset.big; $('lbSave').href = t.dataset.big + '?dl=1'; $('lb').classList.add('show'); });
   function sideJobs() { if (CAL.y) calLoad(true); }   /* v1.13 예약은 달력 아래 한 줄로 합침 */
   /* v1.04 끌어다 놓기 */
   var dragN = 0;
@@ -1378,7 +1401,7 @@
   })();
 
 
-  function start() { $('foot').style.display = ''; list.innerHTML = ''; seen = {}; last = 0; firstLoad = true; recent = []; poll(); trayLoad(); portLoad(); calStart(); }
+  function start() { $('foot').style.display = ''; list.innerHTML = ''; seen = {}; last = 0; firstLoad = true; recent = []; poll(); trayLoad(); portLoad(); calStart(); sideFiles(); }
   if (key) start(); else gate();
 })();
 </script>
