@@ -101,6 +101,13 @@
   .b pre{background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto;white-space:pre;font-size:13px;margin:6px 0}
   .b code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:rgba(255,255,255,.08);padding:1px 5px;border-radius:5px}
   .b pre code{background:none;padding:0}
+  /* v1.05 답장 초안 칸 — 그대로 붙여 넣을 글, 「복사」 단추 */
+  .rp{margin:8px 0;border:1px solid rgba(79,172,254,.45);border-radius:12px;background:rgba(79,172,254,.07);overflow:hidden}
+  .rp .rh{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;font-size:11.5px;color:var(--acc);border-bottom:1px solid rgba(79,172,254,.25)}
+  .rp .cp{background:var(--acc);color:#04121f;border:0;border-radius:8px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+  .rp .cp.ok{background:#51cf66}
+  .rp .rt{padding:10px 12px;white-space:pre-wrap;word-break:break-word;font-size:14.5px;line-height:1.6}
+  @media (pointer:fine){#bCam{display:none}}
   .b a{word-break:break-all}
   .f{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
   .f img,.f video{max-width:240px;max-height:240px;border-radius:12px;border:1px solid var(--line);display:block}
@@ -144,7 +151,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1>우리집 <b>집사</b><span class="ver">v1.04</span></h1>
+    <h1>우리집 <b>집사</b><span class="ver">v1.05</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="정해 둔 때에 집사가 스스로 하는 일">예약</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -157,6 +164,8 @@
     <div class="row">
       <button class="ib" id="bAtt" type="button" aria-label="파일 첨부" title="사진·파일 첨부"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></button>
       <input type="file" id="file" multiple hidden>
+      <button class="ib" id="bCam" type="button" aria-label="사진 찍기" title="바로 찍어 보내기"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+      <input type="file" id="cam" accept="image/*" capture="environment" hidden>
       <textarea id="txt" rows="1" placeholder="집사에게 맡길 일" enterkeyhint="send"></textarea>
       <button class="ib" id="bMic" type="button" aria-label="말로 입력" title="말로 입력" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg></button>
       <button class="ib go" id="bGo" type="button" aria-label="보내기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
@@ -228,6 +237,7 @@
   function fmt(s) {
     var parts = String(s || '').split(/```/), out = '';
     for (var i = 0; i < parts.length; i++) {
+      if (i % 2 && /^\s*답장[^\n]*\n/.test(parts[i])) { out += '<div class="rp"><div class="rh"><span>답장 초안</span><button class="cp" type="button">복사</button></div><div class="rt">' + esc(parts[i].replace(/^\s*답장[^\n]*\n/, '').replace(/\n+$/, '')) + '</div></div>'; continue; }   /* v1.05 */
       if (i % 2) { out += '<pre><code>' + esc(parts[i].replace(/^[a-z0-9_+-]*\n/i, '')) + '</code></pre>'; continue; }
       out += esc(parts[i])
         .replace(/`([^`\n]+)`/g, '<code>$1</code>')
@@ -298,6 +308,8 @@
     Array.prototype.forEach.call(chips.querySelectorAll('button'), function (b) { b.onclick = function () { pending.splice(+b.dataset.i, 1); drawChips(); }; });
   }
   $('bAtt').onclick = function () { $('file').click(); };
+  $('bCam').onclick = function () { $('cam').click(); };   /* v1.05 바로 찍기 — 찍은 사진은 첨부와 같은 길로 올린다 */
+  $('cam').onchange = function () { $('file').onchange.call(this); };
   $('file').onchange = function () {
     var fs = Array.prototype.slice.call(this.files || []); this.value = '';
     fs.forEach(function (f) {
@@ -364,6 +376,14 @@
   }
 
   /* 그림 누르면 크게 보기 */
+  /* v1.05 답장 초안 복사 */
+  list.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.cp'); if (!b) return;
+    var t = b.closest('.rp').querySelector('.rt').textContent;
+    var done = function () { b.textContent = '복사됨'; b.classList.add('ok'); setTimeout(function () { b.textContent = '복사'; b.classList.remove('ok'); }, 1800); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { fall(); }); else fall();
+    function fall() { var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); done(); } catch (_) { toast('복사하지 못했습니다 — 글을 길게 눌러 복사해 주세요'); } a.remove(); }
+  });
   list.addEventListener('click', function (e) { var t = e.target; if (t.tagName === 'IMG' && t.dataset.big) { $('lbImg').src = t.dataset.big; $('lbSave').href = t.dataset.big + '?dl=1'; $('lb').classList.add('show'); } });
   $('lbX').onclick = function () { $('lb').classList.remove('show'); };
   $('lb').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('show'); });
