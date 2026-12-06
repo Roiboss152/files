@@ -160,6 +160,33 @@
   .pinf button{border:0;border-radius:9px;background:var(--acc);color:#04121f;font:inherit;font-size:12.5px;font-weight:700;padding:0 11px;cursor:pointer}
   .pempty{font-size:12px;color:var(--dim);margin-top:6px}
   .pwxa{display:block;text-decoration:none;color:inherit;border-radius:10px;transition:background .2s}.pwxa:hover{background:rgba(255,255,255,.04)}
+  /* v1.27 날씨 위젯 꾸밈 — 상태·시간대 배경 + 비·눈·별 입자 + 구름 */
+  .wxcard{position:relative;overflow:hidden;isolation:isolate}
+  .wxcard>h4,.wxcard>.pwxa{position:relative;z-index:2}
+  .wxcard>h4{color:#eaf1fb}.wxcard>h4 .pago{color:#cbd6e6}.wxcard>h4 .pmore{color:#d6e6fb}
+  .wxcard .pwx b,.wxcard .pwx span,.wxcard .pwx small{color:#eaf1fb;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+  .wxcard .pwxa:hover{background:rgba(255,255,255,.07)}
+  .wxcard .wxbg{position:absolute;inset:0;z-index:0;transition:background .8s ease;background:linear-gradient(165deg,#3a4453,#222a35)}
+  .wxcard .fx{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+  .wxcard .wcl,.wxcard .woc,.wxcard .wsc{position:absolute;z-index:1;opacity:0;transition:opacity .8s;pointer-events:none}
+  .wxcard .wcl{right:-4%;bottom:-20%;width:56%;height:74%;filter:blur(1.5px);background:radial-gradient(44% 48% at 30% 58%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),radial-gradient(40% 44% at 56% 50%,rgba(255,255,255,.9),rgba(255,255,255,0) 70%),radial-gradient(34% 42% at 76% 62%,rgba(248,251,255,.86),rgba(255,255,255,0) 70%),radial-gradient(60% 30% at 52% 80%,rgba(236,243,252,.8),rgba(255,255,255,0) 74%)}
+  .wxcard .woc{left:-8%;right:-8%;top:-22%;height:80%;filter:blur(2.5px);background:radial-gradient(34% 64% at 10% 46%,rgba(224,228,234,.97),rgba(224,228,234,0) 68%),radial-gradient(30% 56% at 30% 54%,rgba(200,206,214,.97),rgba(200,206,214,0) 68%),radial-gradient(36% 66% at 48% 44%,rgba(232,235,240,.97),rgba(232,235,240,0) 68%),radial-gradient(30% 58% at 68% 54%,rgba(198,204,212,.95),rgba(198,204,212,0) 68%),radial-gradient(34% 62% at 86% 46%,rgba(220,224,231,.95),rgba(220,224,231,0) 68%),linear-gradient(to bottom,rgba(214,219,226,.92) 14%,rgba(214,219,226,0) 80%)}
+  .wxcard .wsc{inset:0;background:radial-gradient(130% 120% at 2% 0%,rgba(6,10,18,.5),transparent 56%),linear-gradient(transparent 46%,rgba(4,7,14,.42))}
+  .wxcard[data-wx="clear"] .wxbg{background:radial-gradient(circle at 84% 14%,rgba(255,224,165,.55),rgba(255,210,140,.15) 30%,transparent 50%),linear-gradient(165deg,#5aa0e0,#3b7cc0 48%,#255f9c)}
+  .wxcard[data-wx="clear"] .wcl{opacity:.9;animation:wcloud 10s ease-in-out infinite}
+  .wxcard[data-wx="cloud"] .wxbg{background:linear-gradient(165deg,#5a6575,#3b434f)}
+  .wxcard[data-wx="cloud"] .woc{opacity:.96;animation:woc 20s ease-in-out infinite}.wxcard[data-wx="cloud"] .wsc{opacity:1}
+  .wxcard[data-wx="rain"] .wxbg{background:linear-gradient(165deg,#293b54,#141d2a)}.wxcard[data-wx="rain"] .wsc{opacity:.55}
+  .wxcard[data-wx="snow"] .wxbg{background:linear-gradient(165deg,#3c4763,#20283c)}
+  .wxcard[data-wx="night"] .wxbg{background:radial-gradient(circle at 80% 18%,rgba(196,210,255,.3),transparent 42%),linear-gradient(165deg,#141c3a,#060a16)}
+  @keyframes wcloud{0%,100%{transform:translate(0,0)}50%{transform:translate(-7px,-5px)}}
+  @keyframes woc{0%,100%{transform:translateX(-9px)}50%{transform:translateX(9px)}}
+  .wxcard .wd{position:absolute;top:-18px;width:1.6px;border-radius:2px;background:linear-gradient(transparent,rgba(190,214,245,.85));transform:rotate(14deg);animation:wfall linear infinite}
+  @keyframes wfall{from{transform:translateY(-18px) rotate(14deg)}to{transform:translateY(240px) rotate(14deg)}}
+  .wxcard .wf{position:absolute;top:-10px;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(255,255,255,.5);animation:wdrift linear infinite}
+  @keyframes wdrift{0%{transform:translateY(-10px) translateX(0)}50%{transform:translateY(110px) translateX(10px)}100%{transform:translateY(230px) translateX(-6px)}}
+  .wxcard .ws{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:wtw ease-in-out infinite}
+  @keyframes wtw{0%,100%{opacity:.12}50%{opacity:.95}}
   .wcal .link button{white-space:nowrap}
   .clk{text-align:center;padding:14px 12px 12px}
   .clk .ct{font-size:40px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1;background:linear-gradient(180deg,#fff,#b9d9ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
@@ -216,7 +243,7 @@
   .m{max-width:88%;display:flex;flex-direction:column;align-items:flex-start;animation:rise .45s cubic-bezier(.22,1,.36,1) both}
   .m.pc{align-self:flex-start}
   .b b{color:#fff;font-weight:800}
-  .m .b{padding:11px 14px;border-radius:18px;line-height:1.6;font-size:15.5px;white-space:pre-wrap}
+  .m .b{padding:11px 14px;border-radius:18px;line-height:1.65;font-size:15.5px;white-space:normal;word-break:break-word}
   .m.me{align-self:flex-end;align-items:flex-end}
   .m.me .b{background:linear-gradient(180deg,#3b8fe0,#2f7fd6);border-bottom-right-radius:6px;box-shadow:0 6px 18px rgba(79,172,254,.22)}
   .m.pc .b{background:var(--panel);border:1px solid rgba(79,172,254,.16);border-bottom-left-radius:6px;backdrop-filter:blur(8px)}
@@ -247,6 +274,12 @@
   .b pre{background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto;white-space:pre;font-size:13px;margin:6px 0}
   .b code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:rgba(255,255,255,.08);padding:1px 5px;border-radius:5px}
   .b pre code{background:none;padding:0}
+  .b p{margin:0 0 .5em}.b p:last-child{margin-bottom:0}.b>:first-child{margin-top:0}.b>:last-child{margin-bottom:0}
+  .b .mh{margin:.75em 0 .35em;font-weight:800;line-height:1.3;letter-spacing:-.01em}
+  .b h3.mh{font-size:1.2em}.b h4.mh{font-size:1.08em}.b h5.mh{font-size:1em;color:#cfe6ff}
+  .b ul,.b ol{margin:.35em 0 .55em;padding-left:1.3em}.b li{margin:.2em 0;line-height:1.55}.b ul{list-style:disc}.b ol{list-style:decimal}.b li::marker{color:var(--acc)}
+  .b b,.b strong{font-weight:800}.b a{color:#8fd0ff;text-decoration:underline;text-underline-offset:2px}
+  .rp .rt{white-space:pre-wrap}
   /* v1.05 답장 초안 칸 — 그대로 붙여 넣을 글, 「복사」 단추 */
   .rp{margin:8px 0;border:1px solid rgba(79,172,254,.45);border-radius:12px;background:rgba(79,172,254,.07);overflow:hidden}
   .rp .rh{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;font-size:11.5px;color:var(--acc);border-bottom:1px solid rgba(79,172,254,.25)}
@@ -754,7 +787,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.24</span></h1>
+    <h1><b>집사</b><span class="ver">v1.27</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -878,12 +911,30 @@
     for (var i = 0; i < parts.length; i++) {
       if (i % 2 && /^\s*답장[^\n]*\n/.test(parts[i])) { out += '<div class="rp"><div class="rh"><span>답장 초안</span><button class="cp" type="button">복사</button></div><div class="rt">' + esc(parts[i].replace(/^\s*답장[^\n]*\n/, '').replace(/\n+$/, '')) + '</div></div>'; continue; }   /* v1.05 */
       if (i % 2) { out += '<pre><code>' + esc(parts[i].replace(/^[a-z0-9_+-]*\n/i, '')) + '</code></pre>'; continue; }
-      out += esc(parts[i])
-        .replace(/`([^`\n]+)`/g, '<code>$1</code>')
-        .replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>')
-        .replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+      out += mdBlocks(esc(parts[i]));
     }
     return out;
+  }
+  /* v1.26 읽기 좋게 — 제목·굵게·목록·문단 여백(이미 esc 된 글자에만 쓴다) */
+  function mdInline(t) {
+    return t
+      .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>')
+      .replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+  }
+  function mdBlocks(src) {
+    var lines = String(src).split('\n'), html = '', para = [], i = 0;
+    function flush() { if (para.length) { html += '<p>' + para.map(mdInline).join('<br>') + '</p>'; para = []; } }
+    while (i < lines.length) {
+      var ln = lines[i], h = /^(#{1,6})\s+(.*)$/.exec(ln);
+      if (h) { flush(); var lv = Math.min(h[1].length + 2, 5); html += '<h' + lv + ' class="mh">' + mdInline(h[2]) + '</h' + lv + '>'; i++; continue; }
+      if (/^\s*[-*•·]\s+/.test(ln)) { flush(); var u = ''; while (i < lines.length && /^\s*[-*•·]\s+/.test(lines[i])) { u += '<li>' + mdInline(lines[i].replace(/^\s*[-*•·]\s+/, '')) + '</li>'; i++; } html += '<ul>' + u + '</ul>'; continue; }
+      if (/^\s*\d+[.)]\s+/.test(ln)) { flush(); var o = ''; while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) { o += '<li>' + mdInline(lines[i].replace(/^\s*\d+[.)]\s+/, '')) + '</li>'; i++; } html += '<ol>' + o + '</ol>'; continue; }
+      if (/^\s*$/.test(ln)) { flush(); i++; continue; }
+      para.push(ln); i++;
+    }
+    flush();
+    return html;
   }
   var ST = { wait: '기다림', run: '처리 중', done: '끝', fail: '못 끝냄', stop: '멈춤' };
   function stHtml(st) { if (!st || !ST[st]) return ''; return '<span class="st ' + st + '">' + ST[st] + (st === 'run' ? '<span class="dots"><i></i><i></i><i></i></span>' : '') + '</span>'; }
@@ -977,7 +1028,7 @@
   plus.querySelector('[data-p="mpc"]').title = '오른쪽 단추 = 미니PC 주소 정하기';
   function mpcUrl() { try { return localStorage.getItem('mini.remote') || (PORT && PORT.remote) || ''; } catch (_) { return (PORT && PORT.remote) || ''; } }
   function mpcOpen() { window.open(mpcUrl() || 'https://remotedesktop.google.com/access', '_blank', 'noopener'); if (!mpcUrl()) toast('기기 목록에서 미니PC를 누르세요 — ⋯ 메뉴 「미니PC 주소 정하기」로 바로 가게 할 수 있어요'); }
-  function boxOpen() { var k = (PORT && PORT.boxKey) || ''; window.open('/box.html' + (k ? '#' + k : ''), '_blank', 'noopener'); if (!k) toast('받기함 열쇠를 아직 못 받았어요 — 잠시 뒤 다시 눌러 주세요'); }
+  function boxOpen() { var k = (PORT && PORT.boxKey) || ''; window.open('/box.html?v=' + Date.now() + (k ? '#' + k : ''), '_blank', 'noopener'); if (!k) toast('받기함 열쇠를 아직 못 받았어요 — 잠시 뒤 다시 눌러 주세요'); }   /* v1.25 ?v= — 늘 최신 box를 열어 캐시된 옛 판이 뜨지 않게 */
   function mpcSet() { var u = prompt('미니PC 원격 주소(remotedesktop.google.com/access/session/…)를 붙여 넣으세요 — 비우면 기기 목록', mpcUrl()); if (u === null) return; u = u.trim();
     if (u && !/^https:\/\/remotedesktop\.google\.com\//.test(u)) { toast('remotedesktop.google.com 주소만 돼요'); return; } try { if (u) localStorage.setItem('mini.remote', u); else localStorage.removeItem('mini.remote'); } catch (_) {} toast(u ? '미니PC 주소를 기억했어요' : '기기 목록으로 돌렸어요'); }
   Array.prototype.forEach.call(document.querySelectorAll('.ov'), function (o) { o.addEventListener('click', function (e) { if (e.target === o || e.target.hasAttribute('data-close')) o.hidden = true; }); });
@@ -1104,7 +1155,9 @@
   function portParts() {
     var j = PORT || {}, P = {}, u = j.usage, w = j.wx, q = j.quote;
     P.use = '<div class="box"><h4>📊 사용량 <span class="pago">' + (u ? ago(u.at) : '') + '</span></h4>' + (u ? pbar('5시간 한도', u.five) + pbar('주간 한도', u.seven) + '<div class="pmoney">오늘 $' + (Number(u.today) || 0).toFixed(2) + ' · 이번 주 $' + (Number(u.week) || 0).toFixed(1) + '<small>API 정가 환산 — Max 요금제라 따로 청구되지 않음</small></div>' + ((u.top || []).length ? '<div class="ptop">' + u.top.map(function (x) { return '<div><span>$' + (Number(x.usd) || 0).toFixed(2) + '</span>' + esc(x.q) + '</div>'; }).join('') + '</div>' : '') : '<div class="pnone">집사가 다음 일을 마치면 나옵니다</div>') + '</div>';
-    if (w) P.wx = '<div class="box"><h4>🌤 날씨 <span class="pago">' + ago(w.at) + '</span><a class="pmore" href="' + 'https://search.naver.com/search.naver?query=' + encodeURIComponent((w && w.place ? w.place.split(' ').pop() : '구월동') + ' 주간날씨') + '" target="_blank" rel="noopener">네이버 주간날씨 ↗</a></h4><a class="pwxa" href="' + 'https://search.naver.com/search.naver?query=' + encodeURIComponent((w && w.place ? w.place.split(' ').pop() : '구월동') + ' 주간날씨') + '" target="_blank" rel="noopener" title="네이버 주간날씨 열기">' + '<div class="pwx"><b>' + w.ico + ' ' + w.t + '°</b><span>' + esc(w.place) + ' · ' + esc(w.txt) + ' · 체감 ' + w.feel + '°</span><small>오늘 ' + w.today.lo + '~' + w.today.hi + '° · 비 ' + (w.today.rain || 0) + '%　내일 ' + w.tomorrow.ico + ' ' + w.tomorrow.lo + '~' + w.tomorrow.hi + '°</small></div>' + '</a></div>';
+    if (w) { var whr = new Date().getHours(), wnt = whr < 6 || whr >= 19, wtx = (w.txt || '') + (w.ico || '');
+      var wcond = /비|소나기|뇌우|이슬비|🌧|⛈|🌦/.test(wtx) ? 'rain' : /눈|진눈|🌨|❄/.test(wtx) ? 'snow' : /흐림|구름 ?많|안개|박무|연무|☁/.test(wtx) ? 'cloud' : (wnt || /🌙/.test(wtx)) ? 'night' : 'clear';   /* v1.27 날씨 꾸밈 — 상태·시간대 자동 판별 */
+      P.wx = '<div class="box wxcard" data-wx="' + wcond + '"><span class="wxbg"></span><span class="fx"></span><span class="wcl"></span><span class="woc"></span><span class="wsc"></span><h4>🌤 날씨 <span class="pago">' + ago(w.at) + '</span><a class="pmore" href="' + 'https://search.naver.com/search.naver?query=' + encodeURIComponent((w && w.place ? w.place.split(' ').pop() : '구월동') + ' 주간날씨') + '" target="_blank" rel="noopener">네이버 주간날씨 ↗</a></h4><a class="pwxa" href="' + 'https://search.naver.com/search.naver?query=' + encodeURIComponent((w && w.place ? w.place.split(' ').pop() : '구월동') + ' 주간날씨') + '" target="_blank" rel="noopener" title="네이버 주간날씨 열기">' + '<div class="pwx"><b>' + w.ico + ' ' + w.t + '°</b><span>' + esc(w.place) + ' · ' + esc(w.txt) + ' · 체감 ' + w.feel + '°</span><small>오늘 ' + w.today.lo + '~' + w.today.hi + '° · 비 ' + (w.today.rain || 0) + '%　내일 ' + w.tomorrow.ico + ' ' + w.tomorrow.lo + '~' + w.tomorrow.hi + '°</small></div>' + '</a></div>'; }
     if (q) P.q = '<div class="box"><h4>📈 주식 <span class="pago">' + ago(q.at) + '</span><a class="pmore" href="https://site.roi0925003.workers.dev/" target="_blank" rel="noopener" data-view="q" data-vt="실시간 시세판">시세판 ↗</a></h4>' + '<div class="pq">' + q.items.map(function (x) { var p = x.pct, ser = (j.qchart && j.qchart.s || {})[x.k], href = 'https://site.roi0925003.workers.dev/#' + x.k; return '<a href="' + href + '" target="_blank" rel="noopener" data-view="q" data-vt="' + esc(x.nm) + ' — 실시간 시세판" title="' + esc(x.nm) + ' — 실시간 시세판' + '"><span>' + esc(x.nm) + '</span>' + spark(ser, p) + '<b>' + fmtN(x.c) + '</b><em class="' + (p > 0 ? 'up' : p < 0 ? 'dn' : '') + '">' + (p == null ? '' : (p > 0 ? '+' : '') + Number(p).toFixed(2) + '%') + '</em></a>'; }).join('') + '</div>' + '</div>';
     if (j.inven && (j.inven.items || []).length) P.iv = '<div class="box"><h4>🔥 오늘의 화제 <a class="pmore" href="https://m.inven.co.kr/board/webzine/2097/#open-issue-topic" target="_blank" rel="noopener" data-view="iv" data-vt="인벤 오픈 이슈 갤러리">인벤 ↗</a></h4>' + j.inven.items.map(function (x, i) { return '<div class="pit" style="animation-delay:' + (i * 0.04) + 's"><a href="' + esc(x.url) + '" target="_blank" rel="noopener" data-view="iv" data-vt="' + esc(x.title) + '"><i>' + x.n + '</i>' + esc(x.title) + (x.cm ? ' <span class="pcm">[' + x.cm + ']</span>' : '') + '</a>' + (x.sum ? '<small>' + esc(x.sum) + '</small>' : '') + '</div>'; }).join('') + '</div>';
     if (j.gh && (j.gh.items || []).length) P.gh = '<div class="box"><h4>🧪 이번 주 뜨는 AI · 깃허브</h4>' + j.gh.items.map(function (x, i) { return '<div class="pit" style="animation-delay:' + (i * 0.04) + 's"><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.name) + ' <span class="pcm">★' + fmtN(x.stars) + '</span></a><small>' + esc(x.ko || x.desc || '') + '</small>' + pask(x.url, '이 깃허브 저장소가 뭔지, 우리 일(밑그림·집사·영상)에 쓸 데가 있는지 짧게 알려 줘') + '</div>'; }).join('') + '</div>';
@@ -1120,10 +1173,20 @@
   var PORDER = ['wx', 'q', 'iv', 'yt', 'pin', 'gh', 'use', 'sk'];
   function portHtml() { var P = portParts(); return PORDER.map(function (k) { return P[k] || ''; }).join(''); }
   var portSig = '';
+  function wxFx() {   /* v1.27 날씨 카드 입자 — 비·눈·별, 빈 칸에만(폴링마다 리셋 안 함) */
+    Array.prototype.forEach.call(document.querySelectorAll('.wxcard'), function (c) {
+      var fx = c.querySelector('.fx'); if (!fx || fx.childElementCount) return;
+      var s = c.getAttribute('data-wx'), i, el, z; function R(a, b) { return a + Math.random() * (b - a); }
+      if (s === 'rain') { for (i = 0; i < 44; i++) { el = document.createElement('i'); el.className = 'wd'; el.style.left = R(-4, 100) + '%'; el.style.height = R(10, 24) + 'px'; el.style.animationDuration = R(.5, 1) + 's'; el.style.animationDelay = (-R(0, 1)) + 's'; el.style.opacity = R(.3, .8); fx.appendChild(el); } }
+      else if (s === 'snow') { for (i = 0; i < 28; i++) { el = document.createElement('i'); el.className = 'wf'; el.style.left = R(0, 100) + '%'; z = R(2, 6); el.style.width = el.style.height = z + 'px'; el.style.animationDuration = R(4, 9) + 's'; el.style.animationDelay = (-R(0, 8)) + 's'; el.style.opacity = R(.4, .9); fx.appendChild(el); } }
+      else if (s === 'night') { for (i = 0; i < 22; i++) { el = document.createElement('i'); el.className = 'ws'; el.style.left = R(2, 98) + '%'; el.style.top = R(4, 60) + '%'; el.style.animationDuration = R(2, 5) + 's'; el.style.animationDelay = (-R(0, 4)) + 's'; fx.appendChild(el); } }
+    });
+  }
   function portDraw() {
     var P = portParts(), h = PORDER.map(function (k) { return P[k] || ''; }).join(''); if (h === portSig) return; portSig = h;   /* v1.10 바뀐 게 없으면 다시 그리지 않는다(깜박임) */
     PORDER.forEach(function (k) { var el = $('sp_' + k); if (!el) return; if (!portFirst) el.classList.add('calm'); if (el.dataset.sig !== (P[k] || '')) { el.innerHTML = P[k] || ''; el.dataset.sig = P[k] || ''; } });   /* v1.13 칸마다 따로 — 시계·달력과 섞어 순서대로 */
     if (!$('portOv').hidden) $('portM').innerHTML = h;
+    wxFx();
     if (!$('mToday').hidden) todayDraw();
     var bars = document.querySelectorAll('.pbar .pt i'); if (portFirst) setTimeout(function () { Array.prototype.forEach.call(bars, function (i) { i.style.width = i.dataset.w + '%'; }); }, 120); else Array.prototype.forEach.call(bars, function (i) { i.style.transition = 'none'; i.style.width = i.dataset.w + '%'; }); portFirst = false;
     var j = PORT || {}, st = [], w = j.wx, u = j.usage, q = j.quote;
@@ -1132,7 +1195,7 @@
     if (u && u.five) st.push('<span>한도</span><span class="mini"><i style="width:' + (u.five.pct || 0) + '%;background:' + pcol(u.five.pct || 0) + '"></i></span><span>' + (u.five.pct || 0) + '%</span>');
     var ps = $('pstrip'); ps.innerHTML = st.join('') + '<span class="go">펼치기 ›</span>'; ps.hidden = !st.length;
   }
-  $('pstrip').onclick = function () { $('portM').innerHTML = portHtml(); $('portAt').textContent = PORT && PORT.usage ? '사용량 ' + ago(PORT.usage.at) : ''; $('portOv').hidden = false; setTimeout(function () { Array.prototype.forEach.call($('portM').querySelectorAll('.pbar .pt i'), function (i) { i.style.width = i.dataset.w + '%'; }); }, 80); };
+  $('pstrip').onclick = function () { $('portM').innerHTML = portHtml(); wxFx(); $('portAt').textContent = PORT && PORT.usage ? '사용량 ' + ago(PORT.usage.at) : ''; $('portOv').hidden = false; setTimeout(function () { Array.prototype.forEach.call($('portM').querySelectorAll('.pbar .pt i'), function (i) { i.style.width = i.dataset.w + '%'; }); }, 80); };
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.pask'); if (!b) return;
     $('portOv').hidden = true; txt.value = b.dataset.t + '\n' + b.dataset.u; send();

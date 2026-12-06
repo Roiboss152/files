@@ -28,9 +28,12 @@
   input:focus{ outline:0; border-color:var(--acc); }
   .card{ background:var(--sf); border:1px solid var(--ln); border-radius:var(--rd); padding:14px 15px; margin-bottom:11px; animation:rise .32s cubic-bezier(.2,.7,.2,1) both; }
   @keyframes rise{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
-  .ct{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:9px; }
+  .ct{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:9px; }
   .ct b{ font-size:14.5px; font-weight:700; letter-spacing:-.2px; }
-  .ct .dt{ font-size:11px; color:#7a818d; flex:none; }
+  .ct .cr{ display:flex; align-items:center; gap:7px; flex:none; }
+  .ct .dt{ font-size:11px; color:#7a818d; }
+  .ct .del{ background:none; border:0; color:#5e6572; font-size:13px; line-height:1; cursor:pointer; padding:4px 7px; border-radius:7px; transition:.15s; }
+  .ct .del:hover{ color:#f87171; background:rgba(248,113,113,.12); }
   .f{ display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid #23272f; }
   .f:first-of-type{ border-top:0; }
   .fi{ width:34px; height:34px; border-radius:9px; background:var(--sf2); display:grid; place-items:center; font-size:16px; flex:none; }
@@ -54,7 +57,7 @@
 </style>
 </head>
 <body>
-  <h1>받기·보내기함 <span class="ver">v1.01</span></h1>
+  <h1>받기·보내기함 <span class="ver">v1.02</span></h1>
   <div class="sub" id="sub">회사노트북에 이 화면을 열어 두세요. 새로 만들어진 자료가 뜨면 바로 받아 출력하거나 쓰시면 됩니다.</div>
 
   <div id="gate" class="gate" hidden>
@@ -115,6 +118,15 @@ async function dl(f, btn){ const b=await blobOf(f.url, btn); if(!b) return;
 async function open1(f, btn){ const b=await blobOf(f.url, btn); if(!b) return;
   const u=URL.createObjectURL(b.slice(0,b.size,f.type||b.type)); window.open(u,'_blank'); setTimeout(()=>URL.revokeObjectURL(u), 60000); }
 
+async function delRow(id, title){
+  if(!confirm((title||'이 자료')+' — 지울까요? 되돌릴 수 없어요.')) return;
+  try{
+    const r=await fetch(GATE+'/box/'+KEY+'/del',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+    const j=await r.json(); if(!j.ok) throw new Error(j.error||'');
+    toast('지웠어요'); lastSig=''; load(true);
+  }catch(e){ toast('지우지 못했어요 — 집이나 휴대폰에서 지워 보세요'); }
+}
+
 function render(rows){
   const box=$('#list');
   if(!rows.length){ box.innerHTML='<div class="empty">아직 받을 자료가 없습니다.<br>새 제작물이 만들어지면 여기에 바로 뜹니다.</div>'; return; }
@@ -122,8 +134,10 @@ function render(rows){
   for(const r of rows){
     const c=document.createElement('div'); c.className='card';
     const head=document.createElement('div'); head.className='ct';
-    head.innerHTML='<b></b><span class="dt">'+(r.at||'').slice(5,16)+'</span>';
+    head.innerHTML='<b></b><span class="cr"><span class="dt"></span><button class="del" title="지우기" aria-label="지우기">✕</button></span>';
     head.querySelector('b').textContent=r.title||'자료';
+    head.querySelector('.dt').textContent=(r.at||'').slice(5,16);
+    head.querySelector('.del').onclick=()=>delRow(r.id, r.title);
     c.appendChild(head);
     for(const f of (r.files||[])){
       const row=document.createElement('div'); row.className='f';
