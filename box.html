@@ -57,7 +57,7 @@
 </style>
 </head>
 <body>
-  <h1>광 <span class="ver">v1.03</span></h1>
+  <h1>광 <span class="ver">v1.04</span></h1>
 
   <div id="gate" class="gate" hidden>
     <p>받기 열쇠가 필요합니다. 휴대폰 알림함에 온 <b>받기 주소</b>를 그대로 붙여 넣거나, 열쇠만 넣어 주세요.</p>
@@ -71,7 +71,6 @@
     <div class="send" id="send">
       <input type="file" id="sfile" multiple hidden>
       <button class="btn sm" id="spick">＋ 보낼 파일</button>
-      <span class="shint">끌어 놓거나 붙여넣기 — 회사노트북 받기함으로 보냄</span>
       <div class="sp" id="sprog" hidden></div>
     </div>
     <div class="bar">
@@ -83,7 +82,6 @@
     <div id="list"></div>
   </div>
 
-  <div class="foot">회사 안에서만 쓰는 광 · 열쇠를 아는 사람만 열립니다<br><span id="kbtn" style="cursor:pointer">열쇠 바꾸기</span></div>
   <div class="toast" id="toast"></div>
 
 <script>
@@ -170,7 +168,6 @@ function gateOpen(){ $('#app').hidden=true; $('#gate').hidden=false; setTimeout(
 $('#kgo').onclick=()=>{ const k=keyFrom($('#kin').value); if(!k){ toast('받기 주소나 열쇠를 넣어 주세요'); return; } setKey(k); };
 $('#kin').addEventListener('keydown',(e)=>{ if(e.key==='Enter') $('#kgo').click(); });
 $('#refresh').onclick=()=>load(true);
-$('#kbtn').onclick=()=>{ localStorage.removeItem('kt.box'); KEY=''; gateOpen(); };
 
 // 보내기 — 집·휴대폰에서 올린 파일이 회사노트북 받기함에 뜸(회사 기기는 올리기가 막혀 받기만 됨)
 const sendEl=$('#send');
