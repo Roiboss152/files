@@ -168,8 +168,16 @@
   .recbar span{flex:1}
   .recbar button{border:0;border-radius:9px;padding:6px 11px;background:var(--acc);color:#04121f;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
   .recbar button.no{background:rgba(255,255,255,.1);color:#dbe4ef}
-  .quick{display:flex;gap:6px;flex-wrap:wrap;margin:0 2px 6px}
-  .quick button{border:1px solid rgba(79,172,254,.4);background:rgba(79,172,254,.1);color:#cfe6ff;border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer}
+  /* v1.12 빠른 단추 — 늘 보임, 좁으면 옆으로 밀기 · 많이 누른 것이 앞으로(열 때 한 번 정렬) */
+  .quick{position:relative;display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 2px 6px;padding:0 2px 1px 0}
+  .quick::-webkit-scrollbar{display:none}
+  .quick button{flex:none;border:1px solid rgba(79,172,254,.35);background:rgba(79,172,254,.08);color:#cfe6ff;border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+  .quick button:hover{background:rgba(79,172,254,.18)}
+  .quick button.on{background:var(--acc);border-color:var(--acc);color:#04121f;font-weight:700}
+  .quick button.mo{background:rgba(255,255,255,.05);border-color:var(--line);color:var(--mut)}
+  .qmore{position:absolute;right:10px;bottom:calc(100% + 8px);display:flex;flex-direction:column;min-width:170px;padding:6px;border-radius:14px;background:rgba(12,16,23,.97);border:1px solid rgba(79,172,254,.3);box-shadow:0 14px 40px rgba(0,0,0,.6);animation:rise .2s both;z-index:31}
+  .qmore button{border:0;background:none;color:#dbe4ef;text-align:left;padding:9px 12px;border-radius:9px;font:inherit;font-size:13.5px;cursor:pointer}
+  .qmore button:hover,.qmore button:active{background:rgba(79,172,254,.15)}
   .chip.more{background:rgba(255,255,255,.06);border-color:var(--line);cursor:pointer}
   .ov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
   .ov[hidden]{display:none}
@@ -228,7 +236,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1>우리집 <b>집사</b><span class="ver">v1.11</span></h1>
+    <h1>우리집 <b>집사</b><span class="ver">v1.12</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="정해 둔 때에 집사가 스스로 하는 일">예약</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -247,9 +255,8 @@
       <button type="button" data-p="tray"><b>📱</b>폰 스크린샷</button>
     </div>
     <div class="recbar" id="recbar" hidden><i></i><span id="recT">녹음 중 0:00</span><button type="button" id="recEnd">끝내고 첨부</button><button type="button" id="recNo" class="no">취소</button></div>
-    <div class="quick" id="quick" hidden>
-      <button type="button" data-q="글로 옮기기">글로 옮기기</button><button type="button" data-q="요약">요약</button><button type="button" data-q="문서로 만들기">문서로 만들기</button><button type="button" data-q="회의록">회의록</button>
-    </div>
+    <div class="qmore" id="qmore" hidden></div>
+    <div class="quick" id="quick"></div>
     <div class="chips" id="chips"></div>
     <div class="row">
       <button class="ib" id="bPlus" type="button" aria-label="더하기" title="카메라·파일·녹음·화면"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -404,7 +411,7 @@
     Array.prototype.forEach.call(chips.querySelectorAll('button'), function (b) { b.onclick = function () { pending.splice(+b.dataset.i, 1); drawChips(); }; });
     var cm = document.getElementById('camMore'); if (cm) cm.onclick = function () { $('cam').click(); };
     var sm = document.getElementById('shotMore'); if (sm) sm.onclick = phoneShot;
-    $('quick').hidden = !pending.length;
+    if (qArm && qArm[0] === '사진누끼' && pending.length && pending.every(function (q) { return q.k; }) && !busy) setTimeout(send, 250);   /* v1.12 누끼: 사진이 다 올라가면 바로 보냄 */
   }
   function addFile(f, src) {
     if (f.size > 90 * 1024 * 1024) { toast(f.name + ' — 90MB가 넘어 올릴 수 없습니다(영상은 휴대폰에서 화질을 낮춰 찍거나 잘라서 보내 주세요)'); return; }
@@ -603,12 +610,58 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && vOn) closeView(); });
   $('vAsk').onclick = function () { if (!vCur) return; var c = vCur; closeView(); txt.value = (c.kind === 'yt' ? '이 영상 내용 요약해 줘' : '이 글 무슨 이야기인지 요약해 줘') + ' — ' + c.title + '\n' + c.url; send(); };
 
-  /* 빠른 단추 — 첨부가 있을 때 할 일을 한 번에 */
-  var QUICK = { '글로 옮기기': '사진·문서 속 글을 빠짐없이 그대로 옮겨 줘(표는 표로).', '요약': '핵심만 짧게 요약해 줘.', '문서로 만들기': '이 자료로 정리된 문서를 만들어 줘(인쇄용 파일도).', '회의록': '첨부한 사진·녹음·메모를 하나로 합쳐 회의록을 만들어 줘(인쇄용 파일도).' };
+  /* v1.12 빠른 단추 — 글이나 첨부가 있으면 누르는 즉시 보냄, 비어 있으면 그 일로 맞춰 두고(파란 단추) 붙여 넣기를 기다림 */
+  var QB = [
+    ['답장', '이 글에 보낼 답장 초안을 써 줘.', '답장 쓸 카톡·문자·메일을 붙여 넣거나 캡처를 첨부'],
+    ['아침보고', '오늘 아침 회의용 한 문장 업무 보고로 다듬어 줘.', '오늘 할 일·어제 한 일을 대충 적어 주세요'],
+    ['분석·요약', '내용을 분석해 핵심을 짧게 요약해 줘.', '요약할 글을 붙여 넣거나 자료를 첨부'],
+    ['문서작성', '이 내용으로 문서를 만들어 줘(보고서·안내문·기안 중 맞는 꼴로, 인쇄용 파일도).', '문서로 만들 내용·메모를 적거나 자료를 첨부'],
+    ['다듬기', '이 글의 맞춤법·말투를 고치고 AI 티 없이 자연스럽게 다듬어 줘. 뜻은 그대로.', '다듬을 글을 붙여 넣으세요'],
+    ['수정반영', '방금 만든 결과물에 아래 고칠 점을 반영해 다시 만들어 줘.', '고칠 점을 적어 주세요'],
+    ['사진누끼', '사진 배경을 지워 투명 PNG로 줘.', '배경을 지울 사진을 첨부'],
+    ['주간보고', '이번 주 한 일로 주간활동보고 초안을 써 줘(아래 메모와 이번 주 캘린더 참고).', '이번 주 한 일 메모(없으면 그냥 보내기)'],
+    ['회의록', '첨부한 사진·녹음·메모를 하나로 합쳐 회의록을 만들어 줘(인쇄용 파일도).', '회의 사진·녹음·메모를 첨부'],
+    ['글로 옮기기', '사진·문서 속 글을 빠짐없이 그대로 옮겨 줘(표는 표로).', '글을 옮길 사진을 첨부'],
+    ['번역', '이 글을 번역해 줘(한국어면 영어로, 다른 말이면 한국어로).', '번역할 글을 붙여 넣으세요'],
+    ['고객 문자', '사장님(고객)께 보낼 문자를 써 줘.', '무슨 내용으로 보낼지 적어 주세요'],
+    ['오늘 브리핑', '오늘 브리핑 해 줘 — 오늘 일정, 놓친 연락, 챙길 것.', '']
+  ];
+  var QMAIN = 7, qArm = null, qCnt = {};
+  try { qCnt = JSON.parse(localStorage.getItem('mini.qcnt') || '{}') || {}; } catch (_) { qCnt = {}; }
+  var QORD = QB.map(function (q, i) { return { q: q, i: i }; });
+  (function () {   /* 모두 합쳐 열 번 넘게 누른 뒤부터 많이 누른 순서 — 열 때만 정렬(쓰는 중에 자리가 바뀌지 않게) */
+    var tot = 0; for (var k in qCnt) tot += qCnt[k] || 0;
+    if (tot >= 10) QORD.sort(function (a, b) { return (qCnt[b.q[0]] || 0) - (qCnt[a.q[0]] || 0) || a.i - b.i; });
+  })();
+  function qDraw() {
+    $('quick').innerHTML = QORD.slice(0, QMAIN).map(function (o) { return '<button type="button" data-q="' + esc(o.q[0]) + '"' + (qArm && qArm[0] === o.q[0] ? ' class="on"' : '') + '>' + esc(o.q[0]) + '</button>'; }).join('')
+      + '<button type="button" class="mo" data-q="__more">더보기 ▾</button>';
+    $('qmore').innerHTML = QORD.slice(QMAIN).map(function (o) { return '<button type="button" data-q="' + esc(o.q[0]) + '">' + esc(o.q[0]) + '</button>'; }).join('');
+    txt.placeholder = qArm ? '[' + qArm[0] + '] ' + (qArm[2] || '그대로 보내기') : '집사에게 맡길 일';
+  }
+  function qFind(n) { for (var i = 0; i < QB.length; i++) if (QB[i][0] === n) return QB[i]; return null; }
+  function qCount(n) { qCnt[n] = (qCnt[n] || 0) + 1; try { localStorage.setItem('mini.qcnt', JSON.stringify(qCnt)); } catch (_) {} }
+  function qBody(q, t) { return '[' + q[0] + '] ' + q[1] + (t ? '\n' + t : ''); }
+  function qPress(n) {
+    var q = qFind(n); if (!q) return;
+    $('qmore').hidden = true;
+    if (qArm && qArm[0] === n) { qArm = null; qDraw(); return; }
+    var t = txt.value.trim(), hasFile = pending.length > 0;
+    if (n === '사진누끼') {
+      var imgs = pending.filter(function (x) { return /^image\//.test(x.type || '') || /\.(jpe?g|png|webp|heic|gif|bmp)$/i.test(x.name || ''); });
+      if (!imgs.length) { qArm = q; qDraw(); $('file').setAttribute('accept', 'image/*'); $('file').click(); setTimeout(function () { $('file').removeAttribute('accept'); }, 1500); return; }
+    }
+    if (n === '오늘 브리핑' || t || hasFile) { qCount(n); qArm = null; qDraw(); txt.value = qBody(q, t); send(); return; }
+    qArm = q; qDraw(); txt.focus();
+  }
   $('quick').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    var t = txt.value.trim(); txt.value = '[' + b.dataset.q + '] ' + QUICK[b.dataset.q] + (t ? '\n' + t : ''); send();
+    if (b.dataset.q === '__more') { var m = $('qmore'), fr = $('foot').getBoundingClientRect(), br = b.getBoundingClientRect(); m.hidden = !m.hidden; if (!m.hidden) { var w = m.offsetWidth, x = Math.max(8, Math.min(br.right - fr.left - w, fr.width - w - 8)); m.style.left = x + 'px'; m.style.right = 'auto'; } return; }
+    qPress(b.dataset.q);
   });
+  $('qmore').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) qPress(b.dataset.q); });
+  document.addEventListener('click', function (e) { if (!$('qmore').hidden && !e.target.closest('#qmore') && !e.target.closest('[data-q="__more"]')) $('qmore').hidden = true; });
+  qDraw();
 
   function send() {
     var body = txt.value.trim();
@@ -617,6 +670,10 @@
     if (body === '/멈춤') return stop();
     if (pending.some(function (q) { return !q.k; })) { toast('첨부를 올리는 중입니다 — 잠시만'); return; }
     var files = pending.map(function (q) { return { k: q.k, name: q.name, type: q.type, size: q.size }; });
+    if (qArm && !/^\[/.test(body)) {   /* v1.12 맞춰 둔 단추가 있으면 그 일로 */
+      if (!body && !files.length && qArm[0] !== '주간보고') { toast(qArm[2] || '내용을 넣어 주세요'); return; }
+      qCount(qArm[0]); body = qBody(qArm, body); qArm = null; qDraw();
+    }
     if (!body && !files.length) return;
     busy = true; bGo.disabled = true;
     api('send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body: body, files: files }) })
