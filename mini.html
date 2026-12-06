@@ -421,7 +421,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.14</span></h1>
+    <h1><b>집사</b><span class="ver">v1.15</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1129,6 +1129,7 @@
         if (d < s || d > en) return;
         if (e.kind === 'hol') { if (out.hol.indexOf(e.title) < 0) out.hol.push(e.title); return; }
         if (e.kind === 'bday') { out.bd.push(e.title.replace(/님의 생일|의 생일|생일/g, '').trim() + ' 생일'); return; }
+        if (e.allDay) { var tn = e.title.replace(/[■\s]/g, ''), al = { '새해첫날': '신정', '새해': '신정', '성탄절': '크리스마스', '설': '설날', '설연휴': '설날', '추석연휴': '추석' }; if (out.hol.some(function (h) { return h.replace(/\s/g, '') === tn || h === al[tn]; }) || (out.kt && out.kt.replace(/\s/g, '') === tn)) return; }   /* v1.15 공휴일과 같은 이름의 종일 일정은 한 번만 */
         if (RULE.vac.test(e.title)) out.vac = true;
         out.ev.push(e);
       });
