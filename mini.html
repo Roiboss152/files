@@ -179,7 +179,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1>우리집 <b>집사</b><span class="ver">v1.06</span></h1>
+    <h1>우리집 <b>집사</b><span class="ver">v1.07</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="정해 둔 때에 집사가 스스로 하는 일">예약</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -347,8 +347,10 @@
   function drawChips() {
     chips.innerHTML = pending.map(function (q, i) { return '<span class="chip">' + (q.k ? '📎 ' : '⏳ ') + esc(q.name) + (q.k ? '' : ' <span class="pg">' + (q.pct || 0) + '%</span>') + ' <button type="button" data-i="' + i + '" aria-label="빼기">✕</button></span>'; }).join('');
     if (pending.some(function (q) { return q.src === 'cam'; })) chips.insertAdjacentHTML('beforeend', '<span class="chip more" id="camMore">📷 한 장 더</span>');
+    if (pending.some(function (q) { return q.src === 'shot'; })) chips.insertAdjacentHTML('beforeend', '<span class="chip more" id="shotMore">📱 그 전 것도</span>');
     Array.prototype.forEach.call(chips.querySelectorAll('button'), function (b) { b.onclick = function () { pending.splice(+b.dataset.i, 1); drawChips(); }; });
     var cm = document.getElementById('camMore'); if (cm) cm.onclick = function () { $('cam').click(); };
+    var sm = document.getElementById('shotMore'); if (sm) sm.onclick = phoneShot;
     $('quick').hidden = !pending.length;
   }
   function addFile(f, src) {
@@ -443,7 +445,18 @@
     trayItems = trayItems.filter(function (y) { return y !== x; }); trayDraw();
     api('traydel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: x.id }) }).catch(function () {});
   }
-  function trayOpen() { $('trayOv').hidden = false; trayLoad(); }
+  /* v1.07 휴대폰에서: 집사 앱 안이면 앱이 최근 스크린샷을 바로 올려 첨부(누를 때마다 그 전 것), 브라우저면 사진 고르기 */
+  var shotN = 0;
+  window.jibsaShot = function (j) {
+    if (!j || j.error) { toast((j && j.error) || '스크린샷을 가져오지 못했습니다'); return; }
+    pending.push({ name: j.name, k: j.k, type: j.type, size: j.size, src: 'shot' }); shotN++; drawChips();
+  };
+  function phoneShot() { toast(shotN ? '그 전 스크린샷을 올리는 중…' : '최근 스크린샷을 올리는 중…'); window.JibsaApp.shot(shotN); }
+  function trayOpen() {
+    if (window.JibsaApp && window.JibsaApp.shot) return phoneShot();
+    if (window.matchMedia && matchMedia('(pointer:coarse)').matches) { $('file').click(); return; }
+    $('trayOv').hidden = false; trayLoad();
+  }
   $('trayG').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { trayUse(b.dataset.id); if (!trayItems.length) $('trayOv').hidden = true; } });
   $('sideTray').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) trayUse(b.dataset.id); });
   function trayClear() { if (!confirm2('폰 스크린샷 칸을 비울까요?')) return; api('traydel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ all: 1 }) }).then(function () { trayItems = []; trayDraw(); }).catch(function (e) { toast(e.message); }); }
@@ -468,7 +481,7 @@
     if (!body && !files.length) return;
     busy = true; bGo.disabled = true;
     api('send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body: body, files: files }) })
-      .then(function () { txt.value = ''; grow(); pending = []; drawChips(); fast = Date.now() + 60000; poll(); })
+      .then(function () { txt.value = ''; grow(); pending = []; shotN = 0; drawChips(); fast = Date.now() + 60000; poll(); })
       .catch(function (e) { if (e.message !== 'key') toast(e.message); })
       .then(function () { busy = false; bGo.disabled = false; });
   }
