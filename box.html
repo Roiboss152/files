@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>받기함</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{ --bg:#0f1115; --sf:#171a21; --sf2:#1e222b; --ln:#2a2f3a; --tx:#e8eaed; --mut:#9aa1ad; --acc:#2563eb; --ok:#22c55e; --rd:14px; }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; background:var(--bg); color:var(--tx); font-family:'Pretendard',system-ui,sans-serif; }
+  body{ padding:18px 16px 60px; max-width:720px; margin:0 auto; -webkit-font-smoothing:antialiased; }
+  h1{ font-size:19px; font-weight:800; margin:0; letter-spacing:-.2px; display:flex; align-items:center; gap:8px; }
+  .ver{ font-size:10px; color:#7a818d; font-weight:600; }
+  .sub{ color:var(--mut); font-size:12.5px; margin:6px 0 16px; line-height:1.55; }
+  .bar{ display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .dot{ width:8px; height:8px; border-radius:50%; background:#3a4150; transition:.3s; flex:none; }
+  .dot.on{ background:var(--ok); box-shadow:0 0 0 4px rgba(34,197,94,.15); }
+  .bar .t{ font-size:12px; color:var(--mut); }
+  .btn{ font-family:inherit; font-size:13px; font-weight:700; color:#fff; background:var(--acc); border:0; border-radius:10px; padding:9px 14px; cursor:pointer; transition:.15s; }
+  .btn:active{ transform:scale(.96); }
+  .btn.g{ background:var(--sf2); color:var(--tx); border:1px solid var(--ln); }
+  .btn:disabled{ opacity:.5; cursor:default; }
+  .btn.sm{ padding:7px 11px; font-size:12px; }
+  input{ font-family:inherit; font-size:14px; color:var(--tx); background:var(--sf); border:1px solid var(--ln); border-radius:10px; padding:11px 13px; width:100%; }
+  input:focus{ outline:0; border-color:var(--acc); }
+  .card{ background:var(--sf); border:1px solid var(--ln); border-radius:var(--rd); padding:14px 15px; margin-bottom:11px; animation:rise .32s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes rise{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
+  .ct{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:9px; }
+  .ct b{ font-size:14.5px; font-weight:700; letter-spacing:-.2px; }
+  .ct .dt{ font-size:11px; color:#7a818d; flex:none; }
+  .f{ display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid #23272f; }
+  .f:first-of-type{ border-top:0; }
+  .fi{ width:34px; height:34px; border-radius:9px; background:var(--sf2); display:grid; place-items:center; font-size:16px; flex:none; }
+  .fn{ flex:1; min-width:0; }
+  .fn .nm{ font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .fn .sz{ font-size:11px; color:var(--mut); margin-top:2px; }
+  .fa{ display:flex; gap:6px; flex:none; }
+  .empty{ text-align:center; color:var(--mut); font-size:13px; padding:46px 0; line-height:1.7; }
+  .gate{ background:var(--sf); border:1px solid var(--ln); border-radius:var(--rd); padding:20px 17px; }
+  .gate p{ margin:0 0 13px; font-size:13px; color:var(--mut); line-height:1.6; }
+  .gate .row{ display:flex; gap:8px; }
+  .toast{ position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(20px); background:#111419; border:1px solid var(--ln); color:var(--tx); font-size:12.5px; padding:10px 16px; border-radius:11px; opacity:0; transition:.25s; pointer-events:none; z-index:9; }
+  .toast.on{ opacity:1; transform:translateX(-50%) translateY(0); }
+  .foot{ margin-top:22px; text-align:center; font-size:11px; color:#5e6572; line-height:1.7; }
+  .foot a{ color:#7a818d; }
+  @media(max-width:480px){ body{ padding:14px 12px 54px; } .ct b{ font-size:14px; } }
+</style>
+</head>
+<body>
+  <h1>받기함 <span class="ver">v1.00</span></h1>
+  <div class="sub" id="sub">회사노트북에 이 화면을 열어 두세요. 새로 만들어진 자료가 뜨면 바로 받아 출력하거나 쓰시면 됩니다.</div>
+
+  <div id="gate" class="gate" hidden>
+    <p>받기 열쇠가 필요합니다. 휴대폰 알림함에 온 <b>받기 주소</b>를 그대로 붙여 넣거나, 열쇠만 넣어 주세요.</p>
+    <div class="row">
+      <input id="kin" placeholder="받기 주소 또는 열쇠" autocomplete="off" spellcheck="false">
+      <button class="btn" id="kgo" style="flex:none">열기</button>
+    </div>
+  </div>
+
+  <div id="app" hidden>
+    <div class="bar">
+      <span class="dot" id="dot"></span>
+      <span class="t" id="stat">불러오는 중…</span>
+      <span style="flex:1"></span>
+      <button class="btn g sm" id="refresh">새로 고침</button>
+    </div>
+    <div id="list"></div>
+  </div>
+
+  <div class="foot">회사 안에서만 쓰는 받기함 · 열쇠를 아는 사람만 열립니다<br><span id="kbtn" style="cursor:pointer">열쇠 바꾸기</span></div>
+  <div class="toast" id="toast"></div>
+
+<script>
+const GATE = 'https://kt-gate.roi0925003.workers.dev';
+const $ = (s) => document.querySelector(s);
+let KEY = '', timer = 0, busy = false, lastSig = '';
+
+function keyFrom(s){ s = String(s||'').trim(); const m = s.match(/[#/]([A-Za-z0-9_-]{20,40})(?:[/#?].*)?$/); return m ? m[1] : (/^[A-Za-z0-9_-]{20,40}$/.test(s) ? s : ''); }
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2200); }
+function fmtSize(n){ n=+n||0; if(n<1024) return n+' B'; if(n<1048576) return (n/1024).toFixed(0)+' KB'; return (n/1048576).toFixed(1)+' MB'; }
+function icon(t,nm){ t=t||''; nm=(nm||'').toLowerCase();
+  if(/pdf/.test(t)||nm.endsWith('.pdf')) return '📄';
+  if(/^image\//.test(t)||/\.(png|jpe?g|gif|webp|tif?f|bmp|svg)$/.test(nm)) return '🖼';
+  if(/^video\//.test(t)||/\.(mp4|mov|webm|avi|mkv)$/.test(nm)) return '🎬';
+  if(/sheet|excel|csv/.test(t)||/\.(xlsx?|csv)$/.test(nm)) return '📊';
+  if(/word|document/.test(t)||/\.(docx?)$/.test(nm)) return '📝';
+  if(/presentation|powerpoint/.test(t)||/\.(pptx?)$/.test(nm)) return '📑';
+  if(/zip|compress/.test(t)||/\.(zip|7z|rar)$/.test(nm)) return '🗜';
+  return '📎'; }
+
+function setKey(k){ KEY=k; localStorage.setItem('kt.box',k); $('#gate').hidden=true; $('#app').hidden=false; lastSig=''; load(true); }
+
+async function blobOf(u, btn){ const old=btn.textContent; btn.disabled=true; btn.textContent='…';
+  try{ const r=await fetch(u); if(!r.ok) throw 0; const b=await r.blob(); btn.disabled=false; btn.textContent=old; return b; }
+  catch(e){ btn.disabled=false; btn.textContent=old; toast('받지 못했어요 — 잠시 뒤 다시'); return null; } }
+
+async function dl(f, btn){ const b=await blobOf(f.url, btn); if(!b) return;
+  const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=f.name||'파일'; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500); toast('받았어요'); }
+
+async function open1(f, btn){ const b=await blobOf(f.url, btn); if(!b) return;
+  const u=URL.createObjectURL(b.slice(0,b.size,f.type||b.type)); window.open(u,'_blank'); setTimeout(()=>URL.revokeObjectURL(u), 60000); }
+
+function render(rows){
+  const box=$('#list');
+  if(!rows.length){ box.innerHTML='<div class="empty">아직 받을 자료가 없습니다.<br>새 제작물이 만들어지면 여기에 바로 뜹니다.</div>'; return; }
+  box.innerHTML='';
+  for(const r of rows){
+    const c=document.createElement('div'); c.className='card';
+    const head=document.createElement('div'); head.className='ct';
+    head.innerHTML='<b></b><span class="dt">'+(r.at||'').slice(5,16)+'</span>';
+    head.querySelector('b').textContent=r.title||'자료';
+    c.appendChild(head);
+    for(const f of (r.files||[])){
+      const row=document.createElement('div'); row.className='f';
+      row.innerHTML='<div class="fi">'+icon(f.type,f.name)+'</div><div class="fn"><div class="nm"></div><div class="sz">'+fmtSize(f.size)+'</div></div><div class="fa"><button class="btn sm g open">열기</button><button class="btn sm get">받기</button></div>';
+      row.querySelector('.nm').textContent=f.name||'파일';
+      row.querySelector('.get').onclick=(e)=>dl(f,e.target);
+      row.querySelector('.open').onclick=(e)=>open1(f,e.target);
+      c.appendChild(row);
+    }
+    box.appendChild(c);
+  }
+}
+
+async function load(force){
+  if(busy||!KEY) return; busy=true;
+  try{
+    const r=await fetch(GATE+'/box/'+KEY+'/list',{cache:'no-store'});
+    const j=await r.json();
+    if(r.status===403){ $('#dot').classList.remove('on'); $('#stat').textContent='열쇠가 맞지 않습니다'; gateOpen(); busy=false; return; }
+    if(!j.ok) throw 0;
+    $('#dot').classList.add('on');
+    const sig=JSON.stringify(j.rows.map(x=>x.id));
+    if(force||sig!==lastSig){ render(j.rows); lastSig=sig; }
+    const n=j.rows.reduce((a,x)=>a+(x.files||[]).length,0);
+    $('#stat').textContent=n?('자료 '+j.rows.length+'건 · 파일 '+n+'개'):'받을 자료 없음';
+  }catch(e){ $('#dot').classList.remove('on'); $('#stat').textContent='연결 대기 중…'; }
+  busy=false;
+}
+
+function gateOpen(){ $('#app').hidden=true; $('#gate').hidden=false; setTimeout(()=>$('#kin').focus(),50); }
+$('#kgo').onclick=()=>{ const k=keyFrom($('#kin').value); if(!k){ toast('받기 주소나 열쇠를 넣어 주세요'); return; } setKey(k); };
+$('#kin').addEventListener('keydown',(e)=>{ if(e.key==='Enter') $('#kgo').click(); });
+$('#refresh').onclick=()=>load(true);
+$('#kbtn').onclick=()=>{ localStorage.removeItem('kt.box'); KEY=''; gateOpen(); };
+
+// 열쇠: 주소 뒤 #열쇠 → 저장하고 주소에서 지움
+(function(){
+  const fromHash=keyFrom(location.hash);
+  if(fromHash){ history.replaceState(null,'',location.pathname); setKey(fromHash); }
+  else{ const saved=localStorage.getItem('kt.box'); if(saved){ setKey(saved); } else { gateOpen(); } }
+})();
+
+timer=setInterval(()=>{ if(KEY&&!document.hidden) load(false); }, 6000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&KEY) load(true); });
+</script>
+</body>
+</html>
