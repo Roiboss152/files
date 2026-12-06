@@ -754,7 +754,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.23</span></h1>
+    <h1><b>집사</b><span class="ver">v1.24</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -781,6 +781,7 @@
       <button type="button" data-p="tray"><b>📱</b>폰 스크린샷</button>
       <button type="button" data-p="web"><b>🌐</b>주소 열기</button>
       <button type="button" data-p="mpc"><b>🖥</b>미니PC</button>
+      <button type="button" data-p="box"><b>📥</b>받기·보내기함</button>
     </div>
     <div class="recbar" id="recbar" hidden><i></i><span id="recT">녹음 중 0:00</span><button type="button" id="recEnd">끝내고 첨부</button><button type="button" id="recNo" class="no">취소</button></div>
     <div class="qmore" id="qmore" hidden></div>
@@ -969,13 +970,14 @@
   plus.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return; plusOff();
     var w = b.dataset.p;
-    if (w === 'cam') $('cam').click(); else if (w === 'file') $('file').click(); else if (w === 'rec') recStart(); else if (w === 'card') cardShot(); else if (w === 'tray') trayOpen(); else if (w === 'web') openWeb(''); else if (w === 'mpc') mpcOpen();
+    if (w === 'cam') $('cam').click(); else if (w === 'file') $('file').click(); else if (w === 'rec') recStart(); else if (w === 'card') cardShot(); else if (w === 'tray') trayOpen(); else if (w === 'web') openWeb(''); else if (w === 'mpc') mpcOpen(); else if (w === 'box') boxOpen();
   });
   /* v1.23 미니PC 원격(크롬 원격 데스크톱) — 기기 주소는 공개 저장소에 적지 않고 이 브라우저에만 기억(처음엔 기기 목록 화면) */
   plus.querySelector('[data-p="mpc"]').addEventListener('contextmenu', function (e) { e.preventDefault(); plusOff(); mpcSet(); });
   plus.querySelector('[data-p="mpc"]').title = '오른쪽 단추 = 미니PC 주소 정하기';
-  function mpcUrl() { try { return localStorage.getItem('mini.remote') || ''; } catch (_) { return ''; } }
+  function mpcUrl() { try { return localStorage.getItem('mini.remote') || (PORT && PORT.remote) || ''; } catch (_) { return (PORT && PORT.remote) || ''; } }
   function mpcOpen() { window.open(mpcUrl() || 'https://remotedesktop.google.com/access', '_blank', 'noopener'); if (!mpcUrl()) toast('기기 목록에서 미니PC를 누르세요 — ⋯ 메뉴 「미니PC 주소 정하기」로 바로 가게 할 수 있어요'); }
+  function boxOpen() { var k = (PORT && PORT.boxKey) || ''; window.open('/box.html' + (k ? '#' + k : ''), '_blank', 'noopener'); if (!k) toast('받기함 열쇠를 아직 못 받았어요 — 잠시 뒤 다시 눌러 주세요'); }
   function mpcSet() { var u = prompt('미니PC 원격 주소(remotedesktop.google.com/access/session/…)를 붙여 넣으세요 — 비우면 기기 목록', mpcUrl()); if (u === null) return; u = u.trim();
     if (u && !/^https:\/\/remotedesktop\.google\.com\//.test(u)) { toast('remotedesktop.google.com 주소만 돼요'); return; } try { if (u) localStorage.setItem('mini.remote', u); else localStorage.removeItem('mini.remote'); } catch (_) {} toast(u ? '미니PC 주소를 기억했어요' : '기기 목록으로 돌렸어요'); }
   Array.prototype.forEach.call(document.querySelectorAll('.ov'), function (o) { o.addEventListener('click', function (e) { if (e.target === o || e.target.hasAttribute('data-close')) o.hidden = true; }); });

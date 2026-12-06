@@ -38,6 +38,10 @@
   .fn .nm{ font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .fn .sz{ font-size:11px; color:var(--mut); margin-top:2px; }
   .fa{ display:flex; gap:6px; flex:none; }
+  .send{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; border:1.5px dashed var(--ln); border-radius:12px; padding:11px 13px; margin-bottom:13px; transition:.15s; }
+  .send.drag{ border-color:var(--acc); background:rgba(37,99,235,.09); }
+  .send .shint{ font-size:11.5px; color:var(--mut); }
+  .send .sp{ font-size:12px; color:var(--acc); width:100%; margin-top:2px; }
   .empty{ text-align:center; color:var(--mut); font-size:13px; padding:46px 0; line-height:1.7; }
   .gate{ background:var(--sf); border:1px solid var(--ln); border-radius:var(--rd); padding:20px 17px; }
   .gate p{ margin:0 0 13px; font-size:13px; color:var(--mut); line-height:1.6; }
@@ -50,7 +54,7 @@
 </style>
 </head>
 <body>
-  <h1>받기함 <span class="ver">v1.00</span></h1>
+  <h1>받기·보내기함 <span class="ver">v1.01</span></h1>
   <div class="sub" id="sub">회사노트북에 이 화면을 열어 두세요. 새로 만들어진 자료가 뜨면 바로 받아 출력하거나 쓰시면 됩니다.</div>
 
   <div id="gate" class="gate" hidden>
@@ -62,6 +66,12 @@
   </div>
 
   <div id="app" hidden>
+    <div class="send" id="send">
+      <input type="file" id="sfile" multiple hidden>
+      <button class="btn sm" id="spick">＋ 보낼 파일</button>
+      <span class="shint">끌어 놓거나 붙여넣기 — 회사노트북 받기함으로 보냄</span>
+      <div class="sp" id="sprog" hidden></div>
+    </div>
     <div class="bar">
       <span class="dot" id="dot"></span>
       <span class="t" id="stat">불러오는 중…</span>
@@ -148,6 +158,25 @@ $('#kgo').onclick=()=>{ const k=keyFrom($('#kin').value); if(!k){ toast('받기 
 $('#kin').addEventListener('keydown',(e)=>{ if(e.key==='Enter') $('#kgo').click(); });
 $('#refresh').onclick=()=>load(true);
 $('#kbtn').onclick=()=>{ localStorage.removeItem('kt.box'); KEY=''; gateOpen(); };
+
+// 보내기 — 집·휴대폰에서 올린 파일이 회사노트북 받기함에 뜸(회사 기기는 올리기가 막혀 받기만 됨)
+const sendEl=$('#send');
+$('#spick').onclick=()=>$('#sfile').click();
+$('#sfile').onchange=(e)=>{ sendFiles(e.target.files); e.target.value=''; };
+['dragover','dragenter'].forEach(ev=>sendEl.addEventListener(ev,(e)=>{ e.preventDefault(); sendEl.classList.add('drag'); }));
+['dragleave','dragend'].forEach(ev=>sendEl.addEventListener(ev,()=>sendEl.classList.remove('drag')));
+sendEl.addEventListener('drop',(e)=>{ e.preventDefault(); sendEl.classList.remove('drag'); if(e.dataTransfer&&e.dataTransfer.files.length) sendFiles(e.dataTransfer.files); });
+document.addEventListener('paste',(e)=>{ if(!KEY||$('#app').hidden) return; const fs=[...((e.clipboardData&&e.clipboardData.files)||[])]; if(fs.length) sendFiles(fs); });
+async function sendFiles(list){
+  const files=[...list].slice(0,20); if(!files.length||!KEY) return;
+  const prog=$('#sprog'); prog.hidden=false; prog.textContent='보내는 중… '+files.length+'개';
+  const fd=new FormData(); for(const f of files) fd.append('file',f); if(files.length===1) fd.append('title',files[0].name);
+  try{
+    const r=await fetch(GATE+'/box/'+KEY+'/send',{method:'POST',body:fd});
+    const j=await r.json(); if(!j.ok) throw new Error(j.error||'');
+    prog.hidden=true; toast(files.length+'개 보냈어요 — 받기함에 떴습니다'); lastSig=''; load(true);
+  }catch(e){ prog.hidden=true; toast('보내지 못했어요 — 회사 기기는 올리기가 막혀 있어요(받기만 됨)'); }
+}
 
 // 열쇠: 주소 뒤 #열쇠 → 저장하고 주소에서 지움
 (function(){
