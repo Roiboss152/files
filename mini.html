@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="집사">
 <title>집사</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script>try{if(localStorage.getItem("mini.theme")==="pastel")document.documentElement.classList.add("t-pastel")}catch(e){}</script>
 <style>
   :root{--bg:#020204;--panel:rgba(15,19,26,.86);--line:rgba(255,255,255,.08);--acc:#4facfe;--acc2:#7cc4ff;--mut:#8b93a1;--dim:#5a6270;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;}
   *{box-sizing:border-box}
@@ -437,7 +438,7 @@
   details.pc[open]>summary{margin-bottom:10px}
   @media (max-width:1099px){
     header{position:relative;z-index:60}
-    header #bJobs,header #bNew,header #bStop{display:none}
+    header #bJobs,header #bNew,header #bStop,header #bThm{display:none}
     .hb.more{display:block}
     .pstrip{display:none!important}
     .fhint{display:none!important}
@@ -454,18 +455,95 @@
     .mtabs button.on{color:#e8f2ff}
     .mtabs button.on i{filter:none;transform:translateY(-1px)}
   }
+
+  /* ── v1.17 테마 — 파스텔(밝고 부드러운 라벤더·복숭아·민트). 고르기는 머리줄 🎨 · 휴대폰은 ⋯ 메뉴, 이 기기에 기억 ── */
+  header{position:relative;z-index:60}
+  .hb.thm{padding:6px 10px!important;font-size:14px!important}
+  .thmp{position:absolute;right:14px;top:calc(100% + 6px);z-index:96;width:236px;padding:10px;border-radius:16px;background:rgba(14,18,26,.98);border:1px solid var(--line);box-shadow:0 18px 44px rgba(0,0,0,.5);animation:rise .2s both}
+  .thmp[hidden]{display:none}
+  .thmp b{display:block;font-size:12px;color:var(--mut);margin:0 2px 8px}
+  .thmp button{display:flex;align-items:center;gap:10px;width:100%;border:1px solid transparent;background:none;color:inherit;font:inherit;font-size:14px;padding:8px;border-radius:12px;cursor:pointer;text-align:left}
+  .thmp button:hover{background:rgba(127,127,127,.12)}
+  .thmp button.on{border-color:var(--acc)}
+  .thmp i{width:44px;height:28px;border-radius:8px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+  .thmp i.dk{background:linear-gradient(135deg,#020204 0 50%,#4facfe 50%)}
+  .thmp i.ps{background:linear-gradient(135deg,#ffd6e7 0 33%,#dcd6ff 33% 66%,#c8f1e4 66%)}
+  html.t-pastel{--bg:#f7f3fb;--panel:rgba(255,255,255,.8);--line:rgba(96,84,150,.13);--acc:#8b7cf6;--acc2:#e879a9;--mut:#77729a;--dim:#a6a2bd;--ok:#34c38f;--bad:#f0708c}
+  html.t-pastel body{color:#34324a;background:linear-gradient(160deg,#fff4ee 0%,#f6f1ff 45%,#ecf8f4 100%) fixed}
+  html.t-pastel .ember i:nth-child(1){background:radial-gradient(circle,rgba(255,190,214,.55) 0%,rgba(255,214,231,.2) 40%,transparent 65%)}
+  html.t-pastel .ember i:nth-child(2){background:radial-gradient(circle,rgba(170,232,212,.55) 0%,transparent 60%)}
+  html.t-pastel header,html.t-pastel footer,html.t-pastel .mtabs{background:rgba(255,255,255,.66);border-color:var(--line)}
+  html.t-pastel aside{background:rgba(255,255,255,.38);border-color:var(--line)}
+  html.t-pastel aside .box,html.t-pastel .mpane .box,html.t-pastel #portM .box{background:rgba(255,255,255,.82);border-color:rgba(139,124,246,.14);box-shadow:0 6px 20px rgba(120,100,180,.08)}
+  html.t-pastel .hb{background:#fff;border-color:rgba(139,124,246,.22);color:#4b4766;box-shadow:0 2px 6px rgba(120,100,180,.08)}
+  html.t-pastel .hb.stop{color:#e0607e;border-color:rgba(240,112,140,.3)}
+  html.t-pastel .pcs{background:#fff;color:#77729a}
+  html.t-pastel h1 b{background-image:linear-gradient(90deg,#8b7cf6,#e879a9,#8b7cf6)}
+  html.t-pastel .ver{color:#a6a2bd}
+  html.t-pastel .m.me .b{background:linear-gradient(180deg,#a99cff,#8b7cf6);color:#fff;box-shadow:0 6px 18px rgba(139,124,246,.28)}
+  html.t-pastel .m.pc .b{background:#fff;border-color:rgba(139,124,246,.18);color:#34324a;box-shadow:0 4px 14px rgba(120,100,180,.07)}
+  html.t-pastel .b b{color:#2a2840}
+  html.t-pastel .b code{background:rgba(139,124,246,.1)}
+  html.t-pastel .b pre{background:#f6f3ff}
+  html.t-pastel .m.job .b{background:rgba(139,124,246,.08);border-color:rgba(139,124,246,.3);color:#6b5fd6}
+  html.t-pastel textarea{background:#fff;color:#34324a;border-color:rgba(139,124,246,.28)}
+  html.t-pastel textarea::placeholder{color:#a6a2bd}
+  html.t-pastel textarea:focus{border-color:#8b7cf6}
+  html.t-pastel .ib{background:#fff;color:#77729a;box-shadow:0 2px 8px rgba(120,100,180,.1)}
+  html.t-pastel .ib.go{background:linear-gradient(180deg,#c4b8ff 0%,#a99cff 45%,#8b7cf6 100%);color:#fff;box-shadow:0 6px 16px rgba(139,124,246,.35)}
+  html.t-pastel .quick button{background:#f3f0ff;border-color:rgba(139,124,246,.28);color:#5b4fc9}
+  html.t-pastel .quick button:hover{background:#e9e3ff}
+  html.t-pastel .quick button.on{background:#8b7cf6;color:#fff}
+  html.t-pastel .quick button.mo{background:#fff;color:#77729a}
+  html.t-pastel .chip{background:#f3f0ff;border-color:rgba(139,124,246,.28);color:#5b4fc9}
+  html.t-pastel .pit a{color:#34324a}
+  html.t-pastel .pit a:hover{color:#e879a9}
+  html.t-pastel .pwx span,html.t-pastel .psk,html.t-pastel .pbar .pl{color:#5f5a7e}
+  html.t-pastel .psk b{color:#34324a}
+  html.t-pastel .pbar .pt{background:rgba(139,124,246,.12)}
+  html.t-pastel .pq a:hover,html.t-pastel .pwxa:hover{background:rgba(139,124,246,.07)}
+  html.t-pastel .pq a,html.t-pastel .pq b{color:#34324a}
+  html.t-pastel .clk .ct{background-image:linear-gradient(180deg,#8b7cf6,#e879a9)}
+  html.t-pastel .clk .cnx{background:#f3f0ff;color:#5b4fc9}
+  html.t-pastel .clk .cnx.soon{background:#ffe4ec;color:#c2416a}
+  html.t-pastel .wcal{box-shadow:0 10px 30px rgba(120,100,180,.14)}
+  html.t-pastel .wg .grip{background:#fff;color:#8b7cf6}
+  html.t-pastel .memo .mi input{background:#fffbea;color:#34324a;border-color:#f3e3a0}
+  html.t-pastel .rf a{background:#fff;border-color:rgba(139,124,246,.16);color:#5b4fc9}
+  html.t-pastel .pinf input{background:#fff;color:#34324a}
+  html.t-pastel .viewer,html.t-pastel .mpane{background:#faf8ff}
+  html.t-pastel .viewer .vh{background:rgba(255,255,255,.9)}
+  html.t-pastel .viewer .vh button,html.t-pastel .viewer .vh a{background:#fff;color:#4b4766;border-color:var(--line)}
+  html.t-pastel .vys input{background:#fff;color:#34324a}
+  html.t-pastel .vyr{background:rgba(250,248,255,.97)}
+  html.t-pastel .vyr a{background:#fff;color:#34324a}
+  html.t-pastel .bigcal{background:#f1edf9}
+  html.t-pastel .mmenu,html.t-pastel .pmenu,html.t-pastel .qmore,html.t-pastel .thmp{background:rgba(255,255,255,.98);color:#34324a}
+  html.t-pastel .mmenu button,html.t-pastel .pmenu button,html.t-pastel .qmore button{color:#34324a}
+  html.t-pastel .pmenu button{background:#f6f3ff}
+  html.t-pastel .ovb,html.t-pastel .sheet .in{background:#fff;color:#34324a}
+  html.t-pastel .toast{background:rgba(255,255,255,.97);color:#34324a;box-shadow:0 10px 30px rgba(120,100,180,.2)}
+  html.t-pastel .alarm{background:radial-gradient(circle at 50% 40%,rgba(255,190,214,.7),rgba(250,248,255,0) 60%),#faf8ff}
+  html.t-pastel .alarm .ar2,html.t-pastel .alarm .ar3{color:#34324a}
+  html.t-pastel .alarm .ar4{color:#77729a}
+  html.t-pastel .alarm .ab button{background:#8b7cf6;color:#fff}
+  html.t-pastel .alarm .ab button.s{background:#fff;color:#5b4fc9}
+  html.t-pastel .mtabs button.on{color:#5b4fc9}
+  html.t-pastel .gate input,html.t-pastel .jr button,html.t-pastel .ovf button,html.t-pastel #cardL button{color:#34324a}
 </style>
 </head>
 <body>
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.16</span></h1>
+    <h1><b>집사</b><span class="ver">v1.17</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
     <button class="hb stop" id="bStop" type="button" title="기다리는 글을 거두고 처리 중인 일을 끊습니다">멈춤</button>
+    <button class="hb thm" id="bThm" type="button" title="테마 바꾸기">🎨</button>
     <button class="hb more" id="bMore" type="button" aria-label="메뉴">⋯</button>
+    <div class="thmp" id="thmP" hidden><b>테마</b><button type="button" data-thm="dark"><i class="dk"></i>다크 <small style="color:var(--dim)">기본</small></button><button type="button" data-thm="pastel"><i class="ps"></i>파스텔</button></div>
     <div class="mmenu" id="mMenu" hidden></div>
   </header>
   <div class="pstrip" id="pstrip" hidden></div>
@@ -1394,6 +1472,14 @@
   document.addEventListener('keydown', function (e) { var t = e.target.closest && e.target.closest('.pi .tx'); if (t && e.key === 'Escape') { t.blur(); } });
 
 
+
+  /* v1.17 테마 */
+  function thmSet(t) { document.documentElement.classList.toggle('t-pastel', t === 'pastel'); try { localStorage.setItem('mini.theme', t); } catch (_) {} thmDraw(); var mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.setAttribute('content', t === 'pastel' ? '#f7f3fb' : '#020204'); }
+  function thmCur() { return document.documentElement.classList.contains('t-pastel') ? 'pastel' : 'dark'; }
+  function thmDraw() { Array.prototype.forEach.call(document.querySelectorAll('#thmP [data-thm]'), function (b) { b.classList.toggle('on', b.dataset.thm === thmCur()); }); }
+  $('bThm').onclick = function (e) { e.stopPropagation(); thmDraw(); $('thmP').hidden = !$('thmP').hidden; };
+  $('thmP').addEventListener('click', function (e) { var b = e.target.closest('[data-thm]'); if (b) { thmSet(b.dataset.thm); } });
+  document.addEventListener('click', function (e) { if (!$('thmP').hidden && !e.target.closest('#thmP') && !e.target.closest('#bThm')) $('thmP').hidden = true; });
   /* ── v1.16 휴대폰 — 아래 탭(채팅·달력·메모·오늘) · 머리줄 「⋯」 메뉴 ── */
   function isMob() { return !matchMedia('(min-width:1100px)').matches; }
   var TAB = 'chat';
@@ -1421,13 +1507,14 @@
   function menuDraw() {
     var app = !!(window.JibsaApp && window.JibsaApp.settings), sp = $('speak') && $('speak').checked;
     $('mMenu').innerHTML = '<button type="button" data-m="new">🆕 새 대화</button><button type="button" data-m="stop" class="stop">⏹ 멈춤 — 하던 일 끊기</button><hr>'
-      + '<button type="button" data-m="speak">🔊 답 읽어 주기<span class="tg">' + (sp ? '켜짐' : '꺼짐') + '</span></button><button type="button" data-m="jobs">⏰ 예약 고치기</button>'
+      + '<button type="button" data-m="thm">🎨 테마<span class="tg">' + (thmCur() === 'pastel' ? '파스텔' : '다크') + '</span></button><button type="button" data-m="speak">🔊 답 읽어 주기<span class="tg">' + (sp ? '켜짐' : '꺼짐') + '</span></button><button type="button" data-m="jobs">⏰ 예약 고치기</button>'
       + (app ? '<hr><button type="button" data-m="shot">📱 방금 찍은 화면 보내기</button><button type="button" data-m="set">⚙ 앱 설정</button>' : '')
       + '<button type="button" data-m="reload">↻ 새로 고침</button>';
   }
   $('bMore').onclick = function (e) { e.stopPropagation(); var m = $('mMenu'); if (m.hidden) { menuDraw(); m.hidden = false; } else m.hidden = true; };
   $('mMenu').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-m]'); if (!b) return; var a = b.dataset.m;
+    if (a === 'thm') { thmSet(thmCur() === 'pastel' ? 'dark' : 'pastel'); menuDraw(); return; }
     if (a === 'speak') { $('speak').checked = !$('speak').checked; $('speak').dispatchEvent(new Event('change')); menuDraw(); return; }
     $('mMenu').hidden = true;
     if (a === 'new') { tabSet('chat'); newChat(); } else if (a === 'stop') { if (confirm2('하던 일을 끊을까요?')) stop(); } else if (a === 'jobs') jobs();
