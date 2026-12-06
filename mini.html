@@ -402,8 +402,19 @@
   .dayp form input,.dayp form select,.dayp textarea{font:inherit;font-size:13px;border:1px solid #dfe2e8;border-radius:9px;padding:7px 9px;background:#fafbfc;color:#111;min-width:0}
   .dayp form .w{grid-column:1/-1}
   .dayp form label{display:flex;gap:5px;align-items:center;font-size:12.5px;color:#4b5563}
-  .dayp .go{border:0;border-radius:9px;background:#2563eb;color:#fff;font:inherit;font-size:13px;font-weight:700;padding:8px 10px;cursor:pointer}
-  .dayp .go.sub{background:#eef0f4;color:#374151}
+  .dayp .go,.dayp .it .go{border:0;border-radius:10px;background:var(--acc,#2563eb);color:var(--acct,#fff);font:inherit;font-size:13.5px;font-weight:700;padding:9px 10px;cursor:pointer;box-shadow:0 6px 14px -8px var(--acc,#2563eb);transition:transform .2s,filter .2s}
+  .dayp .go:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .dayp .go.sub,.dayp .it .go.sub{background:transparent;color:#4b5563;box-shadow:inset 0 0 0 1px #d6d9e0}
+  /* v1.22 일정 줄 = 누르면 고치기 */
+  .dayp .it.ed{cursor:pointer;margin:0 -8px;padding:8px;border-radius:11px;transition:background .2s}
+  .dayp .it.ed+.it{border-top-color:transparent}
+  .dayp .it.ed:hover{background:rgba(127,127,127,.09)}
+  .dayp .it.ed .pen{flex:none;align-self:center;font-size:12px;color:#9aa0a8;opacity:0;transform:translateX(-4px);transition:opacity .2s,transform .2s}
+  .dayp .it.ed:hover .pen{opacity:1;transform:none}
+  .dayp .it.ed button.x{opacity:.55}.dayp .it.ed:hover button.x{opacity:1}
+  .dayp form.it{border-top:0;margin:4px -8px;padding:10px 8px;border-radius:12px;background:rgba(127,127,127,.07);animation:edin .28s cubic-bezier(.22,1,.36,1)}
+  @keyframes edin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  .wcal .ev[data-e]{cursor:pointer}
   .dayp textarea{width:100%;min-height:64px;resize:vertical;box-sizing:border-box}
   .dayp .pr{border:1px solid #e5e7eb;border-radius:10px;padding:8px;margin-top:6px;display:grid;grid-template-columns:1fr 1fr;gap:5px}
   .dayp .pr input{font:inherit;font-size:12.5px;border:1px solid #e5e7eb;border-radius:7px;padding:5px 7px;min-width:0}
@@ -743,7 +754,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.21</span></h1>
+    <h1><b>집사</b><span class="ver">v1.22</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1584,7 +1595,7 @@
   function hexA(c, a) { var m = /^#?([0-9a-f]{6})$/i.exec(c || ''); if (!m) return 'rgba(66,133,244,' + a + ')'; var n = parseInt(m[1], 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
   function evHtml(e, big) {
     var c = e.color || '#4285f4', vac = RULE.vac.test(e.title), t = (!e.allDay && big ? e.s.slice(11, 16) + ' ' : '') + e.title;
-    var dr = big && !e.ro ? ' draggable="true" data-eid="' + esc(e.id) + '" data-cal="' + esc(e.cal) + '"' : '';
+    var dr = (big && !e.ro ? ' draggable="true" data-eid="' + esc(e.id) + '" data-cal="' + esc(e.cal) + '"' : '') + (e.ro ? '' : ' data-e="' + esc(e.id) + '"');
     return '<span class="ev ' + (vac ? 'vac' : e.allDay ? 'ad' : 'tm') + '" style="--c:' + esc(c) + ';--b:' + hexA(c, .28) + '"' + dr + '>' + esc(vac && !/■/.test(t) ? '■' + t : t) + '</span>';
   }
   function cellHtml(I, g, big, mon) {
@@ -1631,7 +1642,10 @@
   });
   /* 칸 누르기: 작은 달력 → 큰 달력에서 그날 · 큰 달력 → 그날 고르기 */
   document.addEventListener('click', function (e) {
-    var c = e.target.closest && e.target.closest('.wcal .cd'); if (!c || e.target.closest('[data-cal]')) return;
+    var c = e.target.closest && e.target.closest('.wcal .cd'); if (!c) return;
+    var ch = e.target.closest('.ev[data-e]');  /* v1.22 일정을 누르면 그 일정 고치기로 바로 */
+    if (ch) { dayEdit = ch.dataset.e; if ($('bcDay')) $('bcDay').dataset.sig = ''; if (c.closest('#bcGrid')) { CAL.sel = c.dataset.d; calSig.big = ''; calDraw(); dayDraw(); } else openCal(c.dataset.d); return; }
+    if (e.target.closest('[data-cal]')) return;
     if (c.closest('#bcGrid')) { CAL.sel = c.dataset.d; calSig.big = ''; calDraw(); } else openCal(c.dataset.d);
   });
   /* 말풍선 */
@@ -1645,7 +1659,7 @@
     I.memo.forEach(function (m) { h += '<div class="r" style="--c:#f5c400"><i></i><span>메모</span><div>' + esc(m.text) + '</div></div>'; });
     I.jobs.forEach(function (j) { h += '<div class="r" style="--c:#9ca3af"><i></i><span>' + esc(j.t) + '</span><div>⏰ ' + esc(j.name) + '</div></div>'; });
     if (!I.ev.length && !I.memo.length && !I.jobs.length && !tg) h += '<div class="hint">일정 없음</div>';
-    h += '<div class="hint">' + (c.closest('#bcGrid') ? '누르면 오른쪽에서 고치기' : '누르면 크게 보고 고치기') + '</div>';
+    h += '<div class="hint">' + (c.closest('#bcGrid') ? '일정을 누르면 오른쪽에서 바로 고치기' : '일정을 누르면 바로 고치기') + '</div>';
     if (!bal) { bal = document.createElement('div'); bal.className = 'cbal'; document.body.appendChild(bal); }
     bal.innerHTML = h; bal.classList.remove('show', 'up', 'dn');
     var r = c.getBoundingClientRect(), bw = Math.min(290, Math.max(200, bal.offsetWidth)), bh = bal.offsetHeight;
@@ -1676,7 +1690,9 @@
   function closeCal(fromPop) { if (!calOn) return; calOn = false; $('calv').hidden = true; balHide(); if (!fromPop) { try { if (history.state && history.state.c) history.back(); } catch (_) {} } }
   $('calX').onclick = function () { closeCal(); };
   window.addEventListener('popstate', function () { if (calOn) closeCal(true); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && calOn && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) closeCal(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && dayEdit && e.target.closest && e.target.closest('form[data-edit]')) { dayEdit = ''; $('bcDay').dataset.sig = ''; dayDraw(); return; }
+    if (e.key === 'Escape' && calOn && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) closeCal(); });
   var dayEdit = '';
   function dayDraw() {
     var d = CAL.sel || todayK(), D = CAL.data[calKey(CAL.y, CAL.m)], I = dayInfo(d, D), w = '일월화수목금토'[dow(d)];
@@ -1688,7 +1704,7 @@
       var tm = e.allDay ? '종일' + (e.e && addD(e.e, -1) !== e.s ? ' · ' + e.s.slice(5).replace('-', '.') + '–' + addD(e.e, -1).slice(5).replace('-', '.') : '') : e.s.slice(11, 16) + '–' + e.e.slice(11, 16);
       if (dayEdit === e.id) {
         h += '<form class="it" data-edit="' + esc(e.id) + '" data-ecal="' + esc(e.cal) + '" style="display:grid;grid-template-columns:1fr 1fr;gap:5px"><input class="w" name="title" value="' + esc(e.title) + '" style="grid-column:1/-1"><input type="date" name="date" value="' + e.s.slice(0, 10) + '"><input name="loc" placeholder="장소" value="' + esc(e.loc || '') + '"><input type="time" name="start" value="' + (e.allDay ? '' : e.s.slice(11, 16)) + '"><input type="time" name="end" value="' + (e.allDay ? '' : e.e.slice(11, 16)) + '"><button class="go" type="submit">저장</button><button class="go sub" type="button" data-ev="cancel">그만</button></form>';
-      } else h += '<div class="it" style="--c:' + esc(e.color) + '"><i></i><div class="t">' + esc(e.title) + '<small>' + esc(tm) + (e.loc ? ' · ' + esc(e.loc) : '') + '</small></div>' + (e.ro ? '' : '<button type="button" data-ev="edit" data-id="' + esc(e.id) + '">고치기</button><button type="button" class="x" data-ev="del" data-id="' + esc(e.id) + '" data-c="' + esc(e.cal) + '">지우기</button>') + '</div>';
+      } else h += '<div class="it' + (e.ro ? '' : ' ed') + '" style="--c:' + esc(e.color) + '"' + (e.ro ? '' : ' data-ev="edit" data-id="' + esc(e.id) + '" title="눌러서 고치기"') + '><i></i><div class="t">' + esc(e.title) + '<small>' + esc(tm) + (e.loc ? ' · ' + esc(e.loc) : '') + '</small></div>' + (e.ro ? '' : '<span class="pen">✎ 고치기</span><button type="button" class="x" data-ev="del" data-id="' + esc(e.id) + '" data-c="' + esc(e.cal) + '">지우기</button>') + '</div>';
     });
     I.memo.forEach(function (m) { h += '<div class="it" style="--c:#f5c400"><i></i><div class="t">📝 ' + esc(m.text) + '<small>메모</small></div><button type="button" data-ev="mundate" data-id="' + m.id + '">날짜 빼기</button></div>'; });
     I.jobs.forEach(function (j) { h += '<div class="it" style="--c:#9ca3af"><i></i><div class="t">⏰ ' + esc(j.name) + '<small>' + esc(j.t) + ' 집사 예약</small></div></div>'; });
@@ -1698,7 +1714,7 @@
     h += '<details class="pc" id="dAnn"><summary>🎂 가족 생일·기념일 <small style="font-weight:500;color:#8a8f98;font-size:11.5px">음력 가능</small></summary><div class="ann" id="annL"></div><form id="annAdd" style="margin-top:8px"><input name="name" placeholder="이름 (예: 어머니)" class="w" required><input name="md" placeholder="월.일 (예: 3.15)" required><select name="kind"><option>생일</option><option>기념일</option><option>제사</option></select><label><input type="checkbox" name="lunar"> 음력</label><button class="go" type="submit">더하기</button></form></details>';
     var p = $('bcDay'); if (p.dataset.sig === h + JSON.stringify((D || {}).anniv || [])) return; p.dataset.sig = h + JSON.stringify((D || {}).anniv || []);
     var keepPaste = $('evPaste') ? $('evPaste').value : '', keepParsed = $('evParsed') ? $('evParsed').innerHTML : '', oAdd = $('dAdd') && $('dAdd').open, oAnn = $('dAnn') && $('dAnn').open;
-    p.innerHTML = h; $('evPaste').value = keepPaste; $('evParsed').innerHTML = keepParsed; if (oAdd || keepPaste || keepParsed) $('dAdd').open = true; if (oAnn) $('dAnn').open = true;   /* v1.16 넣기 칸은 접어 두고 「＋」를 눌렀을 때만 */
+    p.innerHTML = h; var ef = p.querySelector('form[data-edit] [name=title]'); if (ef) { ef.focus(); ef.select(); ef.closest('form').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } $('evPaste').value = keepPaste; $('evParsed').innerHTML = keepParsed; if (oAdd || keepPaste || keepParsed) $('dAdd').open = true; if (oAnn) $('dAnn').open = true;   /* v1.16 넣기 칸은 접어 두고 「＋」를 눌렀을 때만 */
     $('annL').innerHTML = ((D && D.anniv) || []).map(function (a) { return '<div class="ar"><span>🎂 ' + esc(a.name) + ' · ' + (a.lunar ? '음 ' : '') + a.m + '.' + a.d + ' ' + esc(a.kind) + '</span><button type="button" data-ann="' + esc(a.id) + '">지우기</button></div>'; }).join('') || '<div class="empty">아직 없어요</div>';
   }
   function calPost(b, msg) { return api('cal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function (j) { if (msg) toast(msg); CAL.data = {}; calLoad(true); almLoad(); return j; }).catch(function (e) { toast(e.message); throw e; }); }
