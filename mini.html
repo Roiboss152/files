@@ -65,9 +65,17 @@
   .ptop{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}.ptop div{font-size:12px;color:var(--mut);padding:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ptop span{color:#dbe4ef;margin-right:6px}
   .pnone{color:var(--dim);font-size:12.5px}
   .pwx b{font-size:22px;margin-right:6px}.pwx span{font-size:12.5px;color:#dbe4ef}.pwx small{display:block;color:var(--mut);font-size:12px;margin-top:4px}
-  .pq{margin-top:10px;display:grid;gap:4px}.pq div{display:grid;grid-template-columns:1fr auto 64px;gap:8px;font-size:12.5px;align-items:baseline}
+  .pq{margin-top:10px;display:grid;gap:2px}
+  .pq a{display:grid;grid-template-columns:minmax(0,1fr) 58px auto 58px;gap:8px;font-size:12.5px;align-items:center;color:inherit;text-decoration:none;padding:3px 4px;margin:0 -4px;border-radius:8px}
+  .pq a:hover{background:rgba(255,255,255,.05)}
+  .pq svg{width:58px;height:20px;display:block;overflow:visible}
+  .pq svg polyline{fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:200;stroke-dashoffset:200;animation:spk 1.2s ease-out forwards}
+  .pq svg path{opacity:.16}
+  @keyframes spk{to{stroke-dashoffset:0}}
+  .psk a{color:var(--acc2)}.psk .kw{display:block;font-size:12px;color:var(--warn);margin-top:6px;line-height:1.5}.psk .kw small{display:block;color:var(--mut);font-size:11.5px}
   .pq span{color:var(--mut)}.pq b{font-variant-numeric:tabular-nums}.pq em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
   .pq em.up{color:#f87171}.pq em.dn{color:#60a5fa}
+  #sidePortal.calm .box,#sidePortal.calm .pit,#sidePortal.calm svg polyline{animation:none!important;stroke-dashoffset:0}
   .pit{padding:6px 0;border-top:1px solid var(--line);animation:rise .5s both}.pit:first-of-type{border-top:0}
   .pit a{color:#e6edf6;text-decoration:none;font-size:13px;line-height:1.45;display:block}.pit a:hover{color:var(--acc2)}
   .pit a i{font-style:normal;color:var(--acc);font-weight:800;margin-right:6px}
@@ -210,7 +218,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1>우리집 <b>집사</b><span class="ver">v1.09</span></h1>
+    <h1>우리집 <b>집사</b><span class="ver">v1.10</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="정해 둔 때에 집사가 스스로 하는 일">예약</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -478,7 +486,9 @@
   /* v1.08 첨부해도 칸에서 지우지 않고 ✓만 붙인다(24시간 뒤 저절로 사라짐 · 「비우기」로 지움) */
   var trayUsed = {}; try { trayUsed = JSON.parse(localStorage.getItem('mini.trayUsed') || '{}') || {}; } catch (_) {}
   function trayHtml(cls) { return trayItems.map(function (x) { var u = trayUsed[x.id]; return '<button type="button" class="' + cls + (u ? ' used' : '') + '" data-id="' + x.id + '"><img src="' + esc(x.url) + '" alt="" loading="lazy"><small>' + (u ? '✓ 첨부함 · ' : '') + esc((x.at || '').slice(11, 16)) + '</small></button>'; }).join(''); }
+  var traySig = '';
   function trayDraw() {
+    var sig = trayItems.map(function (x) { return x.id + (trayUsed[x.id] ? 'u' : ''); }).join(','); if (sig === traySig && $('sideTray').children.length) return; traySig = sig;   /* v1.10 4초마다 다시 그려 그림이 깜박이던 것 */
     $('trayG').innerHTML = trayItems.length ? trayHtml('') : '<div style="grid-column:1/-1;color:var(--mut);font-size:13.5px;line-height:1.7">아직 없어요. 폰에서 전원 + 볼륨 아래로 찍으면 집사 앱이 여기로 올립니다(집사 앱 v0.4).</div>';
     $('sideTray').innerHTML = trayItems.length ? trayHtml('tr') : '<span style="color:var(--dim);font-size:12.5px;grid-column:1/-1">폰에서 찍으면 여기 뜹니다</span>';
   }
@@ -518,20 +528,31 @@
   function fmtN(v) { v = Number(v); if (!isFinite(v)) return ''; return v >= 1000 ? v.toLocaleString('ko-KR', { maximumFractionDigits: 0 }) : v.toLocaleString('ko-KR', { maximumFractionDigits: 2 }); }
   function pcol(p) { return p >= 90 ? 'var(--bad)' : p >= 70 ? 'var(--warn)' : 'var(--acc)'; }
   function pbar(lbl, o) { if (!o) return ''; var p = Math.max(0, Math.min(100, Number(o.pct) || 0)); return '<div class="pbar"><div class="pl"><span>' + lbl + '</span><b>' + p + '%</b></div><div class="pt"><i data-w="' + p + '" style="background:' + pcol(p) + '"></i></div>' + (o.resets ? '<small>초기화 ' + esc(String(o.resets).slice(5)) + '</small>' : '') + '</div>'; }
+  /* v1.10 작은 꺾은선(스파크라인) — 오름 빨강·내림 파랑, 그려지듯 나타남 */
+  function spark(a, p) {
+    if (!a || a.length < 2) return '<svg viewBox="0 0 58 20"></svg>';
+    var lo = Math.min.apply(null, a), hi = Math.max.apply(null, a), r = hi - lo || 1, n = a.length;
+    var up = p != null ? p >= 0 : a[n - 1] >= a[0], col = up ? '#f87171' : '#60a5fa';
+    var pt = a.map(function (v, i) { return (i * 58 / (n - 1)).toFixed(1) + ',' + (18 - (v - lo) / r * 16).toFixed(1); });
+    return '<svg viewBox="0 0 58 20"><path d="M0,20 L' + pt.join(' L') + ' L58,20 Z" fill="' + col + '"/><polyline points="' + pt.join(' ') + '" stroke="' + col + '"/></svg>';
+  }
   function pask(u, t) { return '<button type="button" class="pask" data-u="' + esc(u) + '" data-t="' + esc(t) + '">집사에게 물어보기</button>'; }
   function portHtml() {
     var j = PORT || {}, h = '', u = j.usage, w = j.wx, q = j.quote;
     h += '<div class="box"><h4>📊 사용량 <span class="pago">' + (u ? ago(u.at) : '') + '</span></h4>' + (u ? pbar('5시간 한도', u.five) + pbar('주간 한도', u.seven) + '<div class="pmoney">오늘 $' + (Number(u.today) || 0).toFixed(2) + ' · 이번 주 $' + (Number(u.week) || 0).toFixed(1) + '<small>API 정가 환산 — Max 요금제라 따로 청구되지 않음</small></div>' + ((u.top || []).length ? '<div class="ptop">' + u.top.map(function (x) { return '<div><span>$' + (Number(x.usd) || 0).toFixed(2) + '</span>' + esc(x.q) + '</div>'; }).join('') + '</div>' : '') : '<div class="pnone">집사가 다음 일을 마치면 나옵니다</div>') + '</div>';
-    if (w || q) h += '<div class="box"><h4>🌤 오늘 <span class="pago">' + ago((q || w).at) + '</span></h4>' + (w ? '<div class="pwx"><b>' + w.ico + ' ' + w.t + '°</b><span>' + esc(w.place) + ' · ' + esc(w.txt) + ' · 체감 ' + w.feel + '°</span><small>오늘 ' + w.today.lo + '~' + w.today.hi + '° · 비 ' + (w.today.rain || 0) + '%　내일 ' + w.tomorrow.ico + ' ' + w.tomorrow.lo + '~' + w.tomorrow.hi + '°</small></div>' : '') + (q ? '<div class="pq">' + q.items.map(function (x) { var p = x.pct; return '<div><span>' + esc(x.nm) + '</span><b>' + fmtN(x.c) + '</b><em class="' + (p > 0 ? 'up' : p < 0 ? 'dn' : '') + '">' + (p == null ? '' : (p > 0 ? '+' : '') + Number(p).toFixed(2) + '%') + '</em></div>'; }).join('') + '</div>' : '') + '</div>';
+    if (w || q) h += '<div class="box"><h4>🌤 오늘 <span class="pago">' + ago((q || w).at) + '</span></h4>' + (w ? '<div class="pwx"><b>' + w.ico + ' ' + w.t + '°</b><span>' + esc(w.place) + ' · ' + esc(w.txt) + ' · 체감 ' + w.feel + '°</span><small>오늘 ' + w.today.lo + '~' + w.today.hi + '° · 비 ' + (w.today.rain || 0) + '%　내일 ' + w.tomorrow.ico + ' ' + w.tomorrow.lo + '~' + w.tomorrow.hi + '°</small></div>' : '') + (q ? '<div class="pq">' + q.items.map(function (x) { var p = x.pct, ser = (j.qchart && j.qchart.s || {})[x.k], href = x.etf ? 'https://m.stock.naver.com/domestic/stock/' + x.k + '/total' : 'https://site.roi0925003.workers.dev/'; return '<a href="' + href + '" target="_blank" rel="noopener" title="' + esc(x.nm) + (x.etf ? ' — 네이버 증권(20일)' : ' — 실시간 시세판(하루)') + '"><span>' + esc(x.nm) + '</span>' + spark(ser, p) + '<b>' + fmtN(x.c) + '</b><em class="' + (p > 0 ? 'up' : p < 0 ? 'dn' : '') + '">' + (p == null ? '' : (p > 0 ? '+' : '') + Number(p).toFixed(2) + '%') + '</em></a>'; }).join('') + '</div>' : '') + '</div>';
     if (j.inven && (j.inven.items || []).length) h += '<div class="box"><h4>🔥 오늘의 화제 <a class="pmore" href="https://m.inven.co.kr/board/webzine/2097/#open-issue-topic" target="_blank" rel="noopener">인벤 ↗</a></h4>' + j.inven.items.map(function (x, i) { return '<div class="pit" style="animation-delay:' + (i * 0.04) + 's"><a href="' + esc(x.url) + '" target="_blank" rel="noopener"><i>' + x.n + '</i>' + esc(x.title) + (x.cm ? ' <span class="pcm">[' + x.cm + ']</span>' : '') + '</a>' + (x.sum ? '<small>' + esc(x.sum) + '</small>' : '') + '</div>'; }).join('') + '</div>';
     if (j.gh && (j.gh.items || []).length) h += '<div class="box"><h4>🧪 이번 주 뜨는 AI · 깃허브</h4>' + j.gh.items.map(function (x, i) { return '<div class="pit" style="animation-delay:' + (i * 0.04) + 's"><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.name) + ' <span class="pcm">★' + fmtN(x.stars) + '</span></a><small>' + esc(x.ko || x.desc || '') + '</small>' + pask(x.url, '이 깃허브 저장소가 뭔지, 우리 일(밑그림·집사·영상)에 쓸 데가 있는지 짧게 알려 줘') + '</div>'; }).join('') + '</div>';
     if (j.yt && (j.yt.items || []).length) h += '<div class="box"><h4>▶️ 유튜브 · AI 새 영상</h4>' + j.yt.items.map(function (x, i) { return '<div class="pit pyt" style="animation-delay:' + (i * 0.04) + 's"><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + (x.thumb ? '<img src="' + esc(x.thumb) + '" alt="" loading="lazy">' : '') + '</a><div><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a><small>' + esc(x.ch) + '</small></div></div>'; }).join('') + '</div>';
-    var k = j.sketch; if (k) h += '<div class="box"><h4>🗺 밑그림 오늘</h4><div class="psk">접속 <b>' + k.people + '</b>명 · 수집 <b>' + k.collect + '</b> · 출력 <b>' + k.print + '</b> · 카톡 <b>' + k.kakao + '</b>' + (k.keyBad ? '<br><span class="bad">⚠ 키 문제 ' + k.keyBad + '개 — 관리 화면 키 장부 확인</span>' : '') + '</div></div>';
+    var k = j.sketch; if (k) h += '<div class="box"><h4>🗺 밑그림 오늘</h4><div class="psk">접속 <b>' + k.people + '</b>명 · 수집 <b>' + k.collect + '</b> · 출력 <b>' + k.print + '</b> · 카톡 <b>' + k.kakao + '</b>' + (k.keyBad ? (k.keys || []).map(function (x) { return '<span class="kw">⚠ ' + esc(x.name) + '<small>' + (x.state === 'err' ? '응답 없음 — 상대 서버가 느리거나 멈춤(키는 정상일 수 있음)' : x.state === 'model' ? '모델이 없어짐' : '키가 거절됨') + ' · ' + esc(x.why || '') + (x.chk ? ' · ' + esc(String(x.chk).slice(5)) + ' 점검' : '') + '</small></span>'; }).join('') + (k.admin ? '<a href="' + esc(k.admin) + '" target="_blank" rel="noopener" style="font-size:12px">관리 화면 › 설정 › 키 만료·점검 열기 ↗</a>' : '') : '') + '</div></div>';
     return h;
   }
+  var portSig = '';
   function portDraw() {
-    var h = portHtml(); $('sidePortal').innerHTML = h; if (!$('portOv').hidden) $('portM').innerHTML = h;
-    setTimeout(function () { Array.prototype.forEach.call(document.querySelectorAll('.pbar .pt i'), function (i) { i.style.width = i.dataset.w + '%'; }); }, portFirst ? 120 : 0); portFirst = false;
+    var h = portHtml(); if (h === portSig) return; portSig = h;   /* v1.10 바뀐 게 없으면 다시 그리지 않는다(깜박임) */
+    var sp = $('sidePortal'); if (!portFirst) sp.classList.add('calm');
+    sp.innerHTML = h; if (!$('portOv').hidden) $('portM').innerHTML = h;
+    var bars = document.querySelectorAll('.pbar .pt i'); if (portFirst) setTimeout(function () { Array.prototype.forEach.call(bars, function (i) { i.style.width = i.dataset.w + '%'; }); }, 120); else Array.prototype.forEach.call(bars, function (i) { i.style.transition = 'none'; i.style.width = i.dataset.w + '%'; }); portFirst = false;
     var j = PORT || {}, st = [], w = j.wx, u = j.usage, q = j.quote;
     if (w) st.push('<span>' + w.ico + ' ' + w.t + '°</span>');
     if (q) (q.items || []).filter(function (x) { return x.k === 'wti' || x.k === 'kospi'; }).forEach(function (x) { var p = x.pct; st.push('<span>' + esc(x.nm) + ' <em class="' + (p > 0 ? 'up' : p < 0 ? 'dn' : '') + '">' + (p == null ? '' : (p > 0 ? '+' : '') + Number(p).toFixed(1) + '%') + '</em></span>'); });
