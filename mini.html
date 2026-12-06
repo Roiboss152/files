@@ -415,23 +415,66 @@
   .ann .ar{display:flex;gap:6px;align-items:center}
   .ann .ar span{flex:1}
   .ann .ar button{border:0;background:none;color:#dc2626;cursor:pointer;font:inherit;font-size:12px}
+
+  /* ── v1.16 휴대폰 — 머리줄 한 줄(⋯) · 아래 탭 넷 · 덮는 창 없이 그 자리에서 바뀜 ── */
+  .hb.more{display:none;font-size:18px!important;line-height:1;padding:4px 12px!important}
+  .mmenu{position:absolute;right:10px;top:calc(100% + 6px);z-index:95;min-width:210px;padding:6px;border-radius:16px;background:rgba(14,18,26,.98);border:1px solid var(--line);box-shadow:0 18px 44px rgba(0,0,0,.6);animation:rise .2s both}
+  .mmenu[hidden]{display:none}
+  .mmenu button{display:flex;width:100%;align-items:center;gap:10px;border:0;background:none;color:#e5edf7;font:inherit;font-size:15px;padding:12px 12px;border-radius:10px;text-align:left;cursor:pointer}
+  .mmenu button:active{background:rgba(79,172,254,.15)}
+  .mmenu button.stop{color:#fca5a5}
+  .mmenu hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
+  .mmenu .tg{margin-left:auto;font-size:12px;color:var(--dim)}
+  .mtabs{display:none}
+  .mpane{position:absolute;inset:0;z-index:35;overflow-y:auto;padding:14px;background:#04060a;animation:vin .22s cubic-bezier(.16,1,.3,1) both}
+  .mpane[hidden]{display:none}
+  .mpane .box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+  .mpane .pq a{display:grid}
+  details.pc>summary{list-style:none;cursor:pointer;font-size:14.5px;font-weight:800;color:#2563eb;display:flex;align-items:center;gap:6px}
+  details.pc>summary::-webkit-details-marker{display:none}
+  details.pc>summary::after{content:'▾';margin-left:auto;color:#9aa0a8;transition:transform .2s}
+  details.pc[open]>summary::after{transform:rotate(180deg)}
+  details.pc[open]>summary{margin-bottom:10px}
+  @media (max-width:1099px){
+    header{position:relative;z-index:60}
+    header #bJobs,header #bNew,header #bStop{display:none}
+    .hb.more{display:block}
+    .pstrip{display:none!important}
+    .fhint{display:none!important}
+    footer{padding-bottom:8px}
+    .viewer{position:absolute;z-index:40;border-left:0}
+    #calv .vh{display:none}
+    #calv .bigcal{padding:10px;gap:10px}
+    #calv .bigcal .wcal{border-radius:18px;padding:10px 6px 8px}
+    #calv #bcMemo{display:none}
+    .alarm{position:absolute}
+    .mtabs{display:flex;flex-shrink:0;border-top:1px solid var(--line);background:rgba(4,6,10,.96);padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+    .mtabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:var(--dim);font:inherit;font-size:11.5px;font-weight:600;padding:6px 0 4px;border-radius:12px;cursor:pointer;transition:color .2s}
+    .mtabs button i{font-style:normal;font-size:20px;line-height:1;filter:grayscale(1) opacity(.6);transition:filter .2s,transform .25s cubic-bezier(.16,1,.3,1)}
+    .mtabs button.on{color:#e8f2ff}
+    .mtabs button.on i{filter:none;transform:translateY(-1px)}
+  }
 </style>
 </head>
 <body>
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.15</span></h1>
+    <h1><b>집사</b><span class="ver">v1.16</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
     <button class="hb stop" id="bStop" type="button" title="기다리는 글을 거두고 처리 중인 일을 끊습니다">멈춤</button>
+    <button class="hb more" id="bMore" type="button" aria-label="메뉴">⋯</button>
+    <div class="mmenu" id="mMenu" hidden></div>
   </header>
   <div class="pstrip" id="pstrip" hidden></div>
   <div class="body"><div class="chat">
     <div class="viewer" id="viewer" hidden><div class="vh"><b id="vT"></b><form id="vYs" class="vys" hidden><input id="vYq" type="search" placeholder="유튜브 검색" autocomplete="off" enterkeyhint="search"><button type="submit" aria-label="검색">🔍</button></form><button type="button" id="vShot" title="이 창을 한 장 찍어 최근 파일에 — 누르면 첨부">📸</button><button type="button" id="vRec" title="이 창을 녹화해 최근 파일에(소리 포함) — 누르면 첨부">⏺ 녹화</button><button type="button" id="vAsk">집사에게 요약</button><a id="vNew" href="#" target="_blank" rel="noopener">새 창 ↗</a><button type="button" class="vx" id="vX" aria-label="닫기">✕</button></div><iframe id="vF" title="보기 창" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="vyr" id="vYr" hidden></div></div>
     <div class="viewer" id="calv" hidden><div class="vh"><b>📅 달력 · 메모</b><span style="font-size:11.5px;color:var(--dim)">일정·메모는 끌어서 다른 날로 · Esc 닫기</span><button type="button" class="vx" id="calX" aria-label="닫기">✕</button></div><div class="bigcal"><div id="bcGrid" style="flex:1;min-width:0;display:flex"></div><div class="dayp"><div id="bcDay" style="display:flex;flex-direction:column;gap:12px"></div><div id="bcMemo" class="memo"></div></div></div></div>
     <div class="alarm" id="alarm" hidden><div class="ring">⏰</div><div class="ar1">일정 시간이에요</div><div class="ar2" id="alT">--:--</div><div class="ar3" id="alN"></div><div class="ar4" id="alL"></div><div class="ab"><button type="button" id="alOk">확인</button><button type="button" class="s" id="alSn">10분 뒤 다시</button></div></div>
+    <div class="mpane" id="mMemo" hidden><div class="box memo" id="mMemoIn"></div></div>
+    <div class="mpane" id="mToday" hidden></div>
   <div id="list" aria-live="polite"></div>
   <footer id="foot">
     <div class="pmenu" id="plus" hidden>
@@ -453,7 +496,7 @@
       <button class="ib" id="bMic" type="button" aria-label="말로 입력" title="말로 입력" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg></button>
       <button class="ib go" id="bGo" type="button" aria-label="보내기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 4px 0;font-size:11.5px;color:var(--dim)">
+    <div class="fhint" style="display:flex;justify-content:space-between;align-items:center;margin:6px 4px 0;font-size:11.5px;color:var(--dim)">
       <span>집사가 쉬고 있으면 맡긴 일은 기다렸다가 돌아오면 처리합니다</span>
       <label style="display:flex;gap:5px;align-items:center;cursor:pointer;white-space:nowrap"><input type="checkbox" id="speak"> 답 읽어 주기</label>
     </div>
@@ -479,6 +522,7 @@
     <div style="font-size:11.5px;color:var(--dim);line-height:1.6">칸 오른쪽 위 ⠿ 를 끌어 순서를 바꿀 수 있어요 · 파일은 채팅 칸에 끌어다 놓아도 첨부됩니다.</div>
   </aside>
   </div>
+  <nav class="mtabs" id="mtabs"><button type="button" data-tab="chat" class="on"><i>💬</i>채팅</button><button type="button" data-tab="cal"><i>📅</i>달력</button><button type="button" data-tab="memo"><i>📝</i>메모</button><button type="button" data-tab="today"><i>☀️</i>오늘</button></nav>
 </div>
 <div class="drop" id="drop">여기에 놓으면 첨부합니다</div>
 <div class="toast" id="toast"></div>
@@ -773,6 +817,7 @@
     var P = portParts(), h = PORDER.map(function (k) { return P[k] || ''; }).join(''); if (h === portSig) return; portSig = h;   /* v1.10 바뀐 게 없으면 다시 그리지 않는다(깜박임) */
     PORDER.forEach(function (k) { var el = $('sp_' + k); if (!el) return; if (!portFirst) el.classList.add('calm'); if (el.dataset.sig !== (P[k] || '')) { el.innerHTML = P[k] || ''; el.dataset.sig = P[k] || ''; } });   /* v1.13 칸마다 따로 — 시계·달력과 섞어 순서대로 */
     if (!$('portOv').hidden) $('portM').innerHTML = h;
+    if (!$('mToday').hidden) todayDraw();
     var bars = document.querySelectorAll('.pbar .pt i'); if (portFirst) setTimeout(function () { Array.prototype.forEach.call(bars, function (i) { i.style.width = i.dataset.w + '%'; }); }, 120); else Array.prototype.forEach.call(bars, function (i) { i.style.transition = 'none'; i.style.width = i.dataset.w + '%'; }); portFirst = false;
     var j = PORT || {}, st = [], w = j.wx, u = j.usage, q = j.quote;
     if (w) st.push('<span>' + w.ico + ' ' + w.t + '°</span>');
@@ -1186,7 +1231,7 @@
     var b = e.target.closest && e.target.closest('[data-cal]'); if (!b) return;
     var a = b.dataset.cal; e.preventDefault();
     if (a === 'prev') calMove(-1); else if (a === 'next') calMove(1); else if (a === 'today') calToday();
-    else if (a === 'big') openCal(); else if (a === 'add') { openCal(CAL.sel || todayK()); setTimeout(function () { var f = $('evT'); if (f) f.focus(); }, 300); }
+    else if (a === 'big') openCal(); else if (a === 'add') { openCal(CAL.sel || todayK()); setTimeout(function () { if ($('dAdd')) $('dAdd').open = true; var f = $('evT'); if (f) { f.scrollIntoView({ block: 'center', behavior: 'smooth' }); f.focus(); } }, 300); }
     else if (a === 'link') calLink(); else if (a === 'jobs') jobs();
   });
   /* 칸 누르기: 작은 달력 → 큰 달력에서 그날 · 큰 달력 → 그날 고르기 */
@@ -1229,7 +1274,8 @@
     if (d) { CAL.sel = d; CAL.y = +d.slice(0, 4); CAL.m = +d.slice(5, 7); }
     if (!CAL.sel) CAL.sel = todayK();
     balHide();
-    if (!calOn) { calOn = true; $('calv').hidden = false; try { history.pushState({ c: 1 }, ''); } catch (_) {} }
+    if (isMob()) { var was = TAB; tabSet('cal', true); if (was === 'chat') { try { history.pushState({ t: 1 }, ''); } catch (_) {} } }
+    else if (!calOn) { calOn = true; $('calv').hidden = false; try { history.pushState({ c: 1 }, ''); } catch (_) {} }
     calSig.big = ''; calLoad(); memoLoad();
   }
   function closeCal(fromPop) { if (!calOn) return; calOn = false; $('calv').hidden = true; balHide(); if (!fromPop) { try { if (history.state && history.state.c) history.back(); } catch (_) {} } }
@@ -1252,12 +1298,12 @@
     I.memo.forEach(function (m) { h += '<div class="it" style="--c:#f5c400"><i></i><div class="t">📝 ' + esc(m.text) + '<small>메모</small></div><button type="button" data-ev="mundate" data-id="' + m.id + '">날짜 빼기</button></div>'; });
     I.jobs.forEach(function (j) { h += '<div class="it" style="--c:#9ca3af"><i></i><div class="t">⏰ ' + esc(j.name) + '<small>' + esc(j.t) + ' 집사 예약</small></div></div>'; });
     h += '</div>';
-    h += '<div class="pc"><h5>일정 넣기</h5><form id="evAdd"><input class="w" id="evT" name="title" placeholder="제목 (예: 상인회 회의)" required><input type="date" name="date" value="' + d + '"><input name="loc" placeholder="장소"><input type="time" name="start" title="시작(비우면 종일)"><input type="time" name="end" title="끝"><button class="go w" type="submit">구글 캘린더에 넣기</button></form>'
-      + '<div style="margin-top:10px;font-size:12.5px;color:#4b5563;font-weight:700">붙여 넣어 넣기</div><textarea id="evPaste" placeholder="카톡·문자·메일 글을 붙여 넣으면 날짜·시각을 찾아 드려요"></textarea><button class="go sub" type="button" data-ev="parse" style="margin-top:6px;width:100%">일정 찾기</button><div id="evParsed"></div></div>';
-    h += '<div class="pc"><h5>가족 생일·기념일 <small>음력 가능</small></h5><div class="ann" id="annL"></div><form id="annAdd" style="margin-top:8px"><input name="name" placeholder="이름 (예: 어머니)" class="w" required><input name="md" placeholder="월.일 (예: 3.15)" required><select name="kind"><option>생일</option><option>기념일</option><option>제사</option></select><label><input type="checkbox" name="lunar"> 음력</label><button class="go" type="submit">더하기</button></form></div>';
+    h += '<details class="pc" id="dAdd"><summary>＋ 일정 넣기 · 붙여 넣기</summary><form id="evAdd"><input class="w" id="evT" name="title" placeholder="제목 (예: 상인회 회의)" required><input type="date" name="date" value="' + d + '"><input name="loc" placeholder="장소"><input type="time" name="start" title="시작(비우면 종일)"><input type="time" name="end" title="끝"><button class="go w" type="submit">구글 캘린더에 넣기</button></form>'
+      + '<div style="margin-top:10px;font-size:12.5px;color:#4b5563;font-weight:700">붙여 넣어 넣기</div><textarea id="evPaste" placeholder="카톡·문자·메일 글을 붙여 넣으면 날짜·시각을 찾아 드려요"></textarea><button class="go sub" type="button" data-ev="parse" style="margin-top:6px;width:100%">일정 찾기</button><div id="evParsed"></div></details>';
+    h += '<details class="pc" id="dAnn"><summary>🎂 가족 생일·기념일 <small style="font-weight:500;color:#8a8f98;font-size:11.5px">음력 가능</small></summary><div class="ann" id="annL"></div><form id="annAdd" style="margin-top:8px"><input name="name" placeholder="이름 (예: 어머니)" class="w" required><input name="md" placeholder="월.일 (예: 3.15)" required><select name="kind"><option>생일</option><option>기념일</option><option>제사</option></select><label><input type="checkbox" name="lunar"> 음력</label><button class="go" type="submit">더하기</button></form></details>';
     var p = $('bcDay'); if (p.dataset.sig === h + JSON.stringify((D || {}).anniv || [])) return; p.dataset.sig = h + JSON.stringify((D || {}).anniv || []);
-    var keepPaste = $('evPaste') ? $('evPaste').value : '', keepParsed = $('evParsed') ? $('evParsed').innerHTML : '';
-    p.innerHTML = h; $('evPaste').value = keepPaste; $('evParsed').innerHTML = keepParsed;
+    var keepPaste = $('evPaste') ? $('evPaste').value : '', keepParsed = $('evParsed') ? $('evParsed').innerHTML : '', oAdd = $('dAdd') && $('dAdd').open, oAnn = $('dAnn') && $('dAnn').open;
+    p.innerHTML = h; $('evPaste').value = keepPaste; $('evParsed').innerHTML = keepParsed; if (oAdd || keepPaste || keepParsed) $('dAdd').open = true; if (oAnn) $('dAnn').open = true;   /* v1.16 넣기 칸은 접어 두고 「＋」를 눌렀을 때만 */
     $('annL').innerHTML = ((D && D.anniv) || []).map(function (a) { return '<div class="ar"><span>🎂 ' + esc(a.name) + ' · ' + (a.lunar ? '음 ' : '') + a.m + '.' + a.d + ' ' + esc(a.kind) + '</span><button type="button" data-ann="' + esc(a.id) + '">지우기</button></div>'; }).join('') || '<div class="empty">아직 없어요</div>';
   }
   function calPost(b, msg) { return api('cal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function (j) { if (msg) toast(msg); CAL.data = {}; calLoad(true); almLoad(); return j; }).catch(function (e) { toast(e.message); throw e; }); }
@@ -1324,6 +1370,7 @@
     if (editing) return;   /* 쓰는 중에는 다시 그리지 않는다 */
     if ($('sideMemo')) $('sideMemo').innerHTML = h;
     if ($('bcMemo')) $('bcMemo').innerHTML = hb;
+    if ($('mMemoIn')) $('mMemoIn').innerHTML = h;
   }
   document.addEventListener('submit', function (e) {
     var f = e.target.closest && e.target.closest('form[data-memo]'); if (!f) return; e.preventDefault();
@@ -1346,13 +1393,56 @@
   });
   document.addEventListener('keydown', function (e) { var t = e.target.closest && e.target.closest('.pi .tx'); if (t && e.key === 'Escape') { t.blur(); } });
 
+
+  /* ── v1.16 휴대폰 — 아래 탭(채팅·달력·메모·오늘) · 머리줄 「⋯」 메뉴 ── */
+  function isMob() { return !matchMedia('(min-width:1100px)').matches; }
+  var TAB = 'chat';
+  function tabSet(t, fromCal) {
+    TAB = t; Array.prototype.forEach.call(document.querySelectorAll('#mtabs button'), function (b) { b.classList.toggle('on', b.dataset.tab === t); });
+    if (vOn) closeView(true);
+    if (t === 'cal') { if (!calOn) { calOn = true; $('calv').hidden = false; } if (!fromCal) { calSig.big = ''; calLoad(); } }
+    else if (calOn) { calOn = false; $('calv').hidden = true; balHide(); }
+    $('mMemo').hidden = t !== 'memo'; $('mToday').hidden = t !== 'today';
+    if (t === 'memo') { MEMO.sig = ''; memoLoad(); memoDraw(); }
+    if (t === 'today') todayDraw();
+    $('mMenu').hidden = true;
+  }
+  $('mtabs').addEventListener('click', function (e) { var b = e.target.closest('button[data-tab]'); if (!b) return; var was = TAB; tabSet(b.dataset.tab); if (was === 'chat' && TAB !== 'chat') { try { history.pushState({ t: 1 }, ''); } catch (_) {} } });
+  window.addEventListener('popstate', function () { if (isMob() && TAB !== 'chat' && !vOn) tabSet('chat'); });   /* 휴대폰 뒤로 가기 = 채팅으로 */
+  function todayDraw() {
+    var P = portParts(), ord = ['clock', 'wx', 'q', 'iv', 'yt', 'pin', 'gh', 'use', 'sk'];
+    try { var o = JSON.parse(localStorage.getItem('mini.wgo') || '[]'); if (o.length) ord = o.filter(function (k) { return ord.indexOf(k) >= 0; }).concat(ord.filter(function (k) { return o.indexOf(k) < 0; })); } catch (_) {}
+    var clock = '<div class="box clk"><div class="ct" id="mClkT">--:--</div><div class="cdt" id="mClkD"></div><div class="cnx" id="mClkN">⏰ 다음 알림 없음</div></div>';
+    var h = ord.map(function (k) { return k === 'clock' ? clock : (P[k] || ''); }).join('');
+    var m = $('mToday'); if (m.dataset.sig === h) return; m.dataset.sig = h; m.innerHTML = h;
+    Array.prototype.forEach.call(m.querySelectorAll('.pbar .pt i'), function (i) { i.style.width = i.dataset.w + '%'; });
+    clockTick();
+  }
+  function menuDraw() {
+    var app = !!(window.JibsaApp && window.JibsaApp.settings), sp = $('speak') && $('speak').checked;
+    $('mMenu').innerHTML = '<button type="button" data-m="new">🆕 새 대화</button><button type="button" data-m="stop" class="stop">⏹ 멈춤 — 하던 일 끊기</button><hr>'
+      + '<button type="button" data-m="speak">🔊 답 읽어 주기<span class="tg">' + (sp ? '켜짐' : '꺼짐') + '</span></button><button type="button" data-m="jobs">⏰ 예약 고치기</button>'
+      + (app ? '<hr><button type="button" data-m="shot">📱 방금 찍은 화면 보내기</button><button type="button" data-m="set">⚙ 앱 설정</button>' : '')
+      + '<button type="button" data-m="reload">↻ 새로 고침</button>';
+  }
+  $('bMore').onclick = function (e) { e.stopPropagation(); var m = $('mMenu'); if (m.hidden) { menuDraw(); m.hidden = false; } else m.hidden = true; };
+  $('mMenu').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-m]'); if (!b) return; var a = b.dataset.m;
+    if (a === 'speak') { $('speak').checked = !$('speak').checked; $('speak').dispatchEvent(new Event('change')); menuDraw(); return; }
+    $('mMenu').hidden = true;
+    if (a === 'new') { tabSet('chat'); newChat(); } else if (a === 'stop') { if (confirm2('하던 일을 끊을까요?')) stop(); } else if (a === 'jobs') jobs();
+    else if (a === 'shot') window.JibsaApp.lastShot(); else if (a === 'set') window.JibsaApp.settings();
+    else if (a === 'reload') { if (window.JibsaApp && window.JibsaApp.reload) window.JibsaApp.reload(); else location.reload(); }
+  });
+  document.addEventListener('click', function (e) { if (!$('mMenu').hidden && !e.target.closest('#mMenu') && !e.target.closest('#bMore')) $('mMenu').hidden = true; });
+  matchMedia('(min-width:1100px)').addEventListener('change', function (q) { if (q.matches) { $('mMemo').hidden = true; $('mToday').hidden = true; } else if (calOn && TAB !== 'cal') { calOn = false; $('calv').hidden = true; } });
   function calStart() { calToday(); memoLoad(); almLoad(); setInterval(function () { calLoad(true); memoLoad(); }, 300000); }
   /* v1.13 디지털 시계 · 일정 알림(시작 시각에 채팅 칸 전체 — 휴대폰 알림은 문지기가 따로) */
   var ALM = { list: [], at: 0 }, alFired = {}, alSnooze = [], alCur = null;
   try { alFired = JSON.parse(localStorage.getItem('mini.alarm') || '{}') || {}; } catch (_) { alFired = {}; }
   function almLoad() { if (!key) return; var t = todayK(); api('cal?from=' + t + '&to=' + addD(t, 1)).then(function (j) {
     var L = [];
-    (j.events || []).forEach(function (e) { if (!e.allDay && e.kind === 'cal' && e.s.length >= 16) L.push({ id: e.id + '|' + e.s, at: Date.parse(e.s + ':00+09:00'), t: e.s.slice(11, 16), name: e.title, loc: e.loc || '', end: e.e ? e.e.slice(11, 16) : '' }); });
+    (j.events || []).forEach(function (e) { if (!e.allDay && e.kind === 'cal' && e.s.length >= 16 && e.s.slice(11, 16) !== '00:00') L.push({ id: e.id + '|' + e.s, at: Date.parse(e.s + ':00+09:00'), t: e.s.slice(11, 16), name: e.title, loc: e.loc || '', end: e.e ? e.e.slice(11, 16) : '' }); });
     (j.jobs || []).forEach(function (x) { var m = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})/.exec(x.sched || ''); if (m && x.on1) L.push({ id: 'job' + x.id + '|' + m[0], at: Date.parse(m[1] + 'T' + m[2] + ':00+09:00'), t: m[2], name: '⏰ ' + x.name, loc: '집사 예약', end: '' }); });
     L.sort(function (a, b) { return a.at - b.at; }); ALM.list = L; ALM.at = Date.now();
   }).catch(function () {}); }
@@ -1363,9 +1453,12 @@
   function clockTick() {
     var now = Date.now(), k = new Date(now + 9 * 3600e3), hh = ('0' + k.getUTCHours()).slice(-2), mm = ('0' + k.getUTCMinutes()).slice(-2), ss = ('0' + k.getUTCSeconds()).slice(-2), t = todayK();
     var ct = $('clkT'); if (ct) ct.innerHTML = hh + ':' + mm + '<small>' + ss + '</small>';
+    var mct = $('mClkT'); if (mct) mct.innerHTML = hh + ':' + mm + '<small>' + ss + '</small>';
     var lu = lunarOf(t), cd = $('clkD'); if (cd) cd.textContent = (+t.slice(0, 4)) + '년 ' + (+t.slice(5, 7)) + '월 ' + (+t.slice(8)) + '일 ' + '일월화수목금토'[dow(t)] + '요일' + (lu ? ' · 음 ' + (lu.leap ? '윤' : '') + lu.m + '.' + lu.d : '');
+    if ($('mClkD') && cd) $('mClkD').textContent = cd.textContent;
     var nx = ALM.list.filter(function (a) { return a.at > now - 60000 && !alFired[a.id]; })[0], cn = $('clkN');
-    if (cn) { if (nx) { var mins = Math.max(0, Math.round((nx.at - now) / 60000)), dd = nx.at - Date.parse(t + 'T00:00:00+09:00') >= 864e5 ? '내일 ' : ''; cn.textContent = '⏰ ' + dd + nx.t + ' ' + nx.name + ' · ' + (mins >= 60 ? Math.floor(mins / 60) + '시간 ' + (mins % 60) + '분 뒤' : mins + '분 뒤'); cn.classList.toggle('soon', mins <= 10); } else { cn.textContent = '⏰ 다음 알림 없음'; cn.classList.remove('soon'); } }
+    if (cn && $('mClkN')) setTimeout(function () { $('mClkN').textContent = cn.textContent; $('mClkN').className = cn.className; }, 0);
+    if (cn) { if (nx) { var mins = Math.max(0, Math.round((nx.at - now) / 60000)), dn = Math.floor((nx.at - Date.parse(t + 'T00:00:00+09:00')) / 864e5), nd = new Date(nx.at + 9 * 3600e3), dd = dn === 1 ? '내일 ' : dn > 1 ? (nd.getUTCMonth() + 1) + '.' + nd.getUTCDate() + ' ' : ''; cn.textContent = '⏰ ' + dd + nx.t + ' ' + nx.name + ' · ' + (mins >= 60 ? Math.floor(mins / 60) + '시간 ' + (mins % 60) + '분 뒤' : mins + '분 뒤'); cn.classList.toggle('soon', mins <= 10); } else { cn.textContent = '⏰ 다음 알림 없음'; cn.classList.remove('soon'); } }
     if (!alCur) {
       var due = ALM.list.filter(function (a) { return a.at <= now && now - a.at < 120000 && !alFired[a.id]; })[0];
       if (due) { alFired[due.id] = now; try { var o = {}; Object.keys(alFired).forEach(function (x) { if (now - alFired[x] < 3 * 864e5) o[x] = alFired[x]; }); alFired = o; localStorage.setItem('mini.alarm', JSON.stringify(o)); } catch (_) {} alShow(due); }
