@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="집사">
 <title>집사</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<script>try{var t=localStorage.getItem("mini.theme");if(t==="pastel")t="soft";if(/^(lens|soft|forest|paper)$/.test(t)){document.documentElement.classList.add("t-"+t,"lt");var F={forest:"Noto+Serif+KR:wght@500;600",paper:"Nanum+Pen+Script"}[t];if(F)document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family='+F+'&display=swap">')}}catch(e){}</script>
+<script>try{var t=localStorage.getItem("mini.theme");if(t==="pastel"||t==="soft")t="sage";if(/^(lens|sage|forest|paper)$/.test(t)){document.documentElement.classList.add("t-"+t,"lt");var F={sage:"Noto+Serif+KR:wght@400;500",forest:"Noto+Serif+KR:wght@500;600",paper:"Nanum+Pen+Script"}[t];if(F)document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family='+F+'&display=swap">')}}catch(e){}</script>
 <style>
   :root{--bg:#020204;--panel:rgba(15,19,26,.86);--line:rgba(255,255,255,.08);--acc:#4facfe;--acc2:#7cc4ff;--mut:#8b93a1;--dim:#5a6270;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;}
   *{box-sizing:border-box}
@@ -613,12 +613,30 @@
   html.t-lens aside h4{position:relative;padding-bottom:9px}
   html.t-lens aside h4::after{content:'';position:absolute;left:0;bottom:0;width:16px;height:1.5px;background:var(--acc);border-radius:2px}
   html.t-lens .clk .ct{font-weight:200;font-size:46px}
-  /* ② 소프트 데이 — 따뜻한 크림·테라코타 */
-  html.t-soft{--bg:#f2ece5;--panel:#fbf8f4;--line:rgba(120,80,60,.1);--acc:#c0654a;--acc2:#c0654a;--mut:#8a7d74;--dim:#b8aca2;--ok:#6f9a6a;--bad:#c0654a;--warn:#b7791f;--tx:#2b2522;--tx2:#8a7d74;--sf:#fbf8f4;--sf2:#f1e9e1;--accs:rgba(192,101,74,.1);--acck:#a4523a;--sh:0 1px 2px rgba(120,80,60,.05),0 20px 36px -20px rgba(120,80,60,.32);--rd:22px;--hd:rgba(246,240,233,.82);--vbg:#f6f0e9}
-  html.t-soft body{background:radial-gradient(900px 520px at 90% 105%,rgba(120,90,60,.09),transparent 62%),var(--bg)}
-  html.t-soft h1 b{font-weight:300;letter-spacing:.32em}
-  html.t-soft .clk .ct{font-weight:200}
-  html.t-soft .cpg i{height:6px}
+  /* ② 세이지 종이(v1.20 — 소프트 데이를 바꿈) — 흰 한지 결·잉크 점, 먹색 단추·세이지 포인트, 제목은 살짝 명조, 칸은 손에 잡힐 듯 도드라짐 */
+  html.t-sage{--bg:#e8e6e2;--panel:#f0eeea;--line:rgba(40,40,36,.1);--acc:#232321;--acc2:#7f9c83;--mut:#77756f;--dim:#a8a59e;--ok:#7f9c83;--bad:#a33a2e;--warn:#9a7a34;--tx:#232321;--tx2:#6e6c66;--sf:#f0eeea;--sf2:#e4e2dd;--accs:rgba(127,156,131,.18);--acck:#3f5a44;--acct:#f4f2ee;--sage:#9fb8a2;--sh:0 1px 1px rgba(30,30,26,.06),0 2px 3px rgba(30,30,26,.06),0 10px 18px -10px rgba(30,30,26,.28);--rd:8px;--hd:rgba(236,234,230,.86);--vbg:#ebe9e5;--serif:'Noto Serif KR','Nanum Myeongjo',serif}
+  html.t-sage body{background:radial-gradient(260px 200px at 96% 2%,rgba(60,60,56,.13),transparent 70%),radial-gradient(220px 180px at 2% 99%,rgba(60,60,56,.11),transparent 70%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='1' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .22 0 0 0 0 .21 0 0 0 0 .19 0 0 0 9 -7.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .3 0 0 0 0 .28 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),var(--bg);background-size:auto,auto,420px,260px,auto;background-attachment:fixed}
+  html.t-sage h1 b,html.t-sage .clk .ct,html.t-sage .wcal .hd b{font-family:var(--serif)}
+  html.t-sage h1 b{font-weight:500;letter-spacing:-.01em}
+  html.t-sage .clk .ct{font-weight:400;letter-spacing:-.01em}
+  html.t-sage aside h4,html.t-sage #portM h4{color:var(--tx);font-weight:500;letter-spacing:.14em;text-transform:uppercase}
+  html.t-sage aside .box,html.t-sage .mpane .box,html.t-sage #portM .box{border:0;background:linear-gradient(180deg,#f3f1ed,#eceae6);box-shadow:var(--sh)}
+  html.t-sage .wcal{border:0;background:#f3f1ed}
+  html.t-sage .wcal .cd.today .n span{background:var(--acc)}
+  html.t-sage .hb,html.t-sage .ib{border:0;background:#f3f1ed;box-shadow:0 1px 1px rgba(30,30,26,.08),0 3px 6px -2px rgba(30,30,26,.18)}
+  html.t-sage .ib.go,html.t-sage .m.me .b{background:var(--acc);color:var(--acct);box-shadow:0 2px 3px rgba(30,30,26,.18),0 8px 14px -8px rgba(30,30,26,.5)}
+  html.t-sage .ib.go:hover{background:#4a4a46}
+  html.t-sage .m.me .b{border-radius:10px 10px 3px 10px}
+  html.t-sage .m.pc .b{border:0;background:#f3f1ed;border-radius:10px 10px 10px 3px}
+  html.t-sage textarea{background:#f3f1ed;border:1px solid rgba(40,40,36,.14)}
+  html.t-sage textarea:focus{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+  html.t-sage .quick button{border-color:rgba(40,40,36,.16);color:var(--tx2)}
+  html.t-sage .quick button:hover{background:rgba(159,184,162,.25);color:var(--tx)}
+  html.t-sage .quick button.on,html.t-sage .chip{background:var(--sage);border-color:var(--sage);color:#1f2a21;box-shadow:0 1px 2px rgba(30,30,26,.12)}
+  html.t-sage .cpg b{background:var(--sage)}
+  html.t-sage .clk .cnx{background:rgba(159,184,162,.22);color:#2f4433}
+  html.t-sage .mos>.fl::after{background:var(--sage)}
+  html.t-sage .pit a:hover,html.t-sage .pit a i{color:#5d7a62}
   /* ③ 숲 플래너 — 크림·짙은 초록·명조, 칸마다 01·02 번호 */
   html.t-forest{--bg:#f3eee6;--panel:#fffdf9;--line:rgba(60,70,50,.12);--acc:#3e5440;--acc2:#b9805f;--mut:#7b7468;--dim:#ada595;--ok:#3e5440;--bad:#b4553b;--warn:#a8742f;--tx:#22281f;--tx2:#7b7468;--sf:#fffdf9;--sf2:#f3eee6;--accs:rgba(62,84,64,.08);--acck:#3e5440;--acct:#f6f1e7;--sh:0 1px 0 rgba(60,70,50,.04),0 14px 30px -20px rgba(60,70,50,.3);--rd:14px;--hd:rgba(250,247,241,.86);--vbg:#faf7f1;--serif:'Noto Serif KR','Nanum Myeongjo',serif}
   html.t-forest h1 b,html.t-forest aside h4,html.t-forest .clk .ct,html.t-forest .wcal .hd b{font-family:var(--serif)}
@@ -732,7 +750,7 @@
     <button class="hb stop" id="bStop" type="button" title="기다리는 글을 거두고 처리 중인 일을 끊습니다">멈춤</button>
     <button class="hb thm" id="bThm" type="button" title="테마 바꾸기">🎨</button>
     <button class="hb more" id="bMore" type="button" aria-label="메뉴">⋯</button>
-    <div class="thmp" id="thmP" hidden><b>스킨</b><div class="tgd"><button type="button" data-thm="dark" style="--b:#05070b;--c:#161c27;--a:#4facfe"><i class="tm"><s></s><s></s><s></s><u></u><em></em></i><span>다크</span></button><button type="button" data-thm="lens" style="--b:#f1f3f6;--c:#fff;--a:#2f6fde"><i class="tm"><s></s><s></s><s></s><u></u><em></em></i><span>화이트 렌즈</span></button><button type="button" data-thm="soft" style="--b:#efe7df;--c:#fbf8f4;--a:#c0654a;--r:7px"><i class="tm"><s></s><s></s><s></s><u></u><em></em></i><span>소프트 데이</span></button><button type="button" data-thm="forest" style="--b:#f0eae0;--c:#fffdf9;--a:#3e5440"><i class="tm"><s style="background:#3e5440"></s><s></s><s></s><u></u><em></em></i><span>숲 플래너</span></button><button type="button" data-thm="paper" style="--b:#e6dcc8;--c:#fbf8f0;--a:#2f4a2c;--r:1px"><i class="tm"><s></s><s></s><s></s><u></u><em></em></i><span>찢은 종이</span></button></div></div>
+    <div class="thmp" id="thmP" hidden><b>스킨</b><div class="tgd"><button type="button" data-thm="dark" style="--b:#05070b;--c:#161c27;--a:#4facfe"><i class="tm"><s></s><s></s><s></s><u></u><em></em></i><span>다크</span></button><button type="button" data-thm="lens" style="--b:#f1f3f6;--c:#fff;--a:#2f6fde"><i class="tm"><s></s><s></s><s></s><u></u><em></em></i><span>화이트 렌즈</span></button><button type="button" data-thm="sage" style="--b:#e6e4e0;--c:#f3f1ed;--a:#232321;--r:3px"><i class="tm"><s></s><s></s><s style="background:#9fb8a2"></s><u></u><em></em></i><span>세이지 종이</span></button><button type="button" data-thm="forest" style="--b:#f0eae0;--c:#fffdf9;--a:#3e5440"><i class="tm"><s style="background:#3e5440"></s><s></s><s></s><u></u><em></em></i><span>숲 플래너</span></button><button type="button" data-thm="paper" style="--b:#e6dcc8;--c:#fbf8f0;--a:#2f4a2c;--r:1px"><i class="tm"><s></s><s></s><s></s><u></u><em></em></i><span>찢은 종이</span></button></div></div>
     <div class="mmenu" id="mMenu" hidden></div>
   </header>
   <div class="pstrip" id="pstrip" hidden></div>
@@ -1773,7 +1791,7 @@
 
 
   /* v1.17 테마 */
-  var THN = { dark: '다크', lens: '화이트 렌즈', soft: '소프트 데이', forest: '숲 플래너', paper: '찢은 종이' }, THC = { dark: '#020204', lens: '#f5f6f8', soft: '#f2ece5', forest: '#f3eee6', paper: '#f2ecdf' }, THF = { forest: 'Noto+Serif+KR:wght@500;600', paper: 'Nanum+Pen+Script' };
+  var THN = { dark: '다크', lens: '화이트 렌즈', sage: '세이지 종이', forest: '숲 플래너', paper: '찢은 종이' }, THC = { dark: '#020204', lens: '#f5f6f8', sage: '#e8e6e2', forest: '#f3eee6', paper: '#f2ecdf' }, THF = { sage: 'Noto+Serif+KR:wght@400;500', forest: 'Noto+Serif+KR:wght@500;600', paper: 'Nanum+Pen+Script' };
   function thmSet(t) { if (!THN[t]) t = 'dark'; var c = document.documentElement.classList; Object.keys(THN).forEach(function (k) { c.toggle('t-' + k, k === t && k !== 'dark'); }); c.toggle('lt', t !== 'dark');
     if (THF[t] && !document.querySelector('link[data-f="' + t + '"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + THF[t] + '&display=swap'; l.dataset.f = t; document.head.appendChild(l); }
     try { localStorage.setItem('mini.theme', t); } catch (_) {} thmDraw(); var mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.setAttribute('content', THC[t]); }
