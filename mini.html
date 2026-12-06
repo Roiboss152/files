@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="집사">
 <title>집사</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<script>try{if(localStorage.getItem("mini.theme")==="pastel")document.documentElement.classList.add("t-pastel")}catch(e){}</script>
+<script>try{var t=localStorage.getItem("mini.theme");if(t==="pastel"||t==="paper")document.documentElement.classList.add("t-"+t)}catch(e){}</script>
 <style>
   :root{--bg:#020204;--panel:rgba(15,19,26,.86);--line:rgba(255,255,255,.08);--acc:#4facfe;--acc2:#7cc4ff;--mut:#8b93a1;--dim:#5a6270;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;}
   *{box-sizing:border-box}
@@ -530,20 +530,99 @@
   html.t-pastel .alarm .ab button.s{background:#fff;color:#5b4fc9}
   html.t-pastel .mtabs button.on{color:#5b4fc9}
   html.t-pastel .gate input,html.t-pastel .jr button,html.t-pastel .ovf button,html.t-pastel #cardL button{color:#34324a}
+
+  /* ── v1.18 종이 테마 — 미색 종이 바탕에 고운 결(잡티)·섬유 무늬, 먹색 글씨, 쪽빛·테라코타 강조 ── */
+  .thmp i.pp{background:#efe7d6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:120px}
+  html.t-paper{--bg:#f2ecdf;--panel:#fbf8f0;--line:rgba(92,70,40,.15);--acc:#355a8c;--acc2:#b4553b;--mut:#7a6e5d;--dim:#a99d8a;--ok:#4f8a5b;--bad:#b4553b}
+  html.t-paper body{color:#2f2a23;background:#f2ecdf}
+  html.t-paper body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .42 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .08' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .22 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");background-size:240px 240px,600px 600px;opacity:.8;mix-blend-mode:multiply}
+  html.t-paper body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,transparent 55%,rgba(120,90,50,.12) 100%)}
+  html.t-paper .ember{display:none}
+  html.t-paper header,html.t-paper footer,html.t-paper .mtabs{background:rgba(246,241,231,.82);border-color:var(--line);backdrop-filter:none;-webkit-backdrop-filter:none}
+  html.t-paper aside{background:rgba(235,227,212,.55);border-color:var(--line)}
+  html.t-paper aside .box,html.t-paper .mpane .box,html.t-paper #portM .box{background:#fbf8f0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:240px;border:1px solid rgba(92,70,40,.12);border-radius:6px;box-shadow:0 1px 1px rgba(92,70,40,.08),0 6px 14px -6px rgba(92,70,40,.25)}
+  html.t-paper aside h4,html.t-paper #portM h4{color:#7a6e5d;letter-spacing:.06em}
+  html.t-paper .hb{background:#fbf8f0;border-color:rgba(92,70,40,.22);color:#4a4136;border-radius:6px;box-shadow:0 1px 0 rgba(92,70,40,.12)}
+  html.t-paper .hb.stop{color:#b4553b;border-color:rgba(180,85,59,.35)}
+  html.t-paper .pcs{background:#fbf8f0;color:#7a6e5d;border-radius:6px}
+  html.t-paper h1 b{background:none;-webkit-text-fill-color:#2f2a23;color:#2f2a23;animation:none;letter-spacing:-.02em}
+  html.t-paper .ver{color:#a99d8a}
+  html.t-paper .m.me .b{background:#355a8c;color:#f6f1e6;border-radius:14px 14px 4px 14px;box-shadow:0 4px 12px -4px rgba(30,50,90,.45)}
+  html.t-paper .m.pc .b{background:#fffdf7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:240px;border:1px solid rgba(92,70,40,.12);color:#2f2a23;border-radius:4px 14px 14px 14px;box-shadow:0 1px 1px rgba(92,70,40,.08),0 8px 18px -8px rgba(92,70,40,.3);backdrop-filter:none}
+  html.t-paper .b b{color:#1f1b16}
+  html.t-paper .b code{background:rgba(92,70,40,.08)}
+  html.t-paper .b pre{background:#f4eee2}
+  html.t-paper .m.job .b{background:transparent;border-color:rgba(92,70,40,.3);color:#6b5f4e}
+  html.t-paper textarea{background:#fffdf7;color:#2f2a23;border-color:rgba(92,70,40,.25);border-radius:8px}
+  html.t-paper textarea::placeholder{color:#a99d8a}
+  html.t-paper textarea:focus{border-color:#355a8c}
+  html.t-paper .ib{background:#fbf8f0;color:#7a6e5d;box-shadow:0 1px 0 rgba(92,70,40,.15),0 3px 8px -3px rgba(92,70,40,.3)}
+  html.t-paper .ib.go{background:#355a8c;color:#f6f1e6;box-shadow:0 4px 12px -3px rgba(30,50,90,.5)}
+  html.t-paper .quick button{background:#fbf8f0;border-color:rgba(92,70,40,.22);color:#4a4136;border-radius:6px}
+  html.t-paper .quick button:hover{background:#f1eadb}
+  html.t-paper .quick button.on{background:#355a8c;color:#f6f1e6;border-color:#355a8c}
+  html.t-paper .quick button.mo{color:#7a6e5d}
+  html.t-paper .chip{background:#f1eadb;border-color:rgba(92,70,40,.22);color:#4a4136}
+  html.t-paper .pit a{color:#2f2a23}
+  html.t-paper .pit a:hover{color:#b4553b}
+  html.t-paper .pwx span,html.t-paper .psk,html.t-paper .pbar .pl{color:#5d5446}
+  html.t-paper .psk b,html.t-paper .pq a,html.t-paper .pq b{color:#2f2a23}
+  html.t-paper .pbar .pt{background:rgba(92,70,40,.12)}
+  html.t-paper .pq a:hover,html.t-paper .pwxa:hover{background:rgba(92,70,40,.06)}
+  html.t-paper .clk .ct{background:none;-webkit-text-fill-color:#2f2a23;color:#2f2a23;font-weight:700}
+  html.t-paper .clk .cnx{background:rgba(53,90,140,.08);color:#355a8c;border-radius:6px}
+  html.t-paper .clk .cnx.soon{background:rgba(180,85,59,.12);color:#9a3f2a}
+  html.t-paper .wcal{background:#fffdf7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:240px;border-radius:8px;box-shadow:0 1px 1px rgba(92,70,40,.1),0 10px 24px -10px rgba(92,70,40,.35)}
+  html.t-paper .wcal .cd{border-top-color:rgba(92,70,40,.12)}
+  html.t-paper .wcal .wk{border-bottom-color:rgba(92,70,40,.18)}
+  html.t-paper .wcal .cd.today{box-shadow:inset 0 0 0 1.5px #355a8c}
+  html.t-paper .wcal .cd.today .n span{background:#b4553b}
+  html.t-paper .wcal .cd .ev.hol,html.t-paper .wcal .cd .ev.kt{background:rgba(180,85,59,.12);color:#9a3f2a}
+  html.t-paper .wcal .cd.sun .n,html.t-paper .wcal .cd.red .n,html.t-paper .wcal .wk span:first-child{color:#b4553b}
+  html.t-paper .wcal .cd.sat .n,html.t-paper .wcal .wk span:last-child{color:#355a8c}
+  html.t-paper .wcal .cd.vac{background:rgba(53,90,140,.06)}
+  html.t-paper .wg .grip{background:#fbf8f0;color:#7a6e5d;border-color:rgba(92,70,40,.2)}
+  html.t-paper .memo .mi input{background:#fffdf7;color:#2f2a23;border-color:rgba(92,70,40,.22)}
+  html.t-paper .pi{box-shadow:0 2px 2px rgba(92,70,40,.12),0 10px 16px -8px rgba(92,70,40,.35)}
+  html.t-paper .rf a{background:#fbf8f0;border-color:rgba(92,70,40,.15);color:#4a4136;border-radius:4px}
+  html.t-paper .pinf input{background:#fffdf7;color:#2f2a23}
+  html.t-paper .viewer,html.t-paper .mpane{background:#f2ecdf url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:240px}
+  html.t-paper .viewer .vh{background:rgba(246,241,231,.95)}
+  html.t-paper .viewer .vh button,html.t-paper .viewer .vh a{background:#fbf8f0;color:#4a4136;border-color:var(--line)}
+  html.t-paper .vys input{background:#fffdf7;color:#2f2a23}
+  html.t-paper .vyr{background:rgba(242,236,223,.97)}
+  html.t-paper .vyr a{background:#fffdf7;color:#2f2a23;border-radius:6px}
+  html.t-paper .bigcal{background:transparent}
+  html.t-paper .dayp .pc,html.t-paper .bigcal .memo{background:#fffdf7;border-radius:8px;box-shadow:0 1px 1px rgba(92,70,40,.1),0 8px 18px -10px rgba(92,70,40,.3)}
+  html.t-paper .mmenu,html.t-paper .pmenu,html.t-paper .qmore,html.t-paper .thmp{background:#fbf8f0;color:#2f2a23;border-radius:8px}
+  html.t-paper .mmenu button,html.t-paper .pmenu button,html.t-paper .qmore button{color:#2f2a23}
+  html.t-paper .pmenu button{background:#f3ecdd}
+  html.t-paper .ovb,html.t-paper .sheet .in{background:#fbf8f0;color:#2f2a23}
+  html.t-paper .toast{background:#fbf8f0;color:#2f2a23;box-shadow:0 10px 24px -8px rgba(92,70,40,.4)}
+  html.t-paper .alarm{background:#f2ecdf}
+  html.t-paper .alarm .ar2,html.t-paper .alarm .ar3{color:#2f2a23}
+  html.t-paper .alarm .ar1{color:#b4553b}
+  html.t-paper .alarm .ar4{color:#7a6e5d}
+  html.t-paper .alarm .ring{background:rgba(180,85,59,.15)}
+  html.t-paper .alarm .ab button{background:#355a8c;color:#f6f1e6}
+  html.t-paper .alarm .ab button.s{background:#fbf8f0;color:#355a8c}
+  html.t-paper .mtabs button.on{color:#355a8c}
+  html.t-paper .gate input,html.t-paper .jr button,html.t-paper .ovf button,html.t-paper #cardL button{color:#2f2a23}
+  html.t-paper .app{position:relative;z-index:1}
 </style>
 </head>
 <body>
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.17</span></h1>
+    <h1><b>집사</b><span class="ver">v1.18</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
     <button class="hb stop" id="bStop" type="button" title="기다리는 글을 거두고 처리 중인 일을 끊습니다">멈춤</button>
     <button class="hb thm" id="bThm" type="button" title="테마 바꾸기">🎨</button>
     <button class="hb more" id="bMore" type="button" aria-label="메뉴">⋯</button>
-    <div class="thmp" id="thmP" hidden><b>테마</b><button type="button" data-thm="dark"><i class="dk"></i>다크 <small style="color:var(--dim)">기본</small></button><button type="button" data-thm="pastel"><i class="ps"></i>파스텔</button></div>
+    <div class="thmp" id="thmP" hidden><b>테마</b><button type="button" data-thm="dark"><i class="dk"></i>다크 <small style="color:var(--dim)">기본</small></button><button type="button" data-thm="pastel"><i class="ps"></i>파스텔</button><button type="button" data-thm="paper"><i class="pp"></i>종이</button></div>
     <div class="mmenu" id="mMenu" hidden></div>
   </header>
   <div class="pstrip" id="pstrip" hidden></div>
@@ -1474,8 +1553,8 @@
 
 
   /* v1.17 테마 */
-  function thmSet(t) { document.documentElement.classList.toggle('t-pastel', t === 'pastel'); try { localStorage.setItem('mini.theme', t); } catch (_) {} thmDraw(); var mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.setAttribute('content', t === 'pastel' ? '#f7f3fb' : '#020204'); }
-  function thmCur() { return document.documentElement.classList.contains('t-pastel') ? 'pastel' : 'dark'; }
+  function thmSet(t) { document.documentElement.classList.toggle('t-pastel', t === 'pastel'); document.documentElement.classList.toggle('t-paper', t === 'paper'); try { localStorage.setItem('mini.theme', t); } catch (_) {} thmDraw(); var mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.setAttribute('content', t === 'pastel' ? '#f7f3fb' : t === 'paper' ? '#f2ecdf' : '#020204'); }
+  function thmCur() { var c = document.documentElement.classList; return c.contains('t-pastel') ? 'pastel' : c.contains('t-paper') ? 'paper' : 'dark'; }
   function thmDraw() { Array.prototype.forEach.call(document.querySelectorAll('#thmP [data-thm]'), function (b) { b.classList.toggle('on', b.dataset.thm === thmCur()); }); }
   $('bThm').onclick = function (e) { e.stopPropagation(); thmDraw(); $('thmP').hidden = !$('thmP').hidden; };
   $('thmP').addEventListener('click', function (e) { var b = e.target.closest('[data-thm]'); if (b) { thmSet(b.dataset.thm); } });
@@ -1507,14 +1586,14 @@
   function menuDraw() {
     var app = !!(window.JibsaApp && window.JibsaApp.settings), sp = $('speak') && $('speak').checked;
     $('mMenu').innerHTML = '<button type="button" data-m="new">🆕 새 대화</button><button type="button" data-m="stop" class="stop">⏹ 멈춤 — 하던 일 끊기</button><hr>'
-      + '<button type="button" data-m="thm">🎨 테마<span class="tg">' + (thmCur() === 'pastel' ? '파스텔' : '다크') + '</span></button><button type="button" data-m="speak">🔊 답 읽어 주기<span class="tg">' + (sp ? '켜짐' : '꺼짐') + '</span></button><button type="button" data-m="jobs">⏰ 예약 고치기</button>'
+      + '<button type="button" data-m="thm">🎨 테마<span class="tg">' + ({ pastel: '파스텔', paper: '종이', dark: '다크' })[thmCur()] + '</span></button><button type="button" data-m="speak">🔊 답 읽어 주기<span class="tg">' + (sp ? '켜짐' : '꺼짐') + '</span></button><button type="button" data-m="jobs">⏰ 예약 고치기</button>'
       + (app ? '<hr><button type="button" data-m="shot">📱 방금 찍은 화면 보내기</button><button type="button" data-m="set">⚙ 앱 설정</button>' : '')
       + '<button type="button" data-m="reload">↻ 새로 고침</button>';
   }
   $('bMore').onclick = function (e) { e.stopPropagation(); var m = $('mMenu'); if (m.hidden) { menuDraw(); m.hidden = false; } else m.hidden = true; };
   $('mMenu').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-m]'); if (!b) return; var a = b.dataset.m;
-    if (a === 'thm') { thmSet(thmCur() === 'pastel' ? 'dark' : 'pastel'); menuDraw(); return; }
+    if (a === 'thm') { var TH = ['dark', 'pastel', 'paper']; thmSet(TH[(TH.indexOf(thmCur()) + 1) % TH.length]); menuDraw(); return; }
     if (a === 'speak') { $('speak').checked = !$('speak').checked; $('speak').dispatchEvent(new Event('change')); menuDraw(); return; }
     $('mMenu').hidden = true;
     if (a === 'new') { tabSet('chat'); newChat(); } else if (a === 'stop') { if (confirm2('하던 일을 끊을까요?')) stop(); } else if (a === 'jobs') jobs();
