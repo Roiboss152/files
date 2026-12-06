@@ -43,7 +43,17 @@
   .hb:active{transform:scale(.92)}
   .hb.stop{color:#fca5a5;border-color:rgba(248,113,113,.3)}
   .body{flex:1;display:flex;min-height:0}
-  .chat{flex:1;display:flex;flex-direction:column;min-width:0}
+  .chat{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+  /* v1.11 보기 창 — 화제글·시세판·유튜브를 집사 창 안에서(넓은 화면은 채팅 자리, 좁은 화면은 화면 전체) */
+  .viewer{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;background:#06090e;border-left:1px solid var(--line);animation:vin .28s cubic-bezier(.22,1,.36,1) both}
+  @keyframes vin{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+  .viewer .vh{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);background:rgba(10,14,20,.95)}
+  .viewer .vh b{flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .viewer .vh button,.viewer .vh a{flex:none;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#dbe4ef;border-radius:9px;padding:6px 10px;font:inherit;font-size:12.5px;cursor:pointer;text-decoration:none}
+  .viewer .vh .vx{font-size:15px;padding:4px 10px}
+  .viewer iframe{flex:1;width:100%;border:0;background:#fff}
+  .viewer iframe.dark{background:#000}
+  @media (max-width:1099px){.viewer{position:fixed;z-index:70;border-left:0}}
   aside{display:none}
   @media (min-width:1100px){
     .app{max-width:1240px}
@@ -218,7 +228,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1>우리집 <b>집사</b><span class="ver">v1.10</span></h1>
+    <h1>우리집 <b>집사</b><span class="ver">v1.11</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="정해 둔 때에 집사가 스스로 하는 일">예약</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -226,6 +236,7 @@
   </header>
   <div class="pstrip" id="pstrip" hidden></div>
   <div class="body"><div class="chat">
+    <div class="viewer" id="viewer" hidden><div class="vh"><b id="vT"></b><button type="button" id="vAsk">집사에게 요약</button><a id="vNew" href="#" target="_blank" rel="noopener">새 창 ↗</a><button type="button" class="vx" id="vX" aria-label="닫기">✕</button></div><iframe id="vF" title="보기 창" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
   <div id="list" aria-live="polite"></div>
   <footer id="foot">
     <div class="pmenu" id="plus" hidden>
@@ -540,10 +551,10 @@
   function portHtml() {
     var j = PORT || {}, h = '', u = j.usage, w = j.wx, q = j.quote;
     h += '<div class="box"><h4>📊 사용량 <span class="pago">' + (u ? ago(u.at) : '') + '</span></h4>' + (u ? pbar('5시간 한도', u.five) + pbar('주간 한도', u.seven) + '<div class="pmoney">오늘 $' + (Number(u.today) || 0).toFixed(2) + ' · 이번 주 $' + (Number(u.week) || 0).toFixed(1) + '<small>API 정가 환산 — Max 요금제라 따로 청구되지 않음</small></div>' + ((u.top || []).length ? '<div class="ptop">' + u.top.map(function (x) { return '<div><span>$' + (Number(x.usd) || 0).toFixed(2) + '</span>' + esc(x.q) + '</div>'; }).join('') + '</div>' : '') : '<div class="pnone">집사가 다음 일을 마치면 나옵니다</div>') + '</div>';
-    if (w || q) h += '<div class="box"><h4>🌤 오늘 <span class="pago">' + ago((q || w).at) + '</span></h4>' + (w ? '<div class="pwx"><b>' + w.ico + ' ' + w.t + '°</b><span>' + esc(w.place) + ' · ' + esc(w.txt) + ' · 체감 ' + w.feel + '°</span><small>오늘 ' + w.today.lo + '~' + w.today.hi + '° · 비 ' + (w.today.rain || 0) + '%　내일 ' + w.tomorrow.ico + ' ' + w.tomorrow.lo + '~' + w.tomorrow.hi + '°</small></div>' : '') + (q ? '<div class="pq">' + q.items.map(function (x) { var p = x.pct, ser = (j.qchart && j.qchart.s || {})[x.k], href = x.etf ? 'https://m.stock.naver.com/domestic/stock/' + x.k + '/total' : 'https://site.roi0925003.workers.dev/'; return '<a href="' + href + '" target="_blank" rel="noopener" title="' + esc(x.nm) + (x.etf ? ' — 네이버 증권(20일)' : ' — 실시간 시세판(하루)') + '"><span>' + esc(x.nm) + '</span>' + spark(ser, p) + '<b>' + fmtN(x.c) + '</b><em class="' + (p > 0 ? 'up' : p < 0 ? 'dn' : '') + '">' + (p == null ? '' : (p > 0 ? '+' : '') + Number(p).toFixed(2) + '%') + '</em></a>'; }).join('') + '</div>' : '') + '</div>';
-    if (j.inven && (j.inven.items || []).length) h += '<div class="box"><h4>🔥 오늘의 화제 <a class="pmore" href="https://m.inven.co.kr/board/webzine/2097/#open-issue-topic" target="_blank" rel="noopener">인벤 ↗</a></h4>' + j.inven.items.map(function (x, i) { return '<div class="pit" style="animation-delay:' + (i * 0.04) + 's"><a href="' + esc(x.url) + '" target="_blank" rel="noopener"><i>' + x.n + '</i>' + esc(x.title) + (x.cm ? ' <span class="pcm">[' + x.cm + ']</span>' : '') + '</a>' + (x.sum ? '<small>' + esc(x.sum) + '</small>' : '') + '</div>'; }).join('') + '</div>';
+    if (w || q) h += '<div class="box"><h4>🌤 오늘 <span class="pago">' + ago((q || w).at) + '</span></h4>' + (w ? '<div class="pwx"><b>' + w.ico + ' ' + w.t + '°</b><span>' + esc(w.place) + ' · ' + esc(w.txt) + ' · 체감 ' + w.feel + '°</span><small>오늘 ' + w.today.lo + '~' + w.today.hi + '° · 비 ' + (w.today.rain || 0) + '%　내일 ' + w.tomorrow.ico + ' ' + w.tomorrow.lo + '~' + w.tomorrow.hi + '°</small></div>' : '') + (q ? '<div class="pq">' + q.items.map(function (x) { var p = x.pct, ser = (j.qchart && j.qchart.s || {})[x.k], href = 'https://site.roi0925003.workers.dev/#' + x.k; return '<a href="' + href + '" target="_blank" rel="noopener" data-view="q" data-vt="' + esc(x.nm) + ' — 실시간 시세판" title="' + esc(x.nm) + ' — 실시간 시세판' + '"><span>' + esc(x.nm) + '</span>' + spark(ser, p) + '<b>' + fmtN(x.c) + '</b><em class="' + (p > 0 ? 'up' : p < 0 ? 'dn' : '') + '">' + (p == null ? '' : (p > 0 ? '+' : '') + Number(p).toFixed(2) + '%') + '</em></a>'; }).join('') + '</div>' : '') + '</div>';
+    if (j.inven && (j.inven.items || []).length) h += '<div class="box"><h4>🔥 오늘의 화제 <a class="pmore" href="https://m.inven.co.kr/board/webzine/2097/#open-issue-topic" target="_blank" rel="noopener" data-view="iv" data-vt="인벤 오픈 이슈 갤러리">인벤 ↗</a></h4>' + j.inven.items.map(function (x, i) { return '<div class="pit" style="animation-delay:' + (i * 0.04) + 's"><a href="' + esc(x.url) + '" target="_blank" rel="noopener" data-view="iv" data-vt="' + esc(x.title) + '"><i>' + x.n + '</i>' + esc(x.title) + (x.cm ? ' <span class="pcm">[' + x.cm + ']</span>' : '') + '</a>' + (x.sum ? '<small>' + esc(x.sum) + '</small>' : '') + '</div>'; }).join('') + '</div>';
     if (j.gh && (j.gh.items || []).length) h += '<div class="box"><h4>🧪 이번 주 뜨는 AI · 깃허브</h4>' + j.gh.items.map(function (x, i) { return '<div class="pit" style="animation-delay:' + (i * 0.04) + 's"><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.name) + ' <span class="pcm">★' + fmtN(x.stars) + '</span></a><small>' + esc(x.ko || x.desc || '') + '</small>' + pask(x.url, '이 깃허브 저장소가 뭔지, 우리 일(밑그림·집사·영상)에 쓸 데가 있는지 짧게 알려 줘') + '</div>'; }).join('') + '</div>';
-    if (j.yt && (j.yt.items || []).length) h += '<div class="box"><h4>▶️ 유튜브 · AI 새 영상</h4>' + j.yt.items.map(function (x, i) { return '<div class="pit pyt" style="animation-delay:' + (i * 0.04) + 's"><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + (x.thumb ? '<img src="' + esc(x.thumb) + '" alt="" loading="lazy">' : '') + '</a><div><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a><small>' + esc(x.ch) + '</small></div></div>'; }).join('') + '</div>';
+    if (j.yt && (j.yt.items || []).length) h += '<div class="box"><h4>▶️ 유튜브 · AI 새 영상</h4>' + j.yt.items.map(function (x, i) { return '<div class="pit pyt" style="animation-delay:' + (i * 0.04) + 's"><a href="' + esc(x.url) + '" target="_blank" rel="noopener" data-view="yt" data-yt="' + esc(x.id) + '" data-vt="' + esc(x.title) + '">' + (x.thumb ? '<img src="' + esc(x.thumb) + '" alt="" loading="lazy">' : '') + '</a><div><a href="' + esc(x.url) + '" target="_blank" rel="noopener" data-view="yt" data-yt="' + esc(x.id) + '" data-vt="' + esc(x.title) + '">' + esc(x.title) + '</a><small>' + esc(x.ch) + '</small></div></div>'; }).join('') + '</div>';
     var k = j.sketch; if (k) h += '<div class="box"><h4>🗺 밑그림 오늘</h4><div class="psk">접속 <b>' + k.people + '</b>명 · 수집 <b>' + k.collect + '</b> · 출력 <b>' + k.print + '</b> · 카톡 <b>' + k.kakao + '</b>' + (k.keyBad ? (k.keys || []).map(function (x) { return '<span class="kw">⚠ ' + esc(x.name) + '<small>' + (x.state === 'err' ? '응답 없음 — 상대 서버가 느리거나 멈춤(키는 정상일 수 있음)' : x.state === 'model' ? '모델이 없어짐' : '키가 거절됨') + ' · ' + esc(x.why || '') + (x.chk ? ' · ' + esc(String(x.chk).slice(5)) + ' 점검' : '') + '</small></span>'; }).join('') + (k.admin ? '<a href="' + esc(k.admin) + '" target="_blank" rel="noopener" style="font-size:12px">관리 화면 › 설정 › 키 만료·점검 열기 ↗</a>' : '') : '') + '</div></div>';
     return h;
   }
@@ -566,6 +577,31 @@
   });
   setInterval(function () { if (key && !document.hidden) portLoad(); }, 60000);
   window.addEventListener('focus', function () { portLoad(); });
+
+  /* ── v1.11 보기 창 ── */
+  var vOn = false, vCur = null;
+  function openView(a) {
+    var kind = a.dataset.view, url = a.getAttribute('href'), src = url;
+    if (kind === 'yt' && a.dataset.yt) src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(a.dataset.yt) + '?autoplay=1&rel=0';
+    vCur = { kind: kind, url: url, title: a.dataset.vt || a.textContent.trim() };
+    $('vT').textContent = vCur.title; $('vNew').href = url; $('vAsk').hidden = kind === 'q';
+    var f = $('vF'); f.className = kind === 'yt' ? 'dark' : ''; if (f.getAttribute('src') !== src) f.src = src;
+    $('portOv').hidden = true;
+    if (!vOn) { vOn = true; $('viewer').hidden = false; try { history.pushState({ v: 1 }, ''); } catch (_) {} }
+  }
+  function closeView(fromPop) {
+    if (!vOn) return; vOn = false; $('viewer').hidden = true; $('vF').src = 'about:blank';
+    if (!fromPop) { try { if (history.state && history.state.v) history.back(); } catch (_) {} }
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-view]'); if (!a) return;
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;   /* Ctrl·가운데 누름은 예전처럼 새 창 */
+    e.preventDefault(); openView(a);
+  });
+  $('vX').onclick = function () { closeView(); };
+  window.addEventListener('popstate', function () { if (vOn) closeView(true); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && vOn) closeView(); });
+  $('vAsk').onclick = function () { if (!vCur) return; var c = vCur; closeView(); txt.value = (c.kind === 'yt' ? '이 영상 내용 요약해 줘' : '이 글 무슨 이야기인지 요약해 줘') + ' — ' + c.title + '\n' + c.url; send(); };
 
   /* 빠른 단추 — 첨부가 있을 때 할 일을 한 번에 */
   var QUICK = { '글로 옮기기': '사진·문서 속 글을 빠짐없이 그대로 옮겨 줘(표는 표로).', '요약': '핵심만 짧게 요약해 줘.', '문서로 만들기': '이 자료로 정리된 문서를 만들어 줘(인쇄용 파일도).', '회의록': '첨부한 사진·녹음·메모를 하나로 합쳐 회의록을 만들어 줘(인쇄용 파일도).' };
