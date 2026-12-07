@@ -1020,7 +1020,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.34</span></h1>
+    <h1><b>집사</b><span class="ver">v1.35</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1126,7 +1126,24 @@
     document.addEventListener('mouseover', function (e) { var c = e.target.closest && e.target.closest('.ji, button, a, label, h4, [data-tab]'); if (c) jiPlay(c.matches('.ji') ? c : c.querySelector('.ji')); });
     document.addEventListener('click', function (e) { var c = e.target.closest && e.target.closest('.ji, button, a, [data-tab], .b'); if (c) jiPlay(c.matches('.ji') ? c : c.querySelector('.ji')); }, true);
   }
+  /* v1.35 저절로 움직임 — 열 때 보이는 아이콘을 위에서부터 차례로 한 번, 그 뒤 3초마다 보이는 아이콘 하나씩(사용자 「3초 간격」). 다른 탭·화면 밖·움직임 줄이기면 쉼 */
+  var JI_CALM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function jiSeen() {
+    return Array.prototype.filter.call(document.querySelectorAll('.ji'), function (g) {
+      if (g.closest('[hidden]')) return false;
+      var r = g.getBoundingClientRect();
+      return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+    });
+  }
+  function jiIntro() { if (JI_CALM) return; jiSeen().sort(function (a, b) { return a.getBoundingClientRect().top - b.getBoundingClientRect().top; }).slice(0, 40).forEach(function (g, i) { setTimeout(function () { jiPlay(g); }, i * 70); }); }
+  function jiIdle() {
+    if (JI_CALM || document.hidden) return;
+    var c = jiSeen().filter(function (g) { return !g._jt || Date.now() - g._jt > 2500; });
+    if (c.length) jiPlay(c[Math.floor(Math.random() * c.length)]);
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', jiStart); else setTimeout(jiStart, 0);
+  setTimeout(function () { jiIntro(); setInterval(jiIdle, 3000); }, 1600);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(jiIntro, 300); });
   var GATE = 'https://kt-gate.roi0925003.workers.dev';
   var KEY_STORE = 'mini.k';
   var $ = function (id) { return document.getElementById(id); };
