@@ -814,7 +814,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.32</span></h1>
+    <h1><b>집사</b><span class="ver">v1.33</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1004,7 +1004,10 @@
       Object.keys(j.sts || {}).forEach(function (id) { var el = document.querySelector('#m' + id + ' .sti'); if (el) el.innerHTML = stHtml(j.sts[id]); });
       if (firstLoad && !list.children.length) list.innerHTML = '<div class="empty"><b>집사</b>에게 무엇이든 맡겨 보세요.<br>사진·파일도 보낼 수 있고, 다 되면 휴대폰 알림으로 알려 드립니다.<br><span style="font-size:12.5px;color:var(--dim)">/새 대화 — 앞 이야기를 잊고 새로 · /멈춤 — 하던 일 끊기</span></div>';
       var pc = $('pc'); pc.classList.toggle('on', !!(j.pc && j.pc.on)); $('pcT').textContent = j.pc && j.pc.on ? '대기 중' : '쉬는 중'; pc.title = j.pc && j.pc.on ? '집사가 맡길 일을 기다리는 중' : ('집사가 쉬는 중' + (j.pc && j.pc.last ? ' — 마지막 소식 ' + j.pc.last.slice(5) : ''));
-      if (added && stick) { list.scrollTop = list.scrollHeight; if (firstLoad) setTimeout(function () { list.scrollTop = list.scrollHeight; }, 500); }   /* 그림이 늦게 그려져 높이가 늘어도 맨 아래로 */
+      if (added && stick) {
+        if (firstLoad) { var sb = list.style.scrollBehavior; list.style.scrollBehavior = 'auto'; list.scrollTop = list.scrollHeight; setTimeout(function () { list.scrollTop = list.scrollHeight; list.style.scrollBehavior = sb; }, 500); }   /* v1.33 처음 열 땐 맨 위부터 주르륵 내려가지 않게 즉시 이동(smooth 잠깐 끔). 그림이 늦게 그려져 높이가 늘어도 맨 아래로 */
+        else { list.scrollTop = list.scrollHeight; }
+      }
       firstLoad = false;
       var running = Object.keys(j.sts || {}).some(function (id) { return j.sts[id] === 'wait' || j.sts[id] === 'run'; });
       timer = setTimeout(poll, document.hidden ? 15000 : (fast > Date.now() || running) ? 2500 : 5000);
