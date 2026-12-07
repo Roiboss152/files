@@ -336,6 +336,22 @@
   .tg small,.rf button.tr small{position:absolute;left:0;right:0;bottom:0;padding:3px;background:rgba(0,0,0,.6);font-size:10.5px;color:#dbe4ef}
   .ovf{margin-top:12px;text-align:right}.ovf button{background:rgba(255,255,255,.08);border:0;color:#dbe4ef;border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer}
   #cardL button{display:block;width:100%;text-align:left;margin-bottom:6px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#fff;font:inherit;cursor:pointer}
+  /* v1.30 캡처 미리보기 창 — 회사 PC 화면을 보면서 찰칵, 연속으로 */
+  #cardOv2 .ovb{max-width:min(720px,calc(100vw - 20px))}
+  .cardpv{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9;border:1px solid var(--line)}
+  .cardpv video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+  .cardbtns{display:flex;gap:8px;align-items:stretch;margin-top:10px}
+  #cardSnap{flex:1;padding:13px;border-radius:12px;border:0;background:var(--acc);color:#04121f;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+  #cardSnap:active{transform:scale(.98)}
+  .cardbtns .sub{padding:0 15px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#cfe6ff;font:inherit;font-size:13.5px;cursor:pointer}
+  .cardstrip{display:flex;gap:6px;overflow-x:auto;margin-top:10px;min-height:4px;padding-bottom:2px}
+  .cardstrip img{height:60px;width:auto;border-radius:8px;border:1px solid var(--line);flex:0 0 auto;background:#000}
+  html.lt .cardbtns .sub{color:var(--tx)}
+  /* v1.30 최근 파일 오른쪽 단추(길게 누르기) 메뉴 — 광·휴대폰·첨부 */
+  #capMenu{position:fixed;z-index:95;background:rgba(12,16,23,.98);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.6);min-width:168px}
+  #capMenu button{display:block;width:100%;text-align:left;padding:10px 12px;border:0;background:none;color:#e8eef7;font:inherit;font-size:13.5px;border-radius:8px;cursor:pointer}
+  #capMenu button:hover{background:rgba(79,172,254,.16)}
+  html.lt #capMenu{background:#fff;border-color:var(--line)}html.lt #capMenu button{color:var(--tx)}html.lt #capMenu button:hover{background:rgba(0,0,0,.06)}
   .b a{word-break:break-all}
   .f{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
   .f img,.f video{max-width:240px;max-height:320px;width:auto;height:auto;object-fit:contain;border-radius:12px;border:1px solid var(--line);display:block}
@@ -798,7 +814,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.29</span></h1>
+    <h1><b>집사</b><span class="ver">v1.30</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -847,6 +863,8 @@
   <div class="ov" id="portOv" hidden><div class="ovb"><div class="ovh"><b>오늘</b><span id="portAt"></span><button type="button" class="x" data-close>✕</button></div><div id="portM"></div></div></div>
   <div class="ov" id="trayOv" hidden><div class="ovb"><div class="ovh"><b>📱 폰 스크린샷</b><span>집사 앱이 올려 둔 것(24시간) — 누르면 첨부</span><button type="button" class="x" data-close>✕</button></div><div class="tg" id="trayG"></div><div class="ovf"><button type="button" id="trayClr">모두 비우기</button></div></div></div>
   <div class="ov" id="cardOv" hidden><div class="ovb"><div class="ovh"><b>🖥 캡처카드 고르기</b><span>회사 PC 화면이 들어오는 장치</span><button type="button" class="x" data-close>✕</button></div><div id="cardL"></div><div class="ovf" style="color:var(--dim);font-size:12px;text-align:left">OBS가 켜져 있으면 장치를 열 수 없습니다 — OBS를 끄고 다시 눌러 주세요.</div></div></div>
+  <div class="ov" id="cardOv2" hidden><div class="ovb"><div class="ovh"><b>🖥 캡처카드</b><span>회사 PC 화면 — 보면서 찰칵, 여러 장도</span><button type="button" class="x" data-close>✕</button></div><div class="cardpv"><video id="cardV" muted playsinline></video></div><div class="cardbtns"><button type="button" id="cardSnap">📸 찰칵</button><button type="button" id="cardDev" class="sub">장치 바꾸기</button><button type="button" id="cardEnd" class="sub">끝</button></div><div class="cardstrip" id="cardStrip"></div><div class="ovf" style="color:var(--dim);font-size:12px;text-align:left">찍은 화면은 왼쪽 「최근 파일」에 쌓여요 — 거기서 첨부·광·휴대폰으로 보냅니다.</div></div></div>
+  <div id="capMenu" hidden></div>
   </div>
   <aside id="side" aria-label="옆 칸">
     <div class="wg" data-w="clock"><div class="box clk" id="sideClock"><div class="ct" id="clkT">--:--<small>--</small></div><div class="cdt" id="clkD"></div><div class="cpg" id="clkP" hidden><span id="clkPt"></span><i><b id="clkPb"></b></i></div><div class="cnx" id="clkN" title="일정 시각이 되면 채팅 칸 전체와 휴대폰으로 알려 드려요">⏰ 다음 알림 없음</div><div class="cup" id="clkUp" hidden></div></div></div>
@@ -1067,26 +1085,37 @@
   $('recEnd').onclick = function () { if (rec) rec.stop(); };
   $('recNo').onclick = function () { if (rec) { rec._cancel = true; rec.stop(); } };
 
-  /* 캡처카드 — 웹캠처럼 잡히는 장치를 브라우저가 직접 열어 한 장 찍는다(OBS 없이) */
+  /* 캡처카드(v1.30) — 장치를 열어 「미리보기 창」에 회사 PC 화면을 띄우고, 보면서 찰칵·연속으로 찍는다(OBS 없이) */
+  var cardStream = null, cardN = 0;
   function cardShot(pick) {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('이 브라우저는 장치를 열 수 없습니다'); return; }
     var id = ''; try { id = localStorage.getItem('mini.card') || ''; } catch (_) {}
     if (!id || pick) return cardPick();
-    toast('캡처카드 화면을 받는 중…');
     navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: id }, width: { ideal: 1920 }, height: { ideal: 1080 } } }).then(function (st) {
-      var v = document.createElement('video'); v.muted = true; v.playsInline = true; v.srcObject = st;
-      v.play().then(function () {
-        setTimeout(function () {   /* 첫 장면이 검게 나오지 않게 잠깐 기다린다 */
-          var c = document.createElement('canvas'); c.width = v.videoWidth || 1920; c.height = v.videoHeight || 1080;
-          c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); st.getTracks().forEach(function (t) { t.stop(); });
-          c.toBlob(function (b) { var d = new Date(); addFile(new File([b], '회사PC_' + ('0' + d.getHours()).slice(-2) + ('0' + d.getMinutes()).slice(-2) + ('0' + d.getSeconds()).slice(-2) + '.jpg', { type: 'image/jpeg' }), 'card'); }, 'image/jpeg', 0.92);
-        }, 600);
-      });
+      cardStop(); cardStream = st; cardN = 0;
+      var v = $('cardV'); v.srcObject = st; var pp = v.play(); if (pp && pp.catch) pp.catch(function () {});
+      $('cardStrip').innerHTML = ''; $('cardOv2').hidden = false;
     }).catch(function (e) {
       if (e && (e.name === 'NotReadableError' || e.name === 'TrackStartError')) toast('캡처카드를 다른 프로그램(OBS 등)이 쓰고 있습니다 — 끄고 다시 눌러 주세요');
       else { try { localStorage.removeItem('mini.card'); } catch (_) {} cardPick(); }
     });
   }
+  function cardStop() { if (cardStream) { cardStream.getTracks().forEach(function (t) { t.stop(); }); cardStream = null; } var v = $('cardV'); if (v) { try { v.pause(); } catch (_) {} v.srcObject = null; } }
+  function cardSnap() {
+    var v = $('cardV'); if (!v || !v.videoWidth) { toast('아직 화면이 안 들어왔어요 — 잠깐 뒤 다시 눌러 주세요'); return; }
+    var c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+    c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+    c.toBlob(function (b) {
+      if (!b) { toast('찍지 못했어요 — 다시 눌러 주세요'); return; }
+      var d = new Date(), im = document.createElement('img'); im.src = URL.createObjectURL(b);
+      var strip = $('cardStrip'); strip.insertBefore(im, strip.firstChild); cardN++;
+      capSave(new File([b], '회사PC_' + ('0' + d.getHours()).slice(-2) + ('0' + d.getMinutes()).slice(-2) + ('0' + d.getSeconds()).slice(-2) + '.jpg', { type: 'image/jpeg' }), true);
+    }, 'image/jpeg', 0.92);
+  }
+  $('cardSnap').onclick = cardSnap;
+  $('cardDev').onclick = function () { cardStop(); $('cardOv2').hidden = true; cardPick(); };
+  $('cardEnd').onclick = function () { cardStop(); $('cardOv2').hidden = true; if (cardN) toast(cardN + '장을 최근 파일에 넣었어요'); };
+  $('cardOv2').addEventListener('click', function (e) { if (e.target === this || e.target.hasAttribute('data-close')) cardStop(); });
   function cardPick() {
     navigator.mediaDevices.getUserMedia({ video: true }).then(function (st) {
       st.getTracks().forEach(function (t) { t.stop(); });
@@ -1533,11 +1562,11 @@
   var CAPS = [];
   try { CAPS = (JSON.parse(localStorage.getItem('mini.caps') || '[]') || []).filter(function (x) { return Date.now() - x.at < 2 * 864e5; }); } catch (_) { CAPS = []; }
   function capKeep() { try { localStorage.setItem('mini.caps', JSON.stringify(CAPS.slice(0, 24))); } catch (_) {} }
-  function capSave(f) {
-    toast((/^video/.test(f.type) ? '녹화한 영상을' : '찍은 화면을') + ' 최근 파일에 넣는 중…');
+  function capSave(f, quiet) {
+    if (!quiet) toast((/^video/.test(f.type) ? '녹화한 영상을' : '찍은 화면을') + ' 최근 파일에 넣는 중…');
     upload(f, function () {}).then(function (j) {
       CAPS.unshift({ k: j.k, name: f.name, type: j.type || f.type, size: j.size || f.size, url: GATE + '/mf/' + String(j.k).slice(2), at: Date.now(), used: false });
-      capKeep(); sideFiles(); toast('최근 파일에 넣었어요 — 보낼 때 눌러서 첨부');
+      capKeep(); sideFiles(); if (!quiet) toast('최근 파일에 넣었어요 — 보낼 때 눌러서 첨부');
     }).catch(function (e) { toast('올리지 못했어요 — ' + e.message); });
   }
   function sideFiles() {
@@ -1545,7 +1574,7 @@
     var sf = $('sideFiles'), n0 = C.length + L.length, k0 = C[0] && C[0].k, fl = sideFiles._k !== undefined && k0 && k0 !== sideFiles._k; sideFiles._k = k0 || '';
     sf.classList.add('mos'); sf.style.setProperty('--rows', Math.ceil(n0 / 3)); sf.style.aspectRatio = '3 / ' + Math.ceil(n0 / 3); sf.style.gridTemplateColumns = sf.style.gridTemplateRows = ''; sf.classList.remove('on');
     sf.innerHTML = C.map(function (q, i) { var u = esc(q.url), n = esc(q.name || 'file'), v = /^video\//.test(q.type);
-      return '<a href="#" class="cap' + (q.used ? ' used' : '') + '" data-cap="' + i + '" title="' + n + ' — 누르면 첨부 칸으로">' + (v ? '<video src="' + u + '#t=0.5" muted preload="metadata"></video>' : /^image\//.test(q.type) ? '<img src="' + u + '" alt="" loading="lazy">' : '<span class="fx">📎 ' + n + '</span>') + '<b class="cb">' + (v ? '🎬 녹화' : /^image\//.test(q.type) ? (/^웹_/.test(q.name) ? '🖥 웹' : '📸 캡처') : '⬇ 받음') + '</b>' + (q.used ? '<b class="cu">✓ 첨부함</b>' : '<b class="cu add">＋ 첨부</b>') + '</a>'; }).join('')
+      return '<a href="#" class="cap' + (q.used ? ' used' : '') + '" data-cap="' + i + '" title="' + n + ' — 누르면 첨부 · 오른쪽 단추(길게 누르기)로 광·휴대폰">' + (v ? '<video src="' + u + '#t=0.5" muted preload="metadata"></video>' : /^image\//.test(q.type) ? '<img src="' + u + '" alt="" loading="lazy">' : '<span class="fx">📎 ' + n + '</span>') + '<b class="cb">' + (v ? '🎬 녹화' : /^image\//.test(q.type) ? (/^웹_/.test(q.name) ? '🖥 웹' : '📸 캡처') : '⬇ 받음') + '</b>' + (q.used ? '<b class="cu">✓ 첨부함</b>' : '<b class="cu add">＋ 첨부</b>') + '</a>'; }).join('')
       + L.map(function (q) { var u = esc(q.url), n = esc(q.name || 'file');
       return /^image\//.test(q.type) ? '<a href="#" data-big="' + u + '" title="' + n + '"><img src="' + u + '" alt="' + n + '" loading="lazy" data-big="' + u + '"></a>'
         : '<a href="' + u + '?dl=1" target="_blank" rel="noopener" title="' + n + '"><span class="fx">' + (/^video\//.test(q.type) ? '🎬 ' : '📎 ') + n + '</span></a>'; }).join('');
@@ -1566,11 +1595,57 @@
     document.addEventListener('mouseout', function (e) { var m = e.target.closest && e.target.closest('.mos'); if (!m || (e.relatedTarget && m.contains(e.relatedTarget))) return; off(m); });
   })();
   $('sideFiles').addEventListener('click', function (e) {
+    if (capLP) { capLP = false; e.preventDefault(); return; }   /* v1.30 길게 누른 뒤의 탭은 첨부로 치지 않는다 */
     var c = e.target.closest('[data-cap]');
-    if (c) { e.preventDefault(); var q = CAPS[+c.dataset.cap]; if (!q) return;
-      if (pending.some(function (x) { return x.k === q.k; })) { toast('이미 첨부 칸에 있어요'); return; }
-      pending.push({ name: q.name, k: q.k, type: q.type, size: q.size }); drawChips(); q.used = true; capKeep(); sideFiles(); toast('첨부 칸에 넣었어요'); return; }
+    if (c) { e.preventDefault(); capAttach(CAPS[+c.dataset.cap]); return; }
     var t = e.target.closest('[data-big]'); if (!t) return; e.preventDefault(); $('lbImg').src = t.dataset.big; $('lbSave').href = t.dataset.big + '?dl=1'; $('lb').classList.add('show'); });
+  /* v1.30 최근 파일 한 줄 → 첨부·광·휴대폰(탭=첨부, 오른쪽 단추·길게 누르기=메뉴) */
+  function capAttach(q) {
+    if (!q) return;
+    if (pending.some(function (x) { return x.k === q.k; })) { toast('이미 첨부 칸에 있어요'); return; }
+    pending.push({ name: q.name, k: q.k, type: q.type, size: q.size }); drawChips(); q.used = true; capKeep(); sideFiles(); toast('첨부 칸에 넣었어요');
+  }
+  function capToBox(q) {
+    if (!q || !q.url) return; var bk = (PORT && PORT.boxKey) || '';
+    if (!bk) { toast('광 열쇠를 아직 못 받았어요 — 잠시 뒤 다시 눌러 주세요'); return; }
+    toast('광으로 보내는 중…');
+    fetch(q.url).then(function (r) { if (!r.ok) throw new Error('파일을 못 읽었어요'); return r.blob(); }).then(function (b) {
+      var fd = new FormData(); fd.append('file', new File([b], q.name || '파일', { type: q.type || b.type || 'application/octet-stream' })); fd.append('title', q.name || '파일');
+      return fetch(GATE + '/box/' + bk + '/send', { method: 'POST', body: fd });
+    }).then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.ok) throw new Error((j && j.error) || '보내지 못했어요'); toast('광으로 보냈어요 — 회사노트북에서 받으세요'); })
+      .catch(function (e) { toast('광으로 못 보냈어요 — ' + e.message); });
+  }
+  function capToPhone(q) {
+    if (!q || !q.k) return; toast('휴대폰으로 보내는 중…');
+    api('tophone', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: q.k, name: q.name, type: q.type, size: q.size }) })
+      .then(function () { toast('휴대폰(알림함)으로 보냈어요'); })
+      .catch(function (e) { toast('휴대폰으로 못 보냈어요 — ' + e.message); });
+  }
+  var capMenuI = -1, capLP = false;
+  function capMenuShow(x, y, idx) {
+    var q = CAPS[idx]; if (!q) return; capMenuI = idx; var m = $('capMenu');
+    m.innerHTML = '<button data-a="att">＋ 첨부 칸에</button><button data-a="box">📥 광으로 보내기</button><button data-a="phone">📱 휴대폰으로 보내기</button>' + (/^image\//.test(q.type || '') ? '<button data-a="big">🔍 크게 보기</button>' : '');
+    m.hidden = false; var w = m.offsetWidth, h = m.offsetHeight;
+    m.style.left = Math.max(6, Math.min(x, innerWidth - w - 6)) + 'px'; m.style.top = Math.max(6, Math.min(y, innerHeight - h - 6)) + 'px';
+  }
+  function capMenuHide() { $('capMenu').hidden = true; capMenuI = -1; }
+  $('capMenu').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; var q = CAPS[capMenuI]; capMenuHide(); if (!q) return;
+    var a = b.dataset.a;
+    if (a === 'att') capAttach(q);
+    else if (a === 'box') capToBox(q);
+    else if (a === 'phone') capToPhone(q);
+    else if (a === 'big') { $('lbImg').src = q.url; $('lbSave').href = q.url + '?dl=1'; $('lb').classList.add('show'); }
+  });
+  $('sideFiles').addEventListener('contextmenu', function (e) { var c = e.target.closest('[data-cap]'); if (!c) return; e.preventDefault(); capMenuShow(e.clientX, e.clientY, +c.dataset.cap); });
+  (function () {   /* 길게 누르기(터치) → 같은 메뉴 */
+    var tm = 0, px = 0, py = 0, sf = $('sideFiles');
+    sf.addEventListener('touchstart', function (e) { var c = e.target.closest('[data-cap]'); if (!c) return; var tt = e.touches[0]; px = tt.clientX; py = tt.clientY; tm = setTimeout(function () { tm = 0; capLP = true; capMenuShow(px, py, +c.dataset.cap); }, 500); }, { passive: true });
+    sf.addEventListener('touchmove', function (e) { if (!tm) return; var tt = e.touches[0]; if (Math.abs(tt.clientX - px) > 10 || Math.abs(tt.clientY - py) > 10) { clearTimeout(tm); tm = 0; } }, { passive: true });
+    sf.addEventListener('touchend', function () { if (tm) { clearTimeout(tm); tm = 0; } });
+  })();
+  document.addEventListener('click', function (e) { if (!$('capMenu').hidden && !$('capMenu').contains(e.target)) capMenuHide(); });
+  document.addEventListener('scroll', capMenuHide, true);
   function sideJobs() { if (CAL.y) calLoad(true); }   /* v1.13 예약은 달력 아래 한 줄로 합침 */
   /* v1.04 끌어다 놓기 */
   var dragN = 0;
