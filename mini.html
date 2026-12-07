@@ -814,7 +814,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.30</span></h1>
+    <h1><b>집사</b><span class="ver">v1.31</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -863,7 +863,7 @@
   <div class="ov" id="portOv" hidden><div class="ovb"><div class="ovh"><b>오늘</b><span id="portAt"></span><button type="button" class="x" data-close>✕</button></div><div id="portM"></div></div></div>
   <div class="ov" id="trayOv" hidden><div class="ovb"><div class="ovh"><b>📱 폰 스크린샷</b><span>집사 앱이 올려 둔 것(24시간) — 누르면 첨부</span><button type="button" class="x" data-close>✕</button></div><div class="tg" id="trayG"></div><div class="ovf"><button type="button" id="trayClr">모두 비우기</button></div></div></div>
   <div class="ov" id="cardOv" hidden><div class="ovb"><div class="ovh"><b>🖥 캡처카드 고르기</b><span>회사 PC 화면이 들어오는 장치</span><button type="button" class="x" data-close>✕</button></div><div id="cardL"></div><div class="ovf" style="color:var(--dim);font-size:12px;text-align:left">OBS가 켜져 있으면 장치를 열 수 없습니다 — OBS를 끄고 다시 눌러 주세요.</div></div></div>
-  <div class="ov" id="cardOv2" hidden><div class="ovb"><div class="ovh"><b>🖥 캡처카드</b><span>회사 PC 화면 — 보면서 찰칵, 여러 장도</span><button type="button" class="x" data-close>✕</button></div><div class="cardpv"><video id="cardV" muted playsinline></video></div><div class="cardbtns"><button type="button" id="cardSnap">📸 찰칵</button><button type="button" id="cardDev" class="sub">장치 바꾸기</button><button type="button" id="cardEnd" class="sub">끝</button></div><div class="cardstrip" id="cardStrip"></div><div class="ovf" style="color:var(--dim);font-size:12px;text-align:left">찍은 화면은 왼쪽 「최근 파일」에 쌓여요 — 거기서 첨부·광·휴대폰으로 보냅니다.</div></div></div>
+  <div class="ov" id="cardOv2" hidden><div class="ovb"><div class="ovh"><b>🖥 캡처카드</b><span>회사 PC 화면 — 보면서 찰칵, 여러 장도</span><button type="button" class="x" data-close>✕</button></div><div class="cardpv"><video id="cardV" muted playsinline></video></div><div class="cardbtns"><button type="button" id="cardSnap">📸 찰칵</button><button type="button" id="cardDev" class="sub">장치 바꾸기</button><button type="button" id="cardEnd" class="sub">끝</button></div><div class="cardstrip" id="cardStrip"></div><div class="ovf" style="color:var(--dim);font-size:12px;text-align:left">찍는 대로 채팅 첨부 칸에 들어가요 — 끝내고 「보내기」. 최근 파일에도 남아 광·휴대폰으로도 보낼 수 있어요.</div></div></div>
   <div id="capMenu" hidden></div>
   </div>
   <aside id="side" aria-label="옆 칸">
@@ -1109,12 +1109,12 @@
       if (!b) { toast('찍지 못했어요 — 다시 눌러 주세요'); return; }
       var d = new Date(), im = document.createElement('img'); im.src = URL.createObjectURL(b);
       var strip = $('cardStrip'); strip.insertBefore(im, strip.firstChild); cardN++;
-      capSave(new File([b], '회사PC_' + ('0' + d.getHours()).slice(-2) + ('0' + d.getMinutes()).slice(-2) + ('0' + d.getSeconds()).slice(-2) + '.jpg', { type: 'image/jpeg' }), true);
+      capSave(new File([b], '회사PC_' + ('0' + d.getHours()).slice(-2) + ('0' + d.getMinutes()).slice(-2) + ('0' + d.getSeconds()).slice(-2) + '.jpg', { type: 'image/jpeg' }), true, function (entry) { capAttach(entry, true); });   /* v1.31 찍는 대로 채팅 첨부에도 바로 */
     }, 'image/jpeg', 0.92);
   }
   $('cardSnap').onclick = cardSnap;
   $('cardDev').onclick = function () { cardStop(); $('cardOv2').hidden = true; cardPick(); };
-  $('cardEnd').onclick = function () { cardStop(); $('cardOv2').hidden = true; if (cardN) toast(cardN + '장을 최근 파일에 넣었어요'); };
+  $('cardEnd').onclick = function () { cardStop(); $('cardOv2').hidden = true; if (cardN) toast(cardN + '장을 채팅 첨부 칸에 넣었어요 — 「보내기」를 누르면 집사에게 갑니다'); };
   $('cardOv2').addEventListener('click', function (e) { if (e.target === this || e.target.hasAttribute('data-close')) cardStop(); });
   function cardPick() {
     navigator.mediaDevices.getUserMedia({ video: true }).then(function (st) {
@@ -1562,11 +1562,12 @@
   var CAPS = [];
   try { CAPS = (JSON.parse(localStorage.getItem('mini.caps') || '[]') || []).filter(function (x) { return Date.now() - x.at < 2 * 864e5; }); } catch (_) { CAPS = []; }
   function capKeep() { try { localStorage.setItem('mini.caps', JSON.stringify(CAPS.slice(0, 24))); } catch (_) {} }
-  function capSave(f, quiet) {
+  function capSave(f, quiet, onDone) {
     if (!quiet) toast((/^video/.test(f.type) ? '녹화한 영상을' : '찍은 화면을') + ' 최근 파일에 넣는 중…');
     upload(f, function () {}).then(function (j) {
-      CAPS.unshift({ k: j.k, name: f.name, type: j.type || f.type, size: j.size || f.size, url: GATE + '/mf/' + String(j.k).slice(2), at: Date.now(), used: false });
-      capKeep(); sideFiles(); if (!quiet) toast('최근 파일에 넣었어요 — 보낼 때 눌러서 첨부');
+      var entry = { k: j.k, name: f.name, type: j.type || f.type, size: j.size || f.size, url: GATE + '/mf/' + String(j.k).slice(2), at: Date.now(), used: false };
+      CAPS.unshift(entry); capKeep(); sideFiles(); if (!quiet) toast('최근 파일에 넣었어요 — 보낼 때 눌러서 첨부');
+      if (onDone) try { onDone(entry); } catch (_) {}
     }).catch(function (e) { toast('올리지 못했어요 — ' + e.message); });
   }
   function sideFiles() {
@@ -1600,10 +1601,10 @@
     if (c) { e.preventDefault(); capAttach(CAPS[+c.dataset.cap]); return; }
     var t = e.target.closest('[data-big]'); if (!t) return; e.preventDefault(); $('lbImg').src = t.dataset.big; $('lbSave').href = t.dataset.big + '?dl=1'; $('lb').classList.add('show'); });
   /* v1.30 최근 파일 한 줄 → 첨부·광·휴대폰(탭=첨부, 오른쪽 단추·길게 누르기=메뉴) */
-  function capAttach(q) {
-    if (!q) return;
-    if (pending.some(function (x) { return x.k === q.k; })) { toast('이미 첨부 칸에 있어요'); return; }
-    pending.push({ name: q.name, k: q.k, type: q.type, size: q.size }); drawChips(); q.used = true; capKeep(); sideFiles(); toast('첨부 칸에 넣었어요');
+  function capAttach(q, quiet) {
+    if (!q || !q.k) return;
+    if (pending.some(function (x) { return x.k === q.k; })) { if (!quiet) toast('이미 첨부 칸에 있어요'); return; }
+    pending.push({ name: q.name, k: q.k, type: q.type, size: q.size }); drawChips(); q.used = true; capKeep(); sideFiles(); if (!quiet) toast('첨부 칸에 넣었어요');
   }
   function capToBox(q) {
     if (!q || !q.url) return; var bk = (PORT && PORT.boxKey) || '';
