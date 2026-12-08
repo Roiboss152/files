@@ -932,6 +932,25 @@
   /* 글 짜임: 제목줄 · 흐린 덧말 · 인용 · 문단과 목록 사이 */
   .b .mt{margin:0 0 2px;font-weight:700;font-size:1.02em}
   .b .ms{margin:0 0 10px;font-size:12.5px;color:var(--mut)}
+  /* v1.36 부품 — 카드 티 없이 선 하나, 그림자 없음 */
+  .b .mtb{overflow-x:auto;margin:4px 0 10px}
+  .b .mtb table{border-collapse:collapse;font-size:13px;min-width:60%}
+  .b .mtb th,.b .mtb td{padding:6px 10px;text-align:left;border-bottom:1px solid var(--line);border-bottom-color:color-mix(in srgb,currentColor 14%,transparent);white-space:nowrap}
+  .b .mtb th{font-weight:600;color:var(--mut);font-size:12px}
+  .b .mck{list-style:none;padding:0;margin:2px 0 10px}
+  .b .mck li{display:flex;gap:8px;align-items:flex-start;margin:4px 0}
+  .b .ck{flex:none;width:16px;height:16px;margin-top:2px;border:1.5px solid currentColor;border-radius:4px;background:none;opacity:.55;padding:0;cursor:pointer;position:relative}
+  .b .ck.on{opacity:1}
+  .b .ck.on::after{content:'';position:absolute;left:4px;top:0;width:4px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  .b .ck.on+span{opacity:.5;text-decoration:line-through}
+  .b .mrp{margin:6px 0 10px;border-left:2px solid currentColor;border-left-color:color-mix(in srgb,currentColor 35%,transparent);padding:2px 0 2px 12px}
+  .b .mrh{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);margin-bottom:4px}
+  .b .mcp,.b .mqb{font:inherit;font-size:12px;color:inherit;background:none;border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 30%,transparent);border-radius:6px;padding:3px 10px;cursor:pointer}
+  .b .mqr{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+  .b .mqb{font-size:13px;padding:5px 14px}
+  .b .msc{margin:4px 0 10px;border-top:1px solid var(--line);border-top-color:color-mix(in srgb,currentColor 14%,transparent)}
+  .b .msr{display:grid;grid-template-columns:auto auto 1fr;gap:10px;padding:6px 0;font-size:13px;border-bottom:1px solid var(--line);border-bottom-color:color-mix(in srgb,currentColor 14%,transparent)}
+  .b .msr span:last-child{color:var(--mut)}
   .b p{margin:0 0 10px}
   .b>:last-child{margin-bottom:0}
   .b ul,.b ol{margin:2px 0 10px;padding-left:20px}
@@ -1020,7 +1039,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.35</span></h1>
+    <h1><b>집사</b><span class="ver">v1.36</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1196,6 +1215,13 @@
     return out;
   }
   /* v1.26 읽기 좋게 — 제목·굵게·목록·문단 여백(이미 esc 된 글자에만 쓴다) */
+  /* v1.36 부품 단추 — 체크 바꾸기 · 답장 복사 · 단추 줄은 그 말을 집사에게 보냄 */
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('.ck,.mcp,.mqb'); if (!t) return;
+    if (t.classList.contains('ck')) { var on = !t.classList.contains('on'); t.classList.toggle('on', on); t.setAttribute('aria-pressed', on); return; }
+    if (t.classList.contains('mcp')) { var b = t.closest('.mrp').querySelector('.mrb'); var tx = b.innerText; (navigator.clipboard ? navigator.clipboard.writeText(tx) : Promise.reject()).then(function () { toast('복사했습니다'); }, function () { toast('복사가 안 됩니다 — 길게 눌러 복사해 주세요'); }); return; }
+    if (t.classList.contains('mqb')) { if (busy) { toast('답을 쓰는 중입니다 — 잠시만'); return; } txt.value = t.getAttribute('data-say'); send(); }
+  });
   function mdInline(t) {
     return t
       .replace(/`([^`\n]+)`/g, '<code>$1</code>')
@@ -1217,6 +1243,34 @@
     while (i < lines.length) {
       var ln = lines[i], h = /^(#{1,6})\s+(.*)$/.exec(ln);
       if (h) { flush(); var lv = Math.min(h[1].length + 2, 5); html += '<h' + lv + ' class="mh">' + mdInline(h[2]) + '</h' + lv + '>'; i++; continue; }
+      /* v1.36 부품(OpenUI 생각만 빌림 — 사용자 승인 2026-12-08): 표 · 할 일 체크 · 답장 카드 · 단추 줄 · 일정 칸 */
+      if (/^\s*\|.*\|\s*$/.test(ln) && /^\s*\|?\s*:?-{3,}/.test(lines[i + 1] || '')) {
+        flush(); var cells = function (r) { return r.trim().replace(/^\||\|$/g, '').split('|').map(function (c) { return mdInline(c.trim()); }); };
+        var th = cells(ln), tb = ''; i += 2;
+        while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) { tb += '<tr><td>' + cells(lines[i]).join('</td><td>') + '</td></tr>'; i++; }
+        html += '<div class="mtb"><table><thead><tr><th>' + th.join('</th><th>') + '</th></tr></thead><tbody>' + tb + '</tbody></table></div>'; continue;
+      }
+      if (/^\s*[-*]\s+\[[ xX]\]\s+/.test(ln)) {
+        flush(); var c = '';
+        while (i < lines.length && /^\s*[-*]\s+\[[ xX]\]\s+/.test(lines[i])) { var on = /\[[xX]\]/.test(lines[i]); c += '<li><button type="button" class="ck' + (on ? ' on' : '') + '" aria-pressed="' + on + '"></button><span>' + mdInline(lines[i].replace(/^\s*[-*]\s+\[[ xX]\]\s+/, '')) + '</span></li>'; i++; }
+        html += '<ul class="mck">' + c + '</ul>'; continue;
+      }
+      var bk = /^:::\s*(답장|일정)\s*(.*)$/.exec(ln);
+      if (bk) {
+        flush(); var bl = []; i++;
+        while (i < lines.length && !/^:::\s*$/.test(lines[i])) { bl.push(lines[i]); i++; }
+        i++;
+        if (bk[1] === '답장') {
+          html += '<div class="mrp"><div class="mrh"><span>답장' + (bk[2] ? ' · ' + mdInline(bk[2]) : '') + '</span><button type="button" class="mcp">복사</button></div><div class="mrb">' + bl.map(mdInline).join('<br>') + '</div></div>';
+        } else {
+          html += '<div class="msc">' + bl.filter(function (x) { return x.trim(); }).map(function (x) { var c2 = x.split(/\s*·\s*/); return '<div class="msr"><b>' + mdInline(c2[0] || '') + '</b><span>' + mdInline(c2[1] || '') + '</span><span>' + mdInline(c2.slice(2).join(' · ')) + '</span></div>'; }).join('') + '</div>';
+        }
+        continue;
+      }
+      if (/^\s*(\[\[[^\]\n]{1,20}\]\]\s*)+$/.test(ln)) {
+        flush(); var qs = ln.match(/\[\[([^\]\n]{1,20})\]\]/g).map(function (x) { var w = x.slice(2, -2); return '<button type="button" class="mqb" data-say="' + w.replace(/"/g, '&quot;') + '">' + w + '</button>'; });
+        html += '<div class="mqr">' + qs.join('') + '</div>'; i++; continue;
+      }
       if (/^\s*[-*•·]\s+/.test(ln)) { flush(); var u = ''; while (i < lines.length && /^\s*[-*•·]\s+/.test(lines[i])) { u += '<li>' + mdInline(lines[i].replace(/^\s*[-*•·]\s+/, '')) + '</li>'; i++; } html += '<ul>' + u + '</ul>'; continue; }
       if (/^\s*\d+[.)]\s+/.test(ln)) { flush(); var o = ''; while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) { o += '<li>' + mdInline(lines[i].replace(/^\s*\d+[.)]\s+/, '')) + '</li>'; i++; } html += '<ol>' + o + '</ol>'; continue; }
       if (/^&gt;\s?/.test(ln) || (/^요청:\s/.test(ln) && (i === 0 || /^\s*$/.test(lines[i - 1] || '')))) {   /* v1.34 인용 — 길면 접어 둠 */
