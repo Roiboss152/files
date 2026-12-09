@@ -1039,7 +1039,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.39</span></h1>
+    <h1><b>집사</b><span class="ver">v1.40</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1885,17 +1885,18 @@
   });
 
   /* 말로 입력(브라우저가 지원할 때만 단추가 보임) · 답 읽어 주기 */
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null;
+  /* v1.40 말로 입력은 변수 srec(전에는 녹음과 같은 rec을 써서 한쪽이 실패하면 둘 다 아무 반응 없이 막혔다) · 집사 앱(웹뷰)은 음성 인식이 되는 척만 해서 단추를 숨긴다 — 앱에서는 휴대폰 키보드 마이크를 쓴다 */
+  var SR = window.JibsaApp ? null : (window.SpeechRecognition || window.webkitSpeechRecognition), srec = null;
   if (SR) {
     $('bMic').hidden = false;
     $('bMic').onclick = function () {
-      if (rec) { rec.stop(); return; }
-      rec = new SR(); rec.lang = 'ko-KR'; rec.interimResults = true; rec.continuous = false;
+      if (srec) { srec.stop(); return; }
+      srec = new SR(); srec.lang = 'ko-KR'; srec.interimResults = true; srec.continuous = false;
       var base = txt.value ? txt.value.replace(/\s*$/, ' ') : '';
-      rec.onresult = function (e) { var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; txt.value = base + t; grow(); };
-      rec.onerror = function (e) { toast('말 입력 오류 — ' + (e.error || '')); };
-      rec.onend = function () { rec = null; $('bMic').classList.remove('rec'); };
-      $('bMic').classList.add('rec'); rec.start();
+      srec.onresult = function (e) { var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; txt.value = base + t; grow(); };
+      srec.onerror = function (e) { toast('말 입력 오류 — ' + (e.error || '')); };
+      srec.onend = function () { srec = null; $('bMic').classList.remove('rec'); };
+      $('bMic').classList.add('rec'); try { srec.start(); } catch (e) { srec = null; $('bMic').classList.remove('rec'); toast('말 입력을 시작하지 못했어요'); }
     };
   }
   $('speak').checked = store('mini.speak') === '1';
