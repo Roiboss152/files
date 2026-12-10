@@ -1044,7 +1044,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.42</span></h1>
+    <h1><b>집사</b><span class="ver">v1.43</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1616,7 +1616,7 @@
   document.addEventListener('click', function (e) {   /* v1.41 주식 칸 ↻ */
     var b = e.target.closest && e.target.closest('.qref'); if (!b || b.classList.contains('spin')) return; e.preventDefault();
     Array.prototype.forEach.call(document.querySelectorAll('.qref'), function (x) { x.classList.add('spin'); });
-    api('portal?fresh=q').then(function (j) { PORT = j; portSig = ''; portDraw(); if (j.qerr) toast('시세를 못 받았어요 — ' + j.qerr.msg); }).catch(function (e2) { toast(e2.message || '시세를 받지 못했어요'); })
+    api('portal?fresh=q').then(function (j) { PORT = j; portSig = ''; portDraw(); if (j.qerr) toast('시세를 못 받았어요 — ' + j.qerr.msg); else if (j.qwait) toast(j.qwait + '초 뒤에 다시 누를 수 있어요'); })   /* v1.43 10초 제한 알림 */.catch(function (e2) { toast(e2.message || '시세를 받지 못했어요'); })
       .then(function () { Array.prototype.forEach.call(document.querySelectorAll('.qref'), function (x) { x.classList.remove('spin'); }); });
   });
   setInterval(function () { if (key && !document.hidden) portLoad(); }, 60000);
