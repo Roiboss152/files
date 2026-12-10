@@ -124,6 +124,8 @@
   #portM .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
   .pago{float:right;font-weight:500;color:var(--dim)}
   .pmore{float:right;font-weight:600;color:var(--dim);text-decoration:none}
+  /* v1.42 시세를 못 받으면 주식 칸 아래 까닭 한 줄(문지기 qerr) */
+  .qerr{margin:2px 0 6px;font-size:11.5px;color:#f08c00;line-height:1.4;word-break:break-all}
   /* v1.41 주식 칸 ↻ — 시세·작은 차트를 바로 다시 받기(문지기 portal?fresh=q, 30초에 한 번까지) */
   .qref{margin-left:6px;border:0;background:none;color:var(--dim);font-size:14px;line-height:1;padding:2px 4px;cursor:pointer;vertical-align:middle}.qref:hover{color:inherit}.qref.spin{animation:qrs .8s linear infinite}@keyframes qrs{to{transform:rotate(360deg)}}
   .pbar{margin:6px 0 9px}.pbar .pl{display:flex;justify-content:space-between;font-size:12.5px;color:#dbe4ef}.pbar .pl b{font-size:13px}
@@ -339,7 +341,8 @@
   .ovf{margin-top:12px;text-align:right}.ovf button{background:rgba(255,255,255,.08);border:0;color:#dbe4ef;border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer}
   #cardL button{display:block;width:100%;text-align:left;margin-bottom:6px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#fff;font:inherit;cursor:pointer}
   /* v1.30 캡처 미리보기 창 — 회사 PC 화면을 보면서 찰칵, 연속으로 */
-  #cardOv2 .ovb{max-width:min(720px,calc(100vw - 20px))}
+  #cardOv2 .ovb{width:calc(100vw - 32px);max-width:none;max-height:96vh}   /* v1.42 캡처카드 창 크게 — 화면 거의 가득 */
+  #cardOv2 .cardpv{width:min(100%,calc((96vh - 190px) * 16 / 9));margin:0 auto}
   .cardpv{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9;border:1px solid var(--line)}
   .cardpv video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
   .cardbtns{display:flex;gap:8px;align-items:stretch;margin-top:10px}
@@ -1041,7 +1044,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.41</span></h1>
+    <h1><b>집사</b><span class="ver">v1.42</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1561,7 +1564,7 @@
     if (w) { var whr = new Date().getHours(), wnt = whr < 6 || whr >= 19, wtx = (w.txt || '') + (w.ico || '');
       var wcond = /비|소나기|뇌우|이슬비|🌧|⛈|🌦/.test(wtx) ? 'rain' : /눈|진눈|🌨|❄/.test(wtx) ? 'snow' : /흐림|구름 ?많|안개|박무|연무|☁/.test(wtx) ? 'cloud' : (wnt || /🌙/.test(wtx)) ? 'night' : 'clear';   /* v1.27 날씨 꾸밈 — 상태·시간대 자동 판별 */
       P.wx = '<div class="box wxcard" data-wx="' + wcond + '"><span class="wxbg"></span><span class="fx"></span><span class="wcl"></span><span class="woc"></span><span class="wsc"></span><h4>🌤 날씨 <span class="pago">' + ago(w.at) + '</span><a class="pmore" href="' + 'https://search.naver.com/search.naver?query=' + encodeURIComponent((w && w.place ? w.place.split(' ').pop() : '구월동') + ' 주간날씨') + '" target="_blank" rel="noopener">네이버 주간날씨 ↗</a></h4><a class="pwxa" href="' + 'https://search.naver.com/search.naver?query=' + encodeURIComponent((w && w.place ? w.place.split(' ').pop() : '구월동') + ' 주간날씨') + '" target="_blank" rel="noopener" title="네이버 주간날씨 열기">' + '<div class="pwx"><b>' + w.ico + ' ' + w.t + '°</b><span>' + esc(w.place) + ' · ' + esc(w.txt) + ' · 체감 ' + w.feel + '°</span><small>오늘 ' + w.today.lo + '~' + w.today.hi + '° · 비 ' + (w.today.rain || 0) + '%　내일 ' + w.tomorrow.ico + ' ' + w.tomorrow.lo + '~' + w.tomorrow.hi + '°</small></div>' + '</a></div>'; }
-    if (q) P.q = '<div class="box"><h4>📈 주식 <span class="pago">' + ago(q.at) + '</span><button type="button" class="qref" title="시세 지금 받기" aria-label="시세 지금 받기">↻</button><a class="pmore" href="https://site.roi0925003.workers.dev/" target="_blank" rel="noopener" data-view="q" data-vt="실시간 시세판">시세판 ↗</a></h4>' + '<div class="pq">' + q.items.map(function (x) { var p = x.pct, ser = (j.qchart && j.qchart.s || {})[x.k], href = 'https://site.roi0925003.workers.dev/#' + x.k; return '<a href="' + href + '" target="_blank" rel="noopener" data-view="q" data-vt="' + esc(x.nm) + ' — 실시간 시세판" title="' + esc(x.nm) + ' — 실시간 시세판' + '" data-k="' + esc(x.k) + '" data-c="' + x.c + '"><span>' + esc(x.nm) + '</span>' + spark(ser, p) + '<b>' + fmtN(x.c) + '</b><em class="' + (p > 0 ? 'up' : p < 0 ? 'dn' : '') + '">' + (p == null ? '' : (p > 0 ? '+' : '') + Number(p).toFixed(2) + '%') + '</em></a>'; }).join('') + '</div>' + '</div>';
+    if (q) P.q = '<div class="box"><h4>📈 주식 <span class="pago">' + ago(q.at) + '</span><button type="button" class="qref" title="시세 지금 받기" aria-label="시세 지금 받기">↻</button><a class="pmore" href="https://site.roi0925003.workers.dev/" target="_blank" rel="noopener" data-view="q" data-vt="실시간 시세판">시세판 ↗</a></h4>' + (j.qerr ? '<div class="qerr">⚠ 시세 못 받음 · ' + esc(j.qerr.msg) + '</div>' : '') + '<div class="pq">' + q.items.map(function (x) { var p = x.pct, ser = (j.qchart && j.qchart.s || {})[x.k], href = 'https://site.roi0925003.workers.dev/#' + x.k; return '<a href="' + href + '" target="_blank" rel="noopener" data-view="q" data-vt="' + esc(x.nm) + ' — 실시간 시세판" title="' + esc(x.nm) + ' — 실시간 시세판' + '" data-k="' + esc(x.k) + '" data-c="' + x.c + '"><span>' + esc(x.nm) + '</span>' + spark(ser, p) + '<b>' + fmtN(x.c) + '</b><em class="' + (p > 0 ? 'up' : p < 0 ? 'dn' : '') + '">' + (p == null ? '' : (p > 0 ? '+' : '') + Number(p).toFixed(2) + '%') + '</em></a>'; }).join('') + '</div>' + '</div>';
     if (j.inven && (j.inven.items || []).length) P.iv = '<div class="box"><h4>🔥 오늘의 화제 <a class="pmore" href="https://m.inven.co.kr/board/webzine/2097/#open-issue-topic" target="_blank" rel="noopener" data-view="iv" data-vt="인벤 오픈 이슈 갤러리">인벤 ↗</a></h4>' + j.inven.items.map(function (x, i) { return '<div class="pit" style="animation-delay:' + (i * 0.04) + 's"><a href="' + esc(x.url) + '" target="_blank" rel="noopener" data-view="iv" data-vt="' + esc(x.title) + '"><i>' + x.n + '</i>' + esc(x.title) + (x.cm ? ' <span class="pcm">[' + x.cm + ']</span>' : '') + '</a>' + (x.sum ? '<small>' + esc(x.sum) + '</small>' : '') + '</div>'; }).join('') + '</div>';
     if (j.gh && (j.gh.items || []).length) P.gh = '<div class="box"><h4>🧪 이번 주 뜨는 AI · 깃허브</h4>' + j.gh.items.map(function (x, i) { return '<div class="pit" style="animation-delay:' + (i * 0.04) + 's"><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.name) + ' <span class="pcm">★' + fmtN(x.stars) + '</span></a><small>' + esc(x.ko || x.desc || '') + '</small>' + pask(x.url, '이 깃허브 저장소가 뭔지, 우리 일(밑그림·집사·영상)에 쓸 데가 있는지 짧게 알려 줘') + '</div>'; }).join('') + '</div>';
     if (j.yt && (j.yt.items || []).length) P.yt = '<div class="box"><h4>▶️ 유튜브 · AI 새 영상</h4>' + j.yt.items.map(function (x, i) { return '<div class="pit pyt" style="animation-delay:' + (i * 0.04) + 's"><a href="' + esc(x.url) + '" target="_blank" rel="noopener" data-view="yt" data-yt="' + esc(x.id) + '" data-vt="' + esc(x.title) + '">' + (x.thumb ? '<img src="' + esc(x.thumb) + '" alt="" loading="lazy">' : '') + '</a><div><a href="' + esc(x.url) + '" target="_blank" rel="noopener" data-view="yt" data-yt="' + esc(x.id) + '" data-vt="' + esc(x.title) + '">' + esc(x.title) + '</a><small>' + esc(x.ch) + '</small></div></div>'; }).join('') + '</div>';
@@ -1613,7 +1616,7 @@
   document.addEventListener('click', function (e) {   /* v1.41 주식 칸 ↻ */
     var b = e.target.closest && e.target.closest('.qref'); if (!b || b.classList.contains('spin')) return; e.preventDefault();
     Array.prototype.forEach.call(document.querySelectorAll('.qref'), function (x) { x.classList.add('spin'); });
-    api('portal?fresh=q').then(function (j) { PORT = j; portSig = ''; portDraw(); }).catch(function (e2) { toast(e2.message || '시세를 받지 못했어요'); })
+    api('portal?fresh=q').then(function (j) { PORT = j; portSig = ''; portDraw(); if (j.qerr) toast('시세를 못 받았어요 — ' + j.qerr.msg); }).catch(function (e2) { toast(e2.message || '시세를 받지 못했어요'); })
       .then(function () { Array.prototype.forEach.call(document.querySelectorAll('.qref'), function (x) { x.classList.remove('spin'); }); });
   });
   setInterval(function () { if (key && !document.hidden) portLoad(); }, 60000);
