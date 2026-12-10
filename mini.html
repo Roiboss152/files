@@ -124,6 +124,12 @@
   #portM .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
   .pago{float:right;font-weight:500;color:var(--dim)}
   .pmore{float:right;font-weight:600;color:var(--dim);text-decoration:none}
+  /* v1.44 클립 칸 */
+  .clit{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);animation:rise .25s both}.clit:first-of-type{border-top:0}
+  .clit .clt{flex:1;min-width:0;font-size:12.5px;line-height:1.45;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-all}
+  .clit img{flex:1;min-width:0;max-height:64px;object-fit:contain;object-position:left;border-radius:6px;background:#000}
+  .clit small{color:var(--dim);font-size:11px;white-space:nowrap}
+  .clcp{border:1px solid var(--line);background:none;color:inherit;border-radius:8px;padding:3px 8px;font:inherit;font-size:11.5px;cursor:pointer;white-space:nowrap}.clcp:hover{border-color:var(--ac,#4facfe)}
   /* v1.42 시세를 못 받으면 주식 칸 아래 까닭 한 줄(문지기 qerr) */
   .qerr{margin:2px 0 6px;font-size:11.5px;color:#f08c00;line-height:1.4;word-break:break-all}
   /* v1.41 주식 칸 ↻ — 시세·작은 차트를 바로 다시 받기(문지기 portal?fresh=q, 30초에 한 번까지) */
@@ -1044,7 +1050,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.43</span></h1>
+    <h1><b>집사</b><span class="ver">v1.44</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1107,7 +1113,7 @@
     <div class="wg" data-w="iv"><div id="sp_iv"></div></div>
     <div class="wg" data-w="yt"><div id="sp_yt"></div></div>
     <div class="wg" data-w="pin"><div id="sp_pin"></div></div>
-    <div class="wg" data-w="gh"><div id="sp_gh"></div></div>
+    <div class="wg" data-w="cl"><div id="sp_cl"></div></div>
     <div class="wg" data-w="tray"><div class="box"><h4>📱 폰 스크린샷 <a href="#" id="sideTrayClr" style="float:right;font-weight:600;color:var(--dim);text-decoration:none">비우기</a></h4><div class="rf" id="sideTray"><span style="color:var(--dim);font-size:12.5px;grid-column:1/-1">폰에서 찍으면 여기 뜹니다</span></div></div></div>
     <div class="wg" data-w="files"><div class="box"><h4>최근 파일</h4><div class="rf" id="sideFiles"><span style="color:var(--dim);font-size:12.5px;grid-column:1/-1">아직 없어요</span></div></div></div>
     <div class="wg" data-w="use"><div id="sp_use"></div></div>
@@ -1566,7 +1572,8 @@
       P.wx = '<div class="box wxcard" data-wx="' + wcond + '"><span class="wxbg"></span><span class="fx"></span><span class="wcl"></span><span class="woc"></span><span class="wsc"></span><h4>🌤 날씨 <span class="pago">' + ago(w.at) + '</span><a class="pmore" href="' + 'https://search.naver.com/search.naver?query=' + encodeURIComponent((w && w.place ? w.place.split(' ').pop() : '구월동') + ' 주간날씨') + '" target="_blank" rel="noopener">네이버 주간날씨 ↗</a></h4><a class="pwxa" href="' + 'https://search.naver.com/search.naver?query=' + encodeURIComponent((w && w.place ? w.place.split(' ').pop() : '구월동') + ' 주간날씨') + '" target="_blank" rel="noopener" title="네이버 주간날씨 열기">' + '<div class="pwx"><b>' + w.ico + ' ' + w.t + '°</b><span>' + esc(w.place) + ' · ' + esc(w.txt) + ' · 체감 ' + w.feel + '°</span><small>오늘 ' + w.today.lo + '~' + w.today.hi + '° · 비 ' + (w.today.rain || 0) + '%　내일 ' + w.tomorrow.ico + ' ' + w.tomorrow.lo + '~' + w.tomorrow.hi + '°</small></div>' + '</a></div>'; }
     if (q) P.q = '<div class="box"><h4>📈 주식 <span class="pago">' + ago(q.at) + '</span><button type="button" class="qref" title="시세 지금 받기" aria-label="시세 지금 받기">↻</button><a class="pmore" href="https://site.roi0925003.workers.dev/" target="_blank" rel="noopener" data-view="q" data-vt="실시간 시세판">시세판 ↗</a></h4>' + (j.qerr ? '<div class="qerr">⚠ 시세 못 받음 · ' + esc(j.qerr.msg) + '</div>' : '') + '<div class="pq">' + q.items.map(function (x) { var p = x.pct, ser = (j.qchart && j.qchart.s || {})[x.k], href = 'https://site.roi0925003.workers.dev/#' + x.k; return '<a href="' + href + '" target="_blank" rel="noopener" data-view="q" data-vt="' + esc(x.nm) + ' — 실시간 시세판" title="' + esc(x.nm) + ' — 실시간 시세판' + '" data-k="' + esc(x.k) + '" data-c="' + x.c + '"><span>' + esc(x.nm) + '</span>' + spark(ser, p) + '<b>' + fmtN(x.c) + '</b><em class="' + (p > 0 ? 'up' : p < 0 ? 'dn' : '') + '">' + (p == null ? '' : (p > 0 ? '+' : '') + Number(p).toFixed(2) + '%') + '</em></a>'; }).join('') + '</div>' + '</div>';
     if (j.inven && (j.inven.items || []).length) P.iv = '<div class="box"><h4>🔥 오늘의 화제 <a class="pmore" href="https://m.inven.co.kr/board/webzine/2097/#open-issue-topic" target="_blank" rel="noopener" data-view="iv" data-vt="인벤 오픈 이슈 갤러리">인벤 ↗</a></h4>' + j.inven.items.map(function (x, i) { return '<div class="pit" style="animation-delay:' + (i * 0.04) + 's"><a href="' + esc(x.url) + '" target="_blank" rel="noopener" data-view="iv" data-vt="' + esc(x.title) + '"><i>' + x.n + '</i>' + esc(x.title) + (x.cm ? ' <span class="pcm">[' + x.cm + ']</span>' : '') + '</a>' + (x.sum ? '<small>' + esc(x.sum) + '</small>' : '') + '</div>'; }).join('') + '</div>';
-    if (j.gh && (j.gh.items || []).length) P.gh = '<div class="box"><h4>🧪 이번 주 뜨는 AI · 깃허브</h4>' + j.gh.items.map(function (x, i) { return '<div class="pit" style="animation-delay:' + (i * 0.04) + 's"><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.name) + ' <span class="pcm">★' + fmtN(x.stars) + '</span></a><small>' + esc(x.ko || x.desc || '') + '</small>' + pask(x.url, '이 깃허브 저장소가 뭔지, 우리 일(밑그림·집사·영상)에 쓸 데가 있는지 짧게 알려 줘') + '</div>'; }).join('') + '</div>';
+    /* v1.44 클립 — 폰·PC에서 복사한 것(24시간). 누르면 이 기기 클립보드로 */
+    if (j.clips) P.cl = '<div class="box"><h4>📋 클립 <a href="#" class="pmore clkey" title="PC 「집사 클립」 설치 때 쓰는 열쇠를 복사">PC 설치 열쇠</a></h4>' + j.clips.map(function (x, i) { var who = x.src === 'phone' ? '📱' : /^pc:/.test(x.src) ? '🖥' : '🌐'; return '<div class="clit" style="animation-delay:' + (i * 0.04) + 's"><button type="button" class="clcp" data-id="' + x.id + '" title="이 기기 클립보드로 복사">복사</button>' + (x.kind === 'image' ? '<img src="' + esc(x.url) + '" alt="" loading="lazy">' : '<span class="clt">' + esc(String(x.text || '').slice(0, 140)) + '</span>') + '<small>' + who + ' ' + esc(String(x.at || '').slice(11, 16)) + '</small></div>'; }).join('') + (j.clips.length ? '' : '<div style="color:var(--dim);font-size:12.5px">아직 없어요 — 폰·PC에서 복사하면 여기 24시간 남아요</div>') + '</div>';
     if (j.yt && (j.yt.items || []).length) P.yt = '<div class="box"><h4>▶️ 유튜브 · AI 새 영상</h4>' + j.yt.items.map(function (x, i) { return '<div class="pit pyt" style="animation-delay:' + (i * 0.04) + 's"><a href="' + esc(x.url) + '" target="_blank" rel="noopener" data-view="yt" data-yt="' + esc(x.id) + '" data-vt="' + esc(x.title) + '">' + (x.thumb ? '<img src="' + esc(x.thumb) + '" alt="" loading="lazy">' : '') + '</a><div><a href="' + esc(x.url) + '" target="_blank" rel="noopener" data-view="yt" data-yt="' + esc(x.id) + '" data-vt="' + esc(x.title) + '">' + esc(x.title) + '</a><small>' + esc(x.ch) + '</small></div></div>'; }).join('') + '</div>';
     var k = j.sketch; if (k) P.sk = '<div class="box"><h4>🗺 밑그림 오늘</h4><div class="psk">접속 <b>' + k.people + '</b>명 · 수집 <b>' + k.collect + '</b> · 출력 <b>' + k.print + '</b> · 카톡 <b>' + k.kakao + '</b>' + (k.keyBad ? (k.keys || []).map(function (x) { return '<span class="kw">⚠ ' + esc(x.name) + '<small>' + (x.state === 'err' ? '응답 없음 — 상대 서버가 느리거나 멈춤(키는 정상일 수 있음)' : x.state === 'model' ? '모델이 없어짐' : '키가 거절됨') + ' · ' + esc(x.why || '') + (x.chk ? ' · ' + esc(String(x.chk).slice(5)) + ' 점검' : '') + '</small></span>'; }).join('') + (k.admin ? '<a href="' + esc(k.admin) + '" target="_blank" rel="noopener" style="font-size:12px">관리 화면 › 설정 › 키 만료·점검 열기 ↗</a>' : '') : '') + '</div></div>';
     var pn = j.pin;   /* v1.13 핀터레스트 — 공개 RSS(아이디나 보드 주소) */
@@ -1576,7 +1583,7 @@
         : '<form class="pinf" data-pin="form"><input name="src" placeholder="핀터레스트 아이디나 보드 주소" autocomplete="off"><button type="submit">넣기</button></form><div class="pempty">공개 보드만 보여요(예: pinterest.com/아이디/보드이름)</div>') + '</div>';
     return P;
   }
-  var PORDER = ['wx', 'q', 'iv', 'yt', 'pin', 'gh', 'use', 'sk'];
+  var PORDER = ['wx', 'q', 'iv', 'yt', 'pin', 'cl', 'use', 'sk'];   /* v1.44 깃허브 칸 빼고 클립 칸 */
   function portHtml() { var P = portParts(); return PORDER.map(function (k) { return P[k] || ''; }).join(''); }
   var portSig = '';
   function wxFx() {   /* v1.27 날씨 카드 입자 — 비·눈·별, 빈 칸에만(폴링마다 리셋 안 함) */
@@ -1612,6 +1619,18 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.pask'); if (!b) return;
     $('portOv').hidden = true; txt.value = b.dataset.t + '\n' + b.dataset.u; send();
+  });
+  document.addEventListener('click', function (e) {   /* v1.44 PC 「집사 클립」 설치 열쇠 — 복사한 뒤 설치(install.cmd)를 돌리면 저절로 읽고 클립보드에서 지운다 */
+    var a = e.target.closest && e.target.closest('.clkey'); if (!a) return; e.preventDefault();
+    navigator.clipboard.writeText('jibsa-clip:' + key).then(function () { toast('열쇠를 복사했어요 — 이제 PC에서 install.cmd를 실행하세요'); }, function () { toast('복사하지 못했어요'); });
+  });
+  document.addEventListener('click', function (e) {   /* v1.44 클립 칸 「복사」 — 글은 그대로, 그림은 PNG로 바꿔 넣는다 */
+    var b = e.target.closest && e.target.closest('.clcp'); if (!b) return; e.preventDefault();
+    var x = ((PORT && PORT.clips) || []).filter(function (c) { return String(c.id) === b.dataset.id; })[0]; if (!x) return;
+    var done = function () { b.textContent = '복사됨'; setTimeout(function () { b.textContent = '복사'; }, 1500); };
+    if (x.kind === 'text') { navigator.clipboard.writeText(x.text || '').then(done, function () { toast('복사하지 못했어요'); }); return; }
+    var png = fetch(x.url).then(function (r) { return r.blob(); }).then(function (bl) { return createImageBitmap(bl); }).then(function (im) { var c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); return new Promise(function (ok) { c.toBlob(ok, 'image/png'); }); });
+    navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]).then(done, function () { toast('그림을 복사하지 못했어요 — 눌러서 열어 주세요'); window.open(x.url, '_blank'); });
   });
   document.addEventListener('click', function (e) {   /* v1.41 주식 칸 ↻ */
     var b = e.target.closest && e.target.closest('.qref'); if (!b || b.classList.contains('spin')) return; e.preventDefault();
@@ -2374,7 +2393,7 @@
   $('mtabs').addEventListener('click', function (e) { var b = e.target.closest('button[data-tab]'); if (!b) return; var was = TAB; tabSet(b.dataset.tab); if (was === 'chat' && TAB !== 'chat') { try { history.pushState({ t: 1 }, ''); } catch (_) {} } });
   window.addEventListener('popstate', function () { if (isMob() && TAB !== 'chat' && !vOn) tabSet('chat'); });   /* 휴대폰 뒤로 가기 = 채팅으로 */
   function todayDraw() {
-    var P = portParts(), ord = ['clock', 'wx', 'q', 'iv', 'yt', 'pin', 'gh', 'use', 'sk'];
+    var P = portParts(), ord = ['clock', 'wx', 'q', 'iv', 'yt', 'pin', 'cl', 'use', 'sk'];
     try { var o = JSON.parse(localStorage.getItem('mini.wgo') || '[]'); if (o.length) ord = o.filter(function (k) { return ord.indexOf(k) >= 0; }).concat(ord.filter(function (k) { return o.indexOf(k) < 0; })); } catch (_) {}
     var clock = '<div class="box clk"><div class="ct" id="mClkT">--:--</div><div class="cdt" id="mClkD"></div><div class="cnx" id="mClkN">⏰ 다음 알림 없음</div></div>';
     var h = ord.map(function (k) { return k === 'clock' ? clock : (P[k] || ''); }).join('');
