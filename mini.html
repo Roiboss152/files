@@ -1050,7 +1050,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.44</span></h1>
+    <h1><b>집사</b><span class="ver">v1.45</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1639,6 +1639,18 @@
       .then(function () { Array.prototype.forEach.call(document.querySelectorAll('.qref'), function (x) { x.classList.remove('spin'); }); });
   });
   setInterval(function () { if (key && !document.hidden) portLoad(); }, 60000);
+  /* v1.45 클립 칸만 3초마다 — 칸이 보일 때만(옆 칸·펼치기·오늘 탭), 바뀐 게 있을 때만 다시 그린다 */
+  var clipBusy = false;
+  setInterval(function () {
+    if (!key || document.hidden || clipBusy || !PORT) return;
+    var sp = $('sp_cl'), seen = (sp && sp.offsetParent !== null) || !$('portOv').hidden || ($('mToday') && !$('mToday').hidden);
+    if (!seen) return;
+    clipBusy = true;
+    api('clips').then(function (j) {
+      var it = (j.items || []).slice(0, 8), sig = function (a) { return (a || []).map(function (x) { return x.id; }).join(','); };
+      if (sig(it) !== sig(PORT.clips)) { PORT.clips = it; portSig = ''; portDraw(); }
+    }).catch(function () {}).then(function () { clipBusy = false; });
+  }, 3000);
   window.addEventListener('focus', function () { portLoad(); });
 
 
