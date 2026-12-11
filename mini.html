@@ -126,6 +126,7 @@
   .pmore{float:right;font-weight:600;color:var(--dim);text-decoration:none}
   /* v1.44 클립 칸 */
   /* v1.56 앱 홈 위젯 달력 날짜 → 그 날 큰 달력 열기(jibsaOpenDate, 주소 #d=) */
+  /* v1.58 넓은 화면(폴드 펼침·PC)은 머리줄을 왼쪽 칸 폭에 맞추고 오른쪽 채팅은 머리줄 없이 위까지 · 폰은 키보드가 뜬 동안 머리줄·아래 탭 숨김 */
   /* v1.57 화면 비우기(새 대화·멈춤·스킨 머리줄에서 빼기, 안내 글·답 읽어 주기 칸 빼기, 폰은 빠른 단추 줄 숨김) · 클로드가 뒤에서 맡긴 일과 그 답 한 줄로 접기 */
   /* v1.55 클라우드 고급 램프 안내 「30분마다」→「1시간마다(매시 20분)」 — 예약을 1시간보다 짧게 못 잡음, 글자만 바꿈 */
   /* v1.54 영상 효과 — 「고급 램프」 묶음(흐름 보간·움직임 흐림), 효과 창 맨 위에 지금 일할 PC(회사PC·집PC·미니PC·클라우드) 표시, 맡긴 뒤 알림에 어느 쪽이 하는지 */
@@ -633,6 +634,18 @@
   .jm.open .jmh .jk::after{content:' 접기 ▴'}
   .jmd{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;opacity:.85}
   .jmd[hidden]{display:none}
+  /* ── v1.58 사용자 2026-12-12 「펼친 화면 왼쪽 위 집사 머리는 위젯과 같은 그리드로, 오른쪽 채팅창은 위쪽 공간 확보」「접은 화면은 키보드가 뜨면 절반이 가려져 아래 채팅·달력·메모·오늘 단추가 거슬리고 위쪽도 아깝다」 ── */
+  @media (min-width:700px){
+    .app{display:grid;grid-template-columns:320px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"h c" "a c"}
+    .app>header{grid-area:h;border-right:1px solid var(--line);padding-left:14px;padding-right:12px;gap:8px}
+    .app>header .pcs{margin-right:auto}
+    .app>.body{display:contents}
+    .app aside{grid-area:a;width:auto;min-height:0;border-top:0}
+    .app .chat{grid-area:c;min-height:0}
+  }
+  @media (max-width:699px){
+    html.kb .app>header,html.kb .mtabs,html.kb .pstrip{display:none!important}
+  }
   /* ── v1.17 테마 — 파스텔(밝고 부드러운 라벤더·복숭아·민트). 고르기는 머리줄 🎨 · 휴대폰은 ⋯ 메뉴, 이 기기에 기억 ── */
   header{position:relative;z-index:60}
   .hb.thm{padding:6px 10px!important;font-size:14px!important}
@@ -1105,7 +1118,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.57</span></h1>
+    <h1><b>집사</b><span class="ver">v1.58</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1382,6 +1395,20 @@
     }).join('') + '</div>';
   }
   function size(b) { b = Number(b) || 0; return b >= 1048576 ? (b / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(b / 1024)) + 'KB'; }
+  /* v1.58 폰에서 키보드가 뜬 동안 머리줄·아래 탭 숨김 — 글 칸에 들어가면 켜고, 나오거나 화면 높이가 돌아오면 끈다 */
+  (function () {
+    var root = document.documentElement, maxH = window.innerHeight, ow = window.innerWidth, t = 0;
+    function typing(el) { return el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(text|search|email|url|tel|number|)$/i.test(el.type || ''))); }
+    function narrow() { return window.innerWidth < 700 && window.matchMedia('(pointer:coarse)').matches; }
+    document.addEventListener('focusin', function (e) { if (narrow() && typing(e.target)) { clearTimeout(t); root.classList.add('kb'); } });
+    document.addEventListener('focusout', function () { clearTimeout(t); t = setTimeout(function () { if (!typing(document.activeElement)) root.classList.remove('kb'); }, 150); });
+    window.addEventListener('resize', function () {
+      if (Math.abs(window.innerWidth - ow) > 40) { ow = window.innerWidth; maxH = window.innerHeight; }
+      maxH = Math.max(maxH, window.innerHeight);
+      if (root.classList.contains('kb') && window.innerHeight >= maxH * 0.92) setTimeout(function () { if (window.innerHeight >= maxH * 0.92) root.classList.remove('kb'); }, 250);
+      if (!narrow()) root.classList.remove('kb');
+    });
+  })();
   /* v1.57 클로드가 뒤에서 맡긴 일(「[클로드 일] 제목 ⁞ 원문」·예전 「[음성 비서]」)과 그 답은 한 줄로 접는다 */
   var JM = {}, JMRX = /^\[(클로드 일|음성 비서)\]\s*/;
   function jmTitle(b) { var r = String(b || '').replace(JMRX, ''), k = r.indexOf('\u205E'); return (k > 0 ? r.slice(0, k) : r).replace(/\s+/g, ' ').trim().slice(0, 60); }
