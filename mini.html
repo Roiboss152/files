@@ -125,6 +125,9 @@
   .pago{float:right;font-weight:500;color:var(--dim)}
   .pmore{float:right;font-weight:600;color:var(--dim);text-decoration:none}
   /* v1.44 클립 칸 */
+  /* v1.51 클립 지우기(우클릭·길게 누르기 메뉴 「지우기」) · 키처럼 보이는 글은 가려 보이고(.clsec) 복사는 원문, 5분 뒤 문지기가 지움(v3.05) */
+  .clit.clsec .clt{color:var(--warn)}
+  #clMenu button[data-a="del"]{color:var(--bad)}
   .clit{display:flex;align-items:center;gap:6px;padding:3px 0;border-top:1px solid var(--line);animation:rise .25s both}.clit:first-of-type{border-top:0}
   /* v1.50 클립 촘촘하게 — 글은 한 줄, 그림은 작은 썸네일, 한 화면에 20개쯤 · 그림마다 ㅅ번호(「ㅅ1, ㅅ3 확인」으로 듀엣·클로드가 그 그림을 본다) */
   .clit .clt{flex:1;min-width:0;font-size:12px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1066,7 +1069,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.50</span></h1>
+    <h1><b>집사</b><span class="ver">v1.51</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1605,7 +1608,7 @@
         var body = x.kind === 'image' ? snb(x) + '<img class="clbig" src="' + esc(x.url) + '" data-big="' + esc(x.url) + '" alt="" loading="lazy" draggable="false"><span class="clnm">' + esc(x.name || '그림') + '</span>'
           : x.kind === 'file' ? '<a class="clt clf" href="' + esc(x.url) + '?dl=1" title="받기">📄 ' + esc(x.name || '파일') + ' <span style="color:var(--dim)">' + clSize(x.size) + '</span></a>'
           : '<span class="clt">' + esc(String(x.text || '').replace(/\s+/g, ' ').slice(0, 140)) + '</span>';
-        return '<div class="clit" data-cid="' + x.id + '" draggable="true" title="오른쪽 클릭: 복사·첨부·광 · 채팅 칸으로 끌어다 놓으면 첨부" style="animation-delay:' + (Math.min(i, 12) * 0.03) + 's">' + body + '<small>' + who(x) + ' ' + tm(x) + '</small></div>';   /* v1.49 단추 없이 — 오른쪽 클릭(휴대폰은 길게 누르기) 메뉴 */
+        return '<div class="clit' + (x.sec ? ' clsec' : '') + '" data-cid="' + x.id + '" draggable="true" title="오른쪽 클릭(폰은 길게 누르기): 복사·첨부·광·지우기 · 채팅 칸으로 끌어다 놓으면 첨부" style="animation-delay:' + (Math.min(i, 12) * 0.03) + 's">' + body + '<small>' + who(x) + ' ' + tm(x) + '</small></div>';   /* v1.49 단추 없이 — 오른쪽 클릭(휴대폰은 길게 누르기) 메뉴 */
       };
       P.cl = '<div class="box"><h4>📋 클립 <a href="#" class="pmore clkey" title="PC 「집사 클립」 설치 때 쓰는 열쇠를 복사">PC 설치 열쇠</a></h4>' + rows.slice(0, 30).map(function (r, i) {
         if (r.items.length < 2) return one(r.items[0], i);
@@ -1668,10 +1671,19 @@
   function clipBy(id) { return (CLIPS || (PORT && PORT.clips) || []).filter(function (c) { return String(c.id) === String(id); })[0]; }
   function clipCopy(x) {
     if (!x) return;
-    if (x.kind === 'text') { navigator.clipboard.writeText(x.text || '').then(function () { toast('복사했어요'); }, function () { toast('복사하지 못했어요'); }); return; }
+    if (x.kind === 'text') { navigator.clipboard.writeText(x.raw || x.text || '').then(function () { toast('복사했어요'); }, function () { toast('복사하지 못했어요'); }); return; }
     if (x.kind !== 'image') return;
     var png = fetch(x.url).then(function (r) { return r.blob(); }).then(function (bl) { return createImageBitmap(bl); }).then(function (im) { var c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); return new Promise(function (ok) { c.toBlob(ok, 'image/png'); }); });
     navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]).then(function () { toast('그림을 복사했어요'); }, function () { toast('그림을 복사하지 못했어요'); });
+  }
+  /* v1.51 클립 지우기 — 화면에서 먼저 빼고 문지기(/mini/clipdel)에 지우라고 보낸다 */
+  function clipDelete(ids) {
+    ids = (ids || []).filter(Boolean); if (!ids.length) return;
+    var drop = function (a) { return (a || []).filter(function (c) { return ids.indexOf(String(c.id)) < 0; }); };
+    CLIPS = drop(CLIPS || (PORT && PORT.clips)); if (PORT) PORT.clips = drop(PORT.clips); portSig = ''; portDraw();
+    api('clipdel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: ids }) })
+      .then(function (j) { toast((j.n || ids.length) > 1 ? (j.n || ids.length) + '개를 지웠어요' : '지웠어요'); })
+      .catch(function () { toast('지우지 못했어요 — 다시 해 주세요'); clipTick(true); });
   }
   function clipAttach(ids) {
     var L = ids.map(clipBy).filter(function (y) { return y && y.k; }), T = ids.map(clipBy).filter(function (y) { return y && y.kind === 'text'; });
@@ -1687,7 +1699,8 @@
       it.push(['att', one.k ? '채팅에 첨부' : '입력 칸에 넣기']);
       if (one.kind === 'image') it.push(['big', '크게 보기']);
       if (one.k) { it.push(['box', '광으로(회사 노트북)']); it.push(['dl', '받기']); }
-    } else { it.push(['att', '모두 채팅에 첨부']); it.push(['open', '펼치기·접기']); }
+      it.push(['del', '지우기']);
+    } else { it.push(['att', '모두 채팅에 첨부']); it.push(['open', '펼치기·접기']); it.push(['del', '모두 지우기']); }
     m.innerHTML = it.map(function (a) { return '<button type="button" data-a="' + a[0] + '">' + a[1] + '</button>'; }).join(''); m.dataset.ids = ids.join(',');
     m.hidden = false; var w = m.offsetWidth, h = m.offsetHeight;
     m.style.left = Math.max(6, Math.min(x0, innerWidth - w - 6)) + 'px'; m.style.top = Math.max(6, Math.min(y0, innerHeight - h - 6)) + 'px';
@@ -1700,6 +1713,7 @@
     else if (b.dataset.a === 'big' && x) { $('lbImg').src = x.url; $('lbSave').href = x.url + '?dl=1'; $('lb').classList.add('show'); }
     else if (b.dataset.a === 'box' && x) capToBox({ k: x.k, name: x.name || (x.kind === 'image' ? '그림.png' : '파일'), type: x.type, size: x.size, url: x.url });
     else if (b.dataset.a === 'dl' && x) window.open(x.url + '?dl=1', '_blank');
+    else if (b.dataset.a === 'del') clipDelete(ids);
     else if (b.dataset.a === 'open') { var g = document.querySelector('.clgw[data-cids="' + ids.join(',') + '"]'); if (g) g.classList.toggle('open'); }
   });
   document.addEventListener('click', function (e) { if (!$('clMenu').hidden && !e.target.closest('#clMenu')) clMenuHide(); }, true);
@@ -1778,7 +1792,7 @@
     }
     var x = (CLIPS || (PORT && PORT.clips) || []).filter(function (c) { return String(c.id) === b.dataset.id; })[0]; if (!x) return;
     var done = function () { b.textContent = '복사됨'; setTimeout(function () { b.textContent = '복사'; }, 1500); };
-    if (x.kind === 'text') { navigator.clipboard.writeText(x.text || '').then(done, function () { toast('복사하지 못했어요'); }); return; }
+    if (x.kind === 'text') { navigator.clipboard.writeText(x.raw || x.text || '').then(done, function () { toast('복사하지 못했어요'); }); return; }
     var png = fetch(x.url).then(function (r) { return r.blob(); }).then(function (bl) { return createImageBitmap(bl); }).then(function (im) { var c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); return new Promise(function (ok) { c.toBlob(ok, 'image/png'); }); });
     navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]).then(done, function () { toast('그림을 복사하지 못했어요 — 눌러서 열어 주세요'); window.open(x.url, '_blank'); });
   });
