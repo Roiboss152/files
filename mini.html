@@ -126,6 +126,7 @@
   .pmore{float:right;font-weight:600;color:var(--dim);text-decoration:none}
   /* v1.44 클립 칸 */
   /* v1.56 앱 홈 위젯 달력 날짜 → 그 날 큰 달력 열기(jibsaOpenDate, 주소 #d=) */
+  /* v1.57 화면 비우기(새 대화·멈춤·스킨 머리줄에서 빼기, 안내 글·답 읽어 주기 칸 빼기, 폰은 빠른 단추 줄 숨김) · 클로드가 뒤에서 맡긴 일과 그 답 한 줄로 접기 */
   /* v1.55 클라우드 고급 램프 안내 「30분마다」→「1시간마다(매시 20분)」 — 예약을 1시간보다 짧게 못 잡음, 글자만 바꿈 */
   /* v1.54 영상 효과 — 「고급 램프」 묶음(흐름 보간·움직임 흐림), 효과 창 맨 위에 지금 일할 PC(회사PC·집PC·미니PC·클라우드) 표시, 맡긴 뒤 알림에 어느 쪽이 하는지 */
   /* v1.53 폴드 펼친 화면 — PC 배치(왼쪽 정보 칸 + 오른쪽 채팅)를 1100px이 아니라 700px부터 쓴다(폴드 안화면·태블릿). 접으면 700px 아래 = 폰 배치(아래 탭). 접고 펴도 새로 열지 않고 화면만 바뀐다(앱 v0.18 configChanges). 700~1099px는 정보 칸을 좁게 */
@@ -617,6 +618,21 @@
     .mtabs button.on i{filter:none;transform:translateY(-1px)}
   }
 
+  /* ── v1.57 화면 비우기 · 클로드 일 접기 — 사용자 2026-12-12 「모바일은 공간이 부족, 새 대화·멈춤·스킨 없애고 위쪽 공간 확보」「클로드가 명령한 id를 내가 봐야 할 이유가 있나」
+     새 대화·스킨·답 읽어 주기는 ⋯ 메뉴에만. 멈춤은 일이 기다리거나 처리 중일 때만 머리줄에. 빠른 단추 줄은 손가락 화면(폰·폴드)에서 숨김, 마우스 PC는 그대로 ── */
+  header #bNew,header #bThm{display:none!important}
+  header #bStop{display:none!important}
+  html.busy header #bStop{display:inline-flex!important;align-items:center}
+  .fhint{display:none!important}
+  @media (pointer:coarse){.quick,.qmore{display:none!important}}
+  .m .b.jm{padding:7px 12px;font-size:13.5px;line-height:1.5}
+  .jmh{display:flex;gap:6px;align-items:baseline;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer}
+  .jmh .jt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .jmh .jk{flex:none;font-size:11.5px;color:var(--dim)}
+  .jmh .jk::after{content:' 자세히 ▾'}
+  .jm.open .jmh .jk::after{content:' 접기 ▴'}
+  .jmd{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;opacity:.85}
+  .jmd[hidden]{display:none}
   /* ── v1.17 테마 — 파스텔(밝고 부드러운 라벤더·복숭아·민트). 고르기는 머리줄 🎨 · 휴대폰은 ⋯ 메뉴, 이 기기에 기억 ── */
   header{position:relative;z-index:60}
   .hb.thm{padding:6px 10px!important;font-size:14px!important}
@@ -1089,7 +1105,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.56</span></h1>
+    <h1><b>집사</b><span class="ver">v1.57</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1132,8 +1148,7 @@
       <button class="ib" id="bMic" type="button" aria-label="말로 입력" title="말로 입력" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg></button>
       <button class="ib go" id="bGo" type="button" aria-label="보내기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
     </div>
-    <div class="fhint" style="display:flex;justify-content:space-between;align-items:center;margin:6px 4px 0;font-size:11.5px;color:var(--dim)">
-      <span>집사가 쉬고 있으면 맡긴 일은 기다렸다가 돌아오면 처리합니다</span>
+    <div class="fhint" hidden style="display:none;justify-content:space-between;align-items:center;margin:6px 4px 0;font-size:11.5px;color:var(--dim)">
       <label style="display:flex;gap:5px;align-items:center;cursor:pointer;white-space:nowrap"><input type="checkbox" id="speak"> 답 읽어 주기</label>
     </div>
   </footer>
@@ -1158,7 +1173,6 @@
     <div class="wg" data-w="files" hidden style="display:none"><div class="box"><h4>최근 파일</h4><div class="rf" id="sideFiles"><span style="color:var(--dim);font-size:12.5px;grid-column:1/-1">아직 없어요</span></div></div></div>
     <div class="wg" data-w="use"><div id="sp_use"></div></div>
     <div class="wg" data-w="sk"><div id="sp_sk"></div></div>
-    <div style="font-size:11.5px;color:var(--dim);line-height:1.6">칸 오른쪽 위 ⠿ 를 끌어 순서를 바꿀 수 있어요 · 파일은 채팅 칸에 끌어다 놓아도 첨부됩니다.</div>
   </aside>
   </div>
   <nav class="mtabs" id="mtabs"><button type="button" data-tab="chat" class="on"><i>💬</i>채팅</button><button type="button" data-tab="cal"><i>📅</i>달력</button><button type="button" data-tab="memo"><i>📝</i>메모</button><button type="button" data-tab="today"><i>☀️</i>오늘</button></nav>
@@ -1368,7 +1382,24 @@
     }).join('') + '</div>';
   }
   function size(b) { b = Number(b) || 0; return b >= 1048576 ? (b / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(b / 1024)) + 'KB'; }
+  /* v1.57 클로드가 뒤에서 맡긴 일(「[클로드 일] 제목 ⁞ 원문」·예전 「[음성 비서]」)과 그 답은 한 줄로 접는다 */
+  var JM = {}, JMRX = /^\[(클로드 일|음성 비서)\]\s*/;
+  function jmTitle(b) { var r = String(b || '').replace(JMRX, ''), k = r.indexOf('\u205E'); return (k > 0 ? r.slice(0, k) : r).replace(/\s+/g, ' ').trim().slice(0, 60); }
+  function jmFold(x) {
+    if (x.who === 'me' && JMRX.test(x.body || '')) { JM[x.id] = jmTitle(x.body) || '맡긴 일'; return { line: '🤖 클로드가 맡긴 일 · ' + JM[x.id], full: String(x.body).replace(JMRX, '') }; }
+    if (x.who === 'pc' && x.re && JM[x.re]) { var b = String(x.body || ''), f = b.split('\n').filter(function (t) { return t.trim(); })[0] || '끝'; return { line: '집사 · ' + f.replace(/[*#`>]/g, '').trim().slice(0, 80), full: b }; }
+    return null;
+  }
   function draw(x) {
+    var jf = jmFold(x);
+    if (jf) {
+      var je = document.createElement('div');
+      je.className = 'm ' + (x.who === 'me' ? 'me' : 'pc') + ' jmw'; je.id = 'm' + x.id; je.dataset.jm = '1';
+      je.innerHTML = '<div class="b jm"><button type="button" class="jmh"><span class="jt">' + esc(jf.line) + '</span><span class="jk"></span></button><div class="jmd" hidden>' + fmt(jf.full) + filesHtml(x.files) + '</div></div><div class="meta"><span>' + esc((x.at || '').slice(5)) + '</span>' + (x.who === 'me' ? '<span class="sti">' + stHtml(x.st) + '</span>' : '') + '</div>';
+      je.querySelector('.jmh').onclick = function () { var d = je.querySelector('.jmd'); d.hidden = !d.hidden; je.querySelector('.jm').classList.toggle('open', !d.hidden); };
+      if (firstLoad) je.style.animationDelay = '0s';
+      list.appendChild(je); return je;
+    }
     var el = document.createElement('div');
     el.className = 'm ' + (x.who === 'me' ? 'me' : x.who === 'pc' ? 'pc' : x.who === 'job' ? 'job' : 'sys');
     el.id = 'm' + x.id;
@@ -1391,9 +1422,10 @@
       var em = list.querySelector('.empty, .gate'); if (em && (j.msgs || []).length) em.remove();
       (j.msgs || []).forEach(function (x) {
         if (seen[x.id]) return; seen[x.id] = 1; last = Math.max(last, x.id); draw(x); added = true; (x.files || []).forEach(function (q) { recent.unshift(q); }); if ((x.files || []).length) sideFiles();
-        if (x.who === 'pc' && !firstLoad) { if ($('speak').checked) say(x.body); if (document.hidden && navigator.vibrate) navigator.vibrate(80); }
+        if (x.who === 'pc' && !firstLoad && !(x.re && JM[x.re])) { if ($('speak').checked) say(x.body); if (document.hidden && navigator.vibrate) navigator.vibrate(80); }
       });
       Object.keys(j.sts || {}).forEach(function (id) { var el = document.querySelector('#m' + id + ' .sti'); if (el) el.innerHTML = stHtml(j.sts[id]); });
+      document.documentElement.classList.toggle('busy', Object.keys(j.sts || {}).some(function (id) { return j.sts[id] === 'wait' || j.sts[id] === 'run'; }));   /* v1.57 멈춤은 일이 있을 때만 */
       if (firstLoad && !list.children.length) list.innerHTML = '<div class="empty"><b>집사</b>에게 무엇이든 맡겨 보세요.<br>사진·파일도 보낼 수 있고, 다 되면 휴대폰 알림으로 알려 드립니다.<br><span style="font-size:12.5px;color:var(--dim)">/새 대화 — 앞 이야기를 잊고 새로 · /멈춤 — 하던 일 끊기</span></div>';
       var pc = $('pc'); pc.classList.toggle('on', !!(j.pc && j.pc.on)); $('pcT').textContent = j.pc && j.pc.on ? '대기 중' : '쉬는 중'; pc.title = j.pc && j.pc.on ? '집사가 맡길 일을 기다리는 중' : ('집사가 쉬는 중' + (j.pc && j.pc.last ? ' — 마지막 소식 ' + j.pc.last.slice(5) : ''));
       if (added && stick) {
