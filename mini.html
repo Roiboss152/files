@@ -110,9 +110,9 @@
   .vyr b{display:block;font-size:13px;line-height:1.35;padding:8px 10px 2px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .vyr small{display:block;padding:0 10px 9px;color:var(--dim);font-size:11.5px}
   .vyr .msg{grid-column:1/-1;color:var(--dim);font-size:13px;padding:20px;text-align:center}
-  @media (max-width:1099px){.viewer{position:fixed;z-index:70;border-left:0}}
+  @media (max-width:699px){.viewer{position:fixed;z-index:70;border-left:0}}
   aside{display:none}
-  @media (min-width:1100px){
+  @media (min-width:700px){
     .app{max-width:1240px}
     aside{display:flex;flex-direction:column;gap:14px;width:320px;flex-shrink:0;border-right:1px solid var(--line);padding:16px 14px;overflow-y:auto;background:rgba(6,9,14,.55);order:-1}   /* v1.09 정보 칸은 왼쪽(시안) */
     .app{max-width:1320px}
@@ -125,6 +125,13 @@
   .pago{float:right;font-weight:500;color:var(--dim)}
   .pmore{float:right;font-weight:600;color:var(--dim);text-decoration:none}
   /* v1.44 클립 칸 */
+  /* v1.53 폴드 펼친 화면 — PC 배치(왼쪽 정보 칸 + 오른쪽 채팅)를 1100px이 아니라 700px부터 쓴다(폴드 안화면·태블릿). 접으면 700px 아래 = 폰 배치(아래 탭). 접고 펴도 새로 열지 않고 화면만 바뀐다(앱 v0.18 configChanges). 700~1099px는 정보 칸을 좁게 */
+  @media (min-width:700px) and (max-width:1099px){
+    .app{max-width:none}
+    aside{width:272px;padding:12px 10px;gap:12px}
+    header{gap:6px}
+    .hb{padding:6px 10px;font-size:12.5px}
+  }
   /* v1.52 영상 효과 입히기(✨ 단추 · 효과 고르기 창 · 미리보기 → 전체) */
   /* v1.51 클립 지우기(우클릭·길게 누르기 메뉴 「지우기」) · 키처럼 보이는 글은 가려 보이고(.clsec) 복사는 원문, 5분 뒤 문지기가 지움(v3.05) */
   .clit.clsec .clt{color:var(--warn)}
@@ -254,7 +261,7 @@
   .alarm .ab{display:flex;gap:10px;margin-top:8px}
   .alarm .ab button{border:0;border-radius:14px;padding:13px 22px;font:inherit;font-size:16px;font-weight:800;cursor:pointer;background:#fff;color:#111}
   .alarm .ab button.s{background:rgba(255,255,255,.12);color:#fff}
-  @media (max-width:1099px){.alarm{position:fixed;z-index:80}}
+  @media (max-width:699px){.alarm{position:fixed;z-index:80}}
   .pit{padding:6px 0;border-top:1px solid var(--line);animation:rise .5s both}.pit:first-of-type{border-top:0}
   .pit a{color:#e6edf6;text-decoration:none;font-size:13px;line-height:1.45;display:block}.pit a:hover{color:var(--acc2)}
   .pit a i{font-style:normal;color:var(--acc);font-weight:800;margin-right:6px}
@@ -587,7 +594,7 @@
   details.pc>summary::after{content:'▾';margin-left:auto;color:#9aa0a8;transition:transform .2s}
   details.pc[open]>summary::after{transform:rotate(180deg)}
   details.pc[open]>summary{margin-bottom:10px}
-  @media (max-width:1099px){
+  @media (max-width:699px){
     header{position:relative;z-index:60}
     header #bJobs,header #bNew,header #bStop,header #bThm{display:none}
     .hb.more{display:block}
@@ -650,7 +657,7 @@
   html.lt .ember{display:none}
   html.lt .empty b,html.lt .gate h2{color:var(--tx)}
   html.lt header,html.lt footer,html.lt .mtabs{background:var(--hd);border-color:var(--line)}
-  @media (min-width:1100px){html.lt aside{background:var(--asd);gap:18px;padding:22px 18px}}
+  @media (min-width:700px){html.lt aside{background:var(--asd);gap:18px;padding:22px 18px}}
   html.lt aside{border-color:var(--line)}
   html.lt aside .box,html.lt .mpane .box,html.lt #portM .box{background:var(--sf);border:1px solid var(--line);border-radius:var(--rd);box-shadow:var(--sh);padding:16px;transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s}
   html.lt aside .wg:hover>.box{transform:translateY(-2px)}
@@ -855,7 +862,7 @@
   html.t-notion ::selection{background:rgba(35,131,226,.18)}
   html.t-notion *{scrollbar-width:thin;scrollbar-color:rgba(55,53,47,.2) transparent}
   /* 칸 나눔: 옆 칸은 왼쪽 끝에 붙고, 채팅은 남는 폭 전부 */
-  @media (min-width:1100px){
+  @media (min-width:700px){
     html.t-notion .app{max-width:none}
     html.t-notion aside{width:300px;gap:12px;padding:16px 12px;background:var(--asd);border-right:1px solid var(--line)}
   }
@@ -1079,7 +1086,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.52</span></h1>
+    <h1><b>집사</b><span class="ver">v1.53</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1579,7 +1586,7 @@
   $('trayClr').onclick = trayClear;
   $('sideTrayClr').onclick = function (e) { e.preventDefault(); trayClear(); };
   /* v1.08 옆 칸이 보이면 4초마다(전엔 15초) · 창으로 돌아오면 바로 다시 본다 */
-  setInterval(function () { if (key && !document.hidden && (window.innerWidth >= 1100 || !$('trayOv').hidden)) trayLoad(); }, 4000);
+  setInterval(function () { if (key && !document.hidden && (window.innerWidth >= 700 || !$('trayOv').hidden)) trayLoad(); }, 4000);
   window.addEventListener('focus', function () { if (key) trayLoad(); });
   document.addEventListener('visibilitychange', function () { if (key && !document.hidden) trayLoad(); });
 
@@ -2604,7 +2611,7 @@
   $('thmP').addEventListener('click', function (e) { var b = e.target.closest('[data-thm]'); if (b) { thmGo(b.dataset.thm, e); } var f = e.target.closest('[data-fnt]'); if (f) { var on = f.dataset.fnt === 'mg'; document.documentElement.classList.toggle('f-mg', on); try { localStorage.setItem('mini.font', on ? 'mg' : 'pre'); } catch (_) {} thmDraw(); } });
   document.addEventListener('click', function (e) { if (!$('thmP').hidden && !e.target.closest('#thmP') && !e.target.closest('#bThm')) $('thmP').hidden = true; });
   /* ── v1.16 휴대폰 — 아래 탭(채팅·달력·메모·오늘) · 머리줄 「⋯」 메뉴 ── */
-  function isMob() { return !matchMedia('(min-width:1100px)').matches; }
+  function isMob() { return !matchMedia('(min-width:700px)').matches; }
   var TAB = 'chat';
   function tabSet(t, fromCal) {
     TAB = t; Array.prototype.forEach.call(document.querySelectorAll('#mtabs button'), function (b) { b.classList.toggle('on', b.dataset.tab === t); });
@@ -2645,7 +2652,7 @@
     else if (a === 'reload') { if (window.JibsaApp && window.JibsaApp.reload) window.JibsaApp.reload(); else location.reload(); }
   });
   document.addEventListener('click', function (e) { if (!$('mMenu').hidden && !e.target.closest('#mMenu') && !e.target.closest('#bMore')) $('mMenu').hidden = true; });
-  matchMedia('(min-width:1100px)').addEventListener('change', function (q) { if (q.matches) { $('mMemo').hidden = true; $('mToday').hidden = true; } else if (calOn && TAB !== 'cal') { calOn = false; $('calv').hidden = true; } });
+  matchMedia('(min-width:700px)').addEventListener('change', function (q) { if (q.matches) { $('mMemo').hidden = true; $('mToday').hidden = true; } else if (calOn && TAB !== 'cal') { calOn = false; $('calv').hidden = true; } });
   function calStart() { calToday(); memoLoad(); almLoad(); setInterval(function () { calLoad(true); memoLoad(); }, 300000); }
   /* v1.13 디지털 시계 · 일정 알림(시작 시각에 채팅 칸 전체 — 휴대폰 알림은 문지기가 따로) */
   var ALM = { list: [], at: 0 }, alFired = {}, alSnooze = [], alCur = null;
