@@ -125,6 +125,7 @@
   .pago{float:right;font-weight:500;color:var(--dim)}
   .pmore{float:right;font-weight:600;color:var(--dim);text-decoration:none}
   /* v1.44 클립 칸 */
+  /* v1.55 클라우드 고급 램프 안내 「30분마다」→「1시간마다(매시 20분)」 — 예약을 1시간보다 짧게 못 잡음, 글자만 바꿈 */
   /* v1.54 영상 효과 — 「고급 램프」 묶음(흐름 보간·움직임 흐림), 효과 창 맨 위에 지금 일할 PC(회사PC·집PC·미니PC·클라우드) 표시, 맡긴 뒤 알림에 어느 쪽이 하는지 */
   /* v1.53 폴드 펼친 화면 — PC 배치(왼쪽 정보 칸 + 오른쪽 채팅)를 1100px이 아니라 700px부터 쓴다(폴드 안화면·태블릿). 접으면 700px 아래 = 폰 배치(아래 탭). 접고 펴도 새로 열지 않고 화면만 바뀐다(앱 v0.18 configChanges). 700~1099px는 정보 칸을 좁게 */
   @media (min-width:700px) and (max-width:1099px){
@@ -1087,7 +1088,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.54</span></h1>
+    <h1><b>집사</b><span class="ver">v1.55</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1136,7 +1137,7 @@
     </div>
   </footer>
   <div class="ov" id="portOv" hidden><div class="ovb"><div class="ovh"><b>오늘</b><span id="portAt"></span><button type="button" class="x" data-close>✕</button></div><div id="portM"></div></div></div>
-  <div class="ov" id="fxOv" hidden><div class="ovb"><div class="ovh"><b>✨ 효과 입히기</b><span id="fxWhat">효과 창고에서 영상에 바로 되는 것</span><button type="button" class="x" data-close>✕</button></div><label style="display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:13px;color:var(--mut)"><input type="checkbox" id="fxPrev" checked> 3초 미리보기 먼저(저화질, 빠름)</label><div id="fxPc" style="font-size:12.5px;color:var(--mut);margin:0 0 8px"></div><div id="fxL"></div><div class="ovf" style="color:var(--dim);font-size:12px;text-align:left">회사PC·집PC가 켜져 있으면 그쪽(그래픽 카드)이 먼저 해요. 둘 다 꺼져 있으면 가벼운 효과는 집 미니PC가, 고급 램프는 클라우드가 30분마다 확인해서 해요. 완성본은 드라이브 Archive › 집사 영상 효과에도 둬요.</div></div></div>
+  <div class="ov" id="fxOv" hidden><div class="ovb"><div class="ovh"><b>✨ 효과 입히기</b><span id="fxWhat">효과 창고에서 영상에 바로 되는 것</span><button type="button" class="x" data-close>✕</button></div><label style="display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:13px;color:var(--mut)"><input type="checkbox" id="fxPrev" checked> 3초 미리보기 먼저(저화질, 빠름)</label><div id="fxPc" style="font-size:12.5px;color:var(--mut);margin:0 0 8px"></div><div id="fxL"></div><div class="ovf" style="color:var(--dim);font-size:12px;text-align:left">회사PC·집PC가 켜져 있으면 그쪽(그래픽 카드)이 먼저 해요. 둘 다 꺼져 있으면 가벼운 효과는 집 미니PC가, 고급 램프는 클라우드가 1시간마다(매시 20분) 확인해서 해요. 완성본은 드라이브 Archive › 집사 영상 효과에도 둬요.</div></div></div>
   <div class="ov" id="trayOv" hidden><div class="ovb"><div class="ovh"><b>📱 폰 스크린샷</b><span>집사 앱이 올려 둔 것(24시간) — 누르면 첨부</span><button type="button" class="x" data-close>✕</button></div><div class="tg" id="trayG"></div><div class="ovf"><button type="button" id="trayClr">모두 비우기</button></div></div></div>
   <div class="ov" id="cardOv" hidden><div class="ovb"><div class="ovh"><b>🖥 캡처카드 고르기</b><span>회사 PC 화면이 들어오는 장치</span><button type="button" class="x" data-close>✕</button></div><div id="cardL"></div><div class="ovf" style="color:var(--dim);font-size:12px;text-align:left">OBS가 켜져 있으면 장치를 열 수 없습니다 — OBS를 끄고 다시 눌러 주세요.</div></div></div>
   <div class="ov" id="cardOv2" hidden><div class="ovb"><div class="ovh"><b>🖥 캡처카드</b><span>회사 PC 화면 — 보면서 찰칵, 여러 장도</span><button type="button" class="x" data-close>✕</button></div><div class="cardpv"><video id="cardV" muted playsinline></video></div><div class="cardbtns"><button type="button" id="cardSnap">📸 찰칵</button><button type="button" id="cardDev" class="sub">장치 바꾸기</button><button type="button" id="cardEnd" class="sub">끝</button></div><div class="cardstrip" id="cardStrip"></div><div class="ovf" style="color:var(--dim);font-size:12px;text-align:left">찍는 대로 채팅 첨부 칸에 들어가요 — 끝내고 「보내기」(스페이스·엔터로도 찰칵, Esc로 끝). 최근 파일에도 남아 광·휴대폰으로도 보낼 수 있어요.</div></div></div>
@@ -2154,7 +2155,7 @@
     $('fxL').innerHTML = '<div style="color:var(--dim);font-size:13px">효과 목록을 불러오는 중…</div>'; $('fxOv').hidden = false;
     $('fxPc').textContent = '';
     api('fx/list').then(function (j) { FX = j.fx || []; var p = j.pc || {}, on = function (o) { return o && o.on; };
-      $('fxPc').textContent = '지금 일할 곳 — ' + (on(p.work) ? '회사PC(켜짐)' : on(p.home) ? '집PC(켜짐)' : '회사PC·집PC 꺼짐 → 가벼운 효과는 미니PC' + (on(p.mini) ? '' : '(지금 꺼짐)') + ', 고급 램프는 클라우드(30분마다)');
+      $('fxPc').textContent = '지금 일할 곳 — ' + (on(p.work) ? '회사PC(켜짐)' : on(p.home) ? '집PC(켜짐)' : '회사PC·집PC 꺼짐 → 가벼운 효과는 미니PC' + (on(p.mini) ? '' : '(지금 꺼짐)') + ', 고급 램프는 클라우드(1시간마다)');
       return FX; }).then(function (fx) {
       var grp = { lut: '🎨 색보정(LUT) — 소리 그대로', ramp: '⚡ 속도 램프 — 소리는 빠짐', hq: '🌊 고급 램프 — 프레임 사이를 새로 그려 매끈하게(소리는 빠짐, 몇 분 걸림)' }, h = '';
       ['lut', 'ramp', 'hq'].forEach(function (k) { var a = fx.filter(function (x) { return k === 'hq' ? x.hq : x.kind === k && !x.hq; }); if (!a.length) return; h += '<div class="fxk">' + grp[k] + '</div>' + a.map(function (x) { return '<button type="button" data-fx="' + esc(x.id) + '"><i>' + esc(x.src || '') + '</i><b>' + esc(x.label) + '</b><small>' + esc(x.desc || '') + '</small></button>'; }).join(''); });
@@ -2169,7 +2170,7 @@
     api('fx/new', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (j) {
       $('fxOv').hidden = true; fxSrc = null;
       var w = j.where || '미니PC';
-      toast(j.hq && !j.strong ? '클라우드에 맡겼어요 — 30분마다 확인해서 하니 조금 기다려 주세요' : j.pc ? w + '에 맡겼어요 — ' + (j.stage === 'prev' ? '3초 미리보기가 오면 알려 드려요' : '다 되면 알려 드려요') : '맡겨 두었어요 — 효과 일꾼이 지금 모두 꺼져 있어 켜지면 시작해요');
+      toast(j.hq && !j.strong ? '클라우드에 맡겼어요 — 1시간마다(매시 20분) 확인해서 하니 조금 기다려 주세요' : j.pc ? w + '에 맡겼어요 — ' + (j.stage === 'prev' ? '3초 미리보기가 오면 알려 드려요' : '다 되면 알려 드려요') : '맡겨 두었어요 — 효과 일꾼이 지금 모두 꺼져 있어 켜지면 시작해요');
       fast = Date.now() + 60000; poll();
     }).catch(function (e) { b.disabled = false; if (e.message !== 'key') toast(e.message); });
   });
