@@ -125,6 +125,7 @@
   .pago{float:right;font-weight:500;color:var(--dim)}
   .pmore{float:right;font-weight:600;color:var(--dim);text-decoration:none}
   /* v1.44 클립 칸 */
+  /* v1.56 앱 홈 위젯 달력 날짜 → 그 날 큰 달력 열기(jibsaOpenDate, 주소 #d=) */
   /* v1.55 클라우드 고급 램프 안내 「30분마다」→「1시간마다(매시 20분)」 — 예약을 1시간보다 짧게 못 잡음, 글자만 바꿈 */
   /* v1.54 영상 효과 — 「고급 램프」 묶음(흐름 보간·움직임 흐림), 효과 창 맨 위에 지금 일할 PC(회사PC·집PC·미니PC·클라우드) 표시, 맡긴 뒤 알림에 어느 쪽이 하는지 */
   /* v1.53 폴드 펼친 화면 — PC 배치(왼쪽 정보 칸 + 오른쪽 채팅)를 1100px이 아니라 700px부터 쓴다(폴드 안화면·태블릿). 접으면 700px 아래 = 폰 배치(아래 탭). 접고 펴도 새로 열지 않고 화면만 바뀐다(앱 v0.18 configChanges). 700~1099px는 정보 칸을 좁게 */
@@ -1088,7 +1089,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.55</span></h1>
+    <h1><b>집사</b><span class="ver">v1.56</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -2485,6 +2486,14 @@
     else if (!calOn) { calOn = true; $('calv').hidden = false; try { history.pushState({ c: 1 }, ''); } catch (_) {} }
     calSig.big = ''; calLoad(); memoLoad();
   }
+  /* v1.56 앱 홈 위젯에서 날짜를 누르면 그 날의 큰 달력을 연다 — 앱이 jibsaOpenDate('YYYY-MM-DD')를 부르거나 주소 끝 #d=YYYY-MM-DD */
+  window.jibsaOpenDate = function (d) { d = String(d || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false; openCal(d); return true; };
+  (function () {
+    var m = /(?:^|[#&])d=(\d{4}-\d{2}-\d{2})/.exec(location.hash || '');
+    if (!m) return;
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    setTimeout(function () { window.jibsaOpenDate(m[1]); }, 300);
+  })();
   function closeCal(fromPop) { if (!calOn) return; calOn = false; $('calv').hidden = true; balHide(); if (!fromPop) { try { if (history.state && history.state.c) history.back(); } catch (_) {} } }
   $('calX').onclick = function () { closeCal(); };
   window.addEventListener('popstate', function () { if (calOn) closeCal(true); });
