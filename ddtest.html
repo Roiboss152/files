@@ -535,6 +535,7 @@ try{localStorage.setItem('ddtest.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY1
   .psk .sky{font-size:12px;color:var(--mut);margin-top:4px}
   .psk .ske{margin-top:8px;font-size:12px;line-height:1.55;color:var(--warn)}.psk .ske b{display:block;color:var(--warn);font-weight:600}.psk .ske div{color:var(--mut)}
   .psk .skf{margin-top:10px}.psk .skf>b{display:block;font-size:12.5px;margin-bottom:4px}
+  .psk .skfh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}.psk .skfh b{font-size:12.5px}.psk .skfh button{font-size:11.5px;padding:2px 9px;border-radius:7px;border:1px solid var(--line);background:rgba(127,127,127,.12);color:var(--mut);cursor:pointer}   /* v1.89 */
   .psk .skfr{padding:7px 8px;margin-top:6px;border-radius:8px;background:rgba(127,127,127,.08);font-size:12.5px;line-height:1.5}
   .psk .skfr.s-done{opacity:.6}.psk .skfr.s-fail{box-shadow:inset 3px 0 0 var(--bad)}.psk .skfr.s-ask{box-shadow:inset 3px 0 0 var(--acc)}
   .psk .skft{display:flex;gap:6px;align-items:baseline}.psk .skft i{font-style:normal;flex:0 0 auto;font-size:11px;padding:0 6px;border-radius:9px;background:rgba(79,172,254,.18);color:var(--acc2)}
@@ -1307,7 +1308,7 @@ try{localStorage.setItem('ddtest.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY1
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.89 시험판</span></h1>
+    <h1><b>집사</b><span class="ver">v1.90 시험판</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -2163,7 +2164,9 @@ try{localStorage.setItem('ddtest.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY1
       var skE = (k.errs || []).length ? '<div class="ske"><b>⚠ 오늘 실패한 칸</b>' + k.errs.map(function (x) { return '<div>' + esc(x.k) + ' ' + x.n + '번' + (x.e ? ' — ' + esc(x.e) : '') + (x.s ? ' <small>(' + esc(x.s) + ' 등)</small>' : '') + '</div>'; }).join('') + '</div>' : '';
       var KN = { test: '시험판', night: '밤 고침', err: '오류' }, SN2 = { ask: '집사가 하는 중', fail: '실패', done: '끝남' };
       var fx = (k.fix || []).filter(function (x) { return x.st !== 'drop'; });
-      var skF = fx.length ? '<div class="skf"><b>고칠 거리 ' + fx.filter(function (x) { return x.st === 'wait' || x.st === 'fail'; }).length + '</b>' + fx.map(function (x) {
+      /* v1.89 사용자 2026-12-12 「칸이 너무 길어 펼치게」 — 끝난 줄은 기본 접고 제목 줄 「끝난 N건 펼치기」로만 연다. 남은 줄·공공데이터 경고는 그대로 */
+      var fxOpen = fx.filter(function (x) { return x.st !== 'done'; }), fxDone = fx.filter(function (x) { return x.st === 'done'; });
+      var skF = fx.length ? '<div class="skf"><div class="skfh"><b>고칠 거리 ' + fx.filter(function (x) { return x.st === 'wait' || x.st === 'fail'; }).length + '</b>' + (fxDone.length ? '<button type="button" data-skf="done">끝난 ' + fxDone.length + '건 ' + (SKFDONE ? '접기' : '펼치기') + '</button>' : '') + '</div>' + fxOpen.concat(SKFDONE ? fxDone : []).map(function (x) {
         var can = x.st === 'wait' || x.st === 'fail', op = SKFOPEN[x.id];
         var btn = can ? (x.kind === 'err' ? '<button type="button" data-skf="fix" data-id="' + x.id + '">고쳐</button>' : '<button type="button" class="pri" data-skf="apply" data-id="' + x.id + '">반영</button>') + '<button type="button" data-skf="drop" data-id="' + x.id + '">버리기</button>' : '';
         return '<div class="skfr k-' + esc(x.kind) + ' s-' + esc(x.st) + '"><div class="skft"><i>' + (KN[x.kind] || x.kind) + '</i><span>' + esc(x.ref) + ' · ' + esc(x.title) + '</span></div>'
@@ -2184,11 +2187,13 @@ try{localStorage.setItem('ddtest.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY1
   /* v1.68 밑그림 오늘 — 접속·수집·출력·카톡을 누르면 아래로 펼침(문지기 v3.19 ppl·ev) */
   var SKOPEN = '';
   var SKFOPEN = {};
+  var SKFDONE = false;   /* v1.89 끝난 고칠 거리 펼침 */
   /* v1.76 고칠 거리 단추 — 「반영」은 그 한 줄만 주인의 「반영해」. 본섭에 다른 사용자가 있으니 한 번 더 묻는다 */
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-skf]'); if (!b) return; e.preventDefault();
     var id = Number(b.dataset.id), act = b.dataset.skf, x = ((PORT && PORT.sketch && PORT.sketch.fix) || []).filter(function (y) { return y.id === id; })[0];
     var redraw = function () { portSig = ''; portDraw(); if ($('mToday') && !$('mToday').hidden) { $('mToday').dataset.sig = ''; todayDraw(); } };
+    if (act === 'done') { SKFDONE = !SKFDONE; redraw(); return; }
     if (act === 'det') { SKFOPEN[id] = !SKFOPEN[id]; redraw(); return; }
     if (!x) return;
     var q = act === 'apply' ? '「' + x.ref + ' · ' + x.title + '」을 본섭에 반영할까요?\n\n다른 사용자가 쓰는 밑그림에 바로 들어가요. 1번 미니PC 집사가 main 최신 위에 이 한 줄만 얹어 올려요.' + (x.cmt ? '\n\n' + x.cmt : '')
@@ -3414,10 +3419,10 @@ try{localStorage.setItem('ddtest.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY1
     else if (e.ctrlKey || e.altKey) cvPaste({ id: g.id, cal: g.cal }, c.dataset.d);   /* v1.82 Ctrl 끌기 = 복사 */
     else cvMoveTo(g.id, g.cal, c.dataset.d);
   }, true);
-  /* v1.89 달력 끌기 진단(사용자 2026-12-12 「달력 드래그앤드랍 여전히 안되네」 — PC 마우스) — 달력에서 누르고 끌고 놓은 차례를 관문 cal/diag에 남긴다(일정 제목은 안 보냄, 한 번 열 때 15번까지) */
+  /* v1.90 달력 끌기 진단(사용자 2026-12-12 「달력 드래그앤드랍 여전히 안되네」 — PC 마우스) — 달력에서 누르고 끌고 놓은 차례를 관문 cal/diag에 남긴다(일정 제목은 안 보냄, 한 번 열 때 15번까지) */
   var ddLog = [], ddSent = 0, ddT = 0, ddOver = 0;
   function ddNote(x) { ddLog.push(Math.round(performance.now()) + ' ' + x); if (ddLog.length > 40) ddLog.shift(); }
-  function ddFlush(why) { clearTimeout(ddT); if (ddSent >= 15 || !ddLog.length || !key) return; ddSent++; var b = { v: 'v1.89', why: why, ua: navigator.userAgent.slice(0, 160), w: innerWidth, log: ddLog.splice(0) }; api('cal/diag', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).catch(function () {}); }
+  function ddFlush(why) { clearTimeout(ddT); if (ddSent >= 15 || !ddLog.length || !key) return; ddSent++; var b = { v: 'v1.90', why: why, ua: navigator.userAgent.slice(0, 160), w: innerWidth, log: ddLog.splice(0) }; api('cal/diag', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).catch(function () {}); }
   function ddWhat(t) { if (!t || !t.closest) return '?'; var e = t.closest('.ev'), c = t.closest('#bcGrid .cd,#sideCal .cd'); return (t.closest('#calv') ? 'big' : t.closest('#sideCal') ? 'side' : 'other') + ' ' + t.tagName.toLowerCase() + '.' + String(t.className || '').slice(0, 30) + (e ? ' ev[' + (e.getAttribute('draggable') || '-') + (e.dataset.eid ? ',eid' : '') + (e.dataset.mid ? ',mid' : '') + ']' : '') + (c ? ' cd=' + c.dataset.d : ''); }
   function ddIn(e) { return e.target && e.target.closest && e.target.closest('#calv,#sideCal'); }
   document.addEventListener('mousedown', function (e) { if (!ddIn(e)) return; ddOver = 0; ddNote('down b' + e.button + ' ' + ddWhat(e.target) + (e.defaultPrevented ? ' PREVENTED' : '')); }, true);
