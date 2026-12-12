@@ -469,6 +469,8 @@
   .psk .skx{margin:6px 0 2px;font-size:12px;line-height:1.65;max-height:260px;overflow:auto;padding:6px 8px;border-radius:8px;background:rgba(127,127,127,.08)}
   .psk .skx div{display:flex;gap:8px}.psk .skx i{font-style:normal;color:var(--mut);flex:0 0 auto;font-variant-numeric:tabular-nums}.psk .skx span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   @keyframes goF{0%,100%{box-shadow:0 0 0 0 rgba(79,172,254,0)}40%{box-shadow:0 0 0 4px rgba(79,172,254,.65)}}.gof{animation:goF 1.1s ease 2}
+  /* v1.69 꾹 누른 손가락이 그대로 메뉴 위에 있어도 단추 글자가 골라지지 않게 */
+  #clMenu,#clMenu *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .lb .bar{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center}
   .lb .bar a,.lb .bar button{padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.1);color:#fff;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
   .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:rgba(30,36,48,.96);border:1px solid var(--line);color:#fff;padding:10px 16px;border-radius:12px;font-size:13.5px;opacity:0;pointer-events:none;transition:all .35s cubic-bezier(.22,1,.36,1);z-index:9;max-width:90%}
@@ -1175,7 +1177,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.68</span></h1>
+    <h1><b>집사</b><span class="ver">v1.69</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -2945,7 +2947,7 @@
     var a = document.activeElement; if (a && a.blur && p.contains(a)) a.blur(); try { getSelection().removeAllRanges(); } catch (_) {}
     var can = !!((window.JibsaApp && (window.JibsaApp.shareText || window.JibsaApp.share)) || navigator.share), m = $('clMenu');
     m.innerHTML = '<button type="button" data-a="mcopy">복사(메모 통째로)</button>' + (can ? '<button type="button" data-a="msend">보내기(카톡·문자 등)</button>' : '');
-    m.dataset.mid = p.dataset.pid; m.dataset.ids = ''; m.hidden = false; var w = m.offsetWidth, h = m.offsetHeight;
+    m.dataset.mid = p.dataset.pid; m.dataset.ids = ''; m.hidden = false; setTimeout(function () { try { getSelection().removeAllRanges(); } catch (_) {} }, 120); var w = m.offsetWidth, h = m.offsetHeight;
     m.style.left = Math.max(6, Math.min(x0, innerWidth - w - 6)) + 'px'; m.style.top = Math.max(6, Math.min(y0, innerHeight - h - 6)) + 'px';
   }
   document.addEventListener('contextmenu', function (e) {
@@ -2959,7 +2961,7 @@
     piLp = setTimeout(function () { piLp = 'done'; memoMenu(x0, y0, p); }, 500);
   }, { passive: true });
   document.addEventListener('touchmove', function () { if (piLp && piLp !== 'done') { clearTimeout(piLp); piLp = null; } }, { passive: true });
-  document.addEventListener('touchend', function (e) { if (piLp === 'done') { e.preventDefault(); setTimeout(function () { piLp = null; }, 50); } else if (piLp) { clearTimeout(piLp); piLp = null; } });
+  document.addEventListener('touchend', function (e) { if (piLp === 'done') { e.preventDefault(); try { getSelection().removeAllRanges(); } catch (_) {} setTimeout(function () { piLp = null; }, 50); } else if (piLp) { clearTimeout(piLp); piLp = null; } });
   /* v1.68 알림을 누르면 그 자리로 — 앱이 jibsaGo('q'|'sk'|'chat'|'cal'|'memo'|'today')를 부르거나 주소 끝 #go=… */
   window.jibsaGo = function (g) {
     g = String(g || ''); var mob = isMob(), W = { q: '주식', sk: '밑그림 오늘', wx: '날씨', iv: '화제', use: '사용량' };
