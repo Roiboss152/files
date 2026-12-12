@@ -188,7 +188,8 @@
   .clit .clnm.mv{text-overflow:clip}
   .clit .clnm.mv>span{animation:clmq var(--t,8s) linear infinite}
   .clit .clnm>span>i.mq{font-style:normal;display:inline-block;width:var(--w)}
-  @keyframes clmq{from{transform:translateX(calc(-1 * var(--w,0px)))}to{transform:translateX(0)}}
+  /* v1.72 사용자 2026-12-12 「지금의 반대 방향」 — 글자가 오른쪽에서 왼쪽으로 흘러감(첫 글자가 먼저 보이고 왼쪽으로 사라짐) */
+  @keyframes clmq{from{transform:translateX(0)}to{transform:translateX(calc(-1 * var(--w,0px)))}}
   @media (prefers-reduced-motion:reduce){.clit .clnm.mv>span{animation:none}}
   #mClip .clit{padding:5px 0}#mClip .clit img,#mClip .clstk img{width:96px;height:64px}#mClip .clit .clnm{font-size:12px}
   #clTx{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:18px}#clTx[hidden]{display:none}
@@ -1185,7 +1186,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.71</span></h1>
+    <h1><b>집사</b><span class="ver">v1.72</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -2018,7 +2019,7 @@
     else if (!/\.[A-Za-z0-9]{2,5}$/.test(n) && ext) n += ext;
     return n;
   }
-  function clMq() {   /* v1.65 칸보다 긴 파일 이름만 전광판처럼 · v1.70 모두 같은 속도(초당 40px)·같은 한 바퀴 폭, 좌→우 한 방향, 시작 때도 같게 */
+  function clMq() {   /* v1.65 칸보다 긴 파일 이름만 전광판처럼 · v1.70 모두 같은 속도(초당 40px)·같은 한 바퀴 폭, 좌→우 한 방향, 시작 때도 같게 · v1.72 우→좌 */
     var mv = [], W = 0;
     Array.prototype.forEach.call(document.querySelectorAll('#sp_cl .clnm, #mClip .clnm'), function (el) {
       var s = el.firstElementChild; if (!s || !el.clientWidth) return;
