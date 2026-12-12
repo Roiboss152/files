@@ -1229,11 +1229,15 @@
   #list .m.kk.knt .krow .meta>span:first-child{display:none}
   #list .m.kk.sp-me .b{background:#fee500!important;color:#191919!important;border:0!important;box-shadow:none!important;border-radius:16px 4px 16px 16px!important}
   #list .m.kk.sp-me .b a{color:#191919}
+  #list .m.kk.sp-gm{align-self:flex-start;align-items:flex-start;padding-left:46px;position:relative}#list .m.kk.sp-gm::before{display:none}
+  #list .m.kk.sp-gm .b{background:#232a45;color:#e8ecff;border:0;box-shadow:none;border-radius:16px}#list .m.kk.khd.sp-gm .b{border-top-left-radius:4px}
+  html.lt #list .m.kk.sp-gm .b{background:#eef1ff;color:#1d2450;border:0;box-shadow:0 1px 1px rgba(0,0,0,.05)}
+  @media (max-width:700px){#list .m.kk.sp-gm{padding-left:41px}}
   #list .m.kk.sp-cl,#list .m.kk.sp-js{align-self:flex-start;align-items:flex-start;padding-left:46px;position:relative}
   #list .m.kk.sp-cl::before,#list .m.kk.sp-js::before{display:none}
   #list .m.kk .kav{position:absolute;left:0;top:0;width:38px;height:38px;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.18)}
   #list .m.kk .kav svg,#list .m.kk .kav img{width:100%;height:100%;display:block;object-fit:cover;shape-rendering:crispEdges}
-  #list .m.kk.sp-js .kav svg{shape-rendering:auto}
+  #list .m.kk.sp-js .kav svg,#list .m.kk.sp-gm .kav svg{shape-rendering:auto}
   #list .m.kk .knm{font-size:12px;color:var(--mut);margin:0 0 4px 2px}
   #list .m.kk.sp-js .b{background:#2a2e36;color:#eef1f5;border:0;box-shadow:none;border-radius:16px}
   #list .m.kk.sp-cl .b{background:#3a2a22;color:#fbe9de;border:0;box-shadow:none;border-radius:16px}
@@ -1245,7 +1249,7 @@
   #list .m.kk .sti{font-size:10px;opacity:.75}
   #list .kday{align-self:center;margin:6px 0 2px;font-size:11.5px;color:var(--mut)}
   #list .kday span{display:inline-block;padding:3px 12px;border-radius:999px;background:rgba(127,127,127,.14)}
-  html.t-notion #list .m.kk.sp-js,html.t-notion #list .m.kk.sp-cl{padding-left:46px;max-width:86%;width:auto}
+  html.t-notion #list .m.kk.sp-js,html.t-notion #list .m.kk.sp-cl,html.t-notion #list .m.kk.sp-gm{padding-left:46px;max-width:86%;width:auto}
   /* v1.79 답장·프로필 고르기 */
   #list .m.kk .kav{cursor:context-menu}
   .krp{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:7px 10px;border-radius:10px;background:var(--panel,rgba(255,255,255,.06));border-left:3px solid #fee500;font-size:12.5px}
@@ -1275,7 +1279,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.80</span></h1>
+    <h1><b>집사</b><span class="ver">v1.81</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1699,7 +1703,7 @@
     im.src = u;
   }
   setTimeout(avLoad, 1500);
-  function kkSpk(x) { return x.who === 'me' ? (JMRX.test(x.body || '') ? 'cl' : 'me') : x.who === 'pc' ? 'js' : x.who === 'job' ? 'job' : 'sys'; }
+  function kkSpk(x) { return x.who === 'me' ? (JMRX.test(x.body || '') ? 'cl' : 'me') : x.who === 'pc' ? 'js' : x.who === 'gm' ? 'gm' : x.who === 'job' ? 'job' : 'sys'; }   /* v1.81 제미나이(gm) */
   function kkDayLabel(d) { var p = String(d).split('-'), t = new Date(+p[0], +p[1] - 1, +p[2]); return isNaN(t) ? d : (t.getFullYear() + '년 ' + (t.getMonth() + 1) + '월 ' + t.getDate() + '일 ' + '일월화수목금토'[t.getDay()] + '요일'); }
   function kkPlace(node, x) {
     var spk = kkSpk(x), at = String(x.at || ''), day = at.slice(0, 10), min = at.slice(0, 16);
@@ -1795,7 +1799,7 @@
       kkPlace(je, x); return je;
     }
     var el = document.createElement('div');
-    el.className = 'm ' + (x.who === 'me' ? 'me' : x.who === 'pc' ? 'pc' : x.who === 'job' ? 'job' : 'sys');
+    el.className = 'm ' + (x.who === 'me' ? 'me' : x.who === 'pc' || x.who === 'gm' ? 'pc' : x.who === 'job' ? 'job' : 'sys');
     el.id = 'm' + x.id;
     el.innerHTML = x.who === 'job' ? (/\n/.test(x.body || '') ? '<div class="b jb">' + fmt('⏰ ' + x.body) : '<div class="b">' + jiSvg('alarm-clock') + ' ' + jiText(esc(x.body))) + '</div><div class="meta"><span>' + esc((x.at || '').slice(5)) + '</span><span class="sti">' + stHtml(x.st) + '</span></div>'
       : '<div class="b">' + fmt(x.body) + filesHtml(x.files) + '</div>' + (x.who === 'sys' ? '' : '<div class="meta"><span>' + esc((x.at || '').slice(5)) + '</span>' + (x.who === 'me' ? '<span class="sti">' + stHtml(x.st) + '</span>' : '') + '</div>');
