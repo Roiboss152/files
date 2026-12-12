@@ -300,7 +300,7 @@
   .pit a{color:#e6edf6;text-decoration:none;font-size:13px;line-height:1.45;display:block}.pit a:hover{color:var(--acc2)}
   .pit a i{font-style:normal;color:var(--acc);font-weight:800;margin-right:6px}
   .pit small{display:block;color:var(--mut);font-size:11.5px;margin-top:2px;line-height:1.45}
-  .pcm{color:var(--dim);font-size:11px}
+  .pcm{color:var(--dim);font-size:11px}.pcm.hot{color:#f97316;font-weight:700}
   .pit .pask{margin-top:4px;background:rgba(79,172,254,.12);border:1px solid rgba(79,172,254,.3);color:#cfe6ff;border-radius:999px;padding:2px 9px;font:inherit;font-size:11px;cursor:pointer}
   .pyt{display:grid;grid-template-columns:72px 1fr;gap:8px;align-items:start}.pyt img{width:72px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;display:block}
   .psk{font-size:13px;color:#dbe4ef;line-height:1.7}.psk b{color:#fff}.psk .bad{color:var(--warn)}
@@ -1186,7 +1186,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.72</span></h1>
+    <h1><b>집사</b><span class="ver">v1.73</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1821,7 +1821,9 @@
       var wcond = /비|소나기|뇌우|이슬비|🌧|⛈|🌦/.test(wtx) ? 'rain' : /눈|진눈|🌨|❄/.test(wtx) ? 'snow' : /흐림|구름 ?많|안개|박무|연무|☁/.test(wtx) ? 'cloud' : (wnt || /🌙/.test(wtx)) ? 'night' : 'clear';   /* v1.27 날씨 꾸밈 — 상태·시간대 자동 판별 */
       P.wx = '<div class="box wxcard" data-wx="' + wcond + '"><span class="wxbg"></span><span class="fx"></span><span class="wcl"></span><span class="woc"></span><span class="wsc"></span><h4>🌤 날씨 <span class="pago">' + ago(w.at) + '</span><a class="pmore" href="' + 'https://search.naver.com/search.naver?query=' + encodeURIComponent((w && w.place ? w.place.split(' ').pop() : '구월동') + ' 주간날씨') + '" target="_blank" rel="noopener">네이버 주간날씨 ↗</a></h4><a class="pwxa" href="' + 'https://search.naver.com/search.naver?query=' + encodeURIComponent((w && w.place ? w.place.split(' ').pop() : '구월동') + ' 주간날씨') + '" target="_blank" rel="noopener" title="네이버 주간날씨 열기">' + '<div class="pwx"><b>' + w.ico + ' ' + w.t + '°</b><span>' + esc(w.place) + ' · ' + esc(w.txt) + ' · 체감 ' + w.feel + '°</span><small>오늘 ' + w.today.lo + '~' + w.today.hi + '° · 비 ' + (w.today.rain || 0) + '%　내일 ' + w.tomorrow.ico + ' ' + w.tomorrow.lo + '~' + w.tomorrow.hi + '°</small></div>' + '</a></div>'; }
     if (q) P.q = '<div class="box"><h4>📈 주식 <span class="pago">' + ago(q.at) + '</span><button type="button" class="qref" title="시세 지금 받기" aria-label="시세 지금 받기">↻</button><a class="pmore" href="https://site.roi0925003.workers.dev/" target="_blank" rel="noopener" data-view="q" data-vt="실시간 시세판">시세판 ↗</a></h4>' + (j.qerr ? '<div class="qerr">⚠ 시세 못 받음 · ' + esc(j.qerr.msg) + '</div>' : '') + '<div class="pq">' + q.items.map(function (x) { var p = x.pct, ser = (j.qchart && j.qchart.s || {})[x.k], href = 'https://site.roi0925003.workers.dev/#' + x.k; return '<a href="' + href + '" target="_blank" rel="noopener" data-view="q" data-vt="' + esc(x.nm) + ' — 실시간 시세판" title="' + esc(x.nm) + ' — 실시간 시세판' + '" data-k="' + esc(x.k) + '" data-c="' + x.c + '"><span>' + esc(x.nm) + '</span>' + spark(ser, p) + '<b>' + fmtN(x.c) + '</b><em class="' + (p > 0 ? 'up' : p < 0 ? 'dn' : '') + '">' + (p == null ? '' : (p > 0 ? '+' : '') + Number(p).toFixed(2) + '%') + '</em></a>'; }).join('') + '</div>' + '</div>';
-    if (j.inven && (j.inven.items || []).length) P.iv = '<div class="box"><h4>🔥 오늘의 화제 <a class="pmore" href="https://m.inven.co.kr/board/webzine/2097/#open-issue-topic" target="_blank" rel="noopener" data-view="iv" data-vt="인벤 오픈 이슈 갤러리">인벤 ↗</a></h4>' + j.inven.items.map(function (x, i) { return '<div class="pit" style="animation-delay:' + (i * 0.04) + 's"><a href="' + esc(x.url) + '" target="_blank" rel="noopener" data-view="iv" data-vt="' + esc(x.title) + '"><i>' + x.n + '</i>' + esc(x.title) + (x.cm ? ' <span class="pcm">[' + x.cm + ']</span>' : '') + '</a>' + (x.sum ? '<small>' + esc(x.sum) + '</small>' : '') + '</div>'; }).join('') + '</div>';
+    /* v1.73 사용자 2026-12-12 「덧글 숫자가 높은 상위 3개는 다른 색」 — 댓글 많은 순 3개(같으면 위쪽 글) */
+    var ivHot = j.inven ? (j.inven.items || []).map(function (x, i) { return { i: i, c: Number(x.cm) || 0 }; }).filter(function (x) { return x.c > 0; }).sort(function (a, b) { return b.c - a.c || a.i - b.i; }).slice(0, 3).map(function (x) { return x.i; }) : [];
+    if (j.inven && (j.inven.items || []).length) P.iv = '<div class="box"><h4>🔥 오늘의 화제 <a class="pmore" href="https://m.inven.co.kr/board/webzine/2097/#open-issue-topic" target="_blank" rel="noopener" data-view="iv" data-vt="인벤 오픈 이슈 갤러리">인벤 ↗</a></h4>' + j.inven.items.map(function (x, i) { return '<div class="pit" style="animation-delay:' + (i * 0.04) + 's"><a href="' + esc(x.url) + '" target="_blank" rel="noopener" data-view="iv" data-vt="' + esc(x.title) + '"><i>' + x.n + '</i>' + esc(x.title) + (x.cm ? ' <span class="pcm' + (ivHot.indexOf(i) >= 0 ? ' hot' : '') + '">[' + x.cm + ']</span>' : '') + '</a>' + (x.sum ? '<small>' + esc(x.sum) + '</small>' : '') + '</div>'; }).join('') + '</div>';
     /* v1.44 클립 — 폰·PC에서 복사한 것(24시간). 누르면 이 기기 클립보드로 */
     var CL = CLIPS || j.clips;
     if (CL) {   /* v1.48 캡처카드로 한 번에 찍은 것은 한 줄로 묶어 「+N」 — 마우스를 대거나 누르면 펼침 */
