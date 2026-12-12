@@ -459,6 +459,9 @@
   .cardstrip img{height:60px;width:auto;border-radius:8px;border:1px solid var(--line);flex:0 0 auto;background:#000}
   html.lt .cardbtns .sub{color:var(--tx)}
   /* v1.30 최근 파일 오른쪽 단추(길게 누르기) 메뉴 — 광·휴대폰·첨부 */
+  #cvMenu{position:fixed;z-index:96;background:rgba(12,16,23,.98);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.6);min-width:180px}#cvMenu button{display:block;width:100%;text-align:left;padding:9px 12px;border:0;background:none;color:#e8eef7;font:inherit;font-size:13.5px;border-radius:8px;cursor:pointer}#cvMenu button:hover{background:rgba(79,172,254,.16)}#cvMenu em{display:block;padding:6px 12px 3px;font-style:normal;font-size:11.5px;color:#8a93a3}#cvMenu hr{border:0;border-top:1px solid var(--line);margin:4px 6px}html.lt #cvMenu{background:#fff}html.lt #cvMenu button{color:var(--tx)}html.lt #cvMenu button:hover{background:rgba(0,0,0,.06)}
+  #cvPv{position:fixed;z-index:96;width:min(320px,calc(100vw - 20px));background:rgba(12,16,23,.98);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 18px 44px rgba(0,0,0,.6);font-size:13.5px;color:#e8eef7}#cvPv h6{margin:0 0 6px;font-size:14.5px}#cvPv .r{display:flex;gap:8px;padding:3px 0}#cvPv .r span{flex:0 0 72px;color:#8a93a3}#cvPv .wx{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(79,172,254,.1)}#cvPv .x{position:absolute;right:8px;top:6px;border:0;background:none;color:#8a93a3;font-size:16px;cursor:pointer}html.lt #cvPv{background:#fff;color:var(--tx)}
+  #sideCal .cd.drop{background:rgba(79,143,247,.22)!important;box-shadow:inset 0 0 0 2px #4f8ff7}
   #clMenu{position:fixed;z-index:95;background:rgba(12,16,23,.98);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.6);min-width:150px}#clMenu button{display:block;width:100%;text-align:left;padding:9px 12px;border:0;background:none;color:#e8eef7;font:inherit;font-size:13.5px;border-radius:8px;cursor:pointer}#clMenu button:hover{background:rgba(79,172,254,.16)}html.lt #clMenu{background:#fff}html.lt #clMenu button{color:var(--tx)}
   #clPv{position:fixed;z-index:94;pointer-events:none;background:#000;border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.55);overflow:hidden}#clPv img{display:block;max-width:420px;max-height:300px}
   #capMenu{position:fixed;z-index:95;background:rgba(12,16,23,.98);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.6);min-width:168px}
@@ -1279,7 +1282,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.81</span></h1>
+    <h1><b>집사</b><span class="ver">v1.82</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1332,7 +1335,7 @@
   <div class="ov" id="trayOv" hidden><div class="ovb"><div class="ovh"><b>📱 폰 스크린샷</b><span>집사 앱이 올려 둔 것(24시간) — 누르면 첨부</span><button type="button" class="x" data-close>✕</button></div><div class="tg" id="trayG"></div><div class="ovf"><button type="button" id="trayClr">모두 비우기</button></div></div></div>
   <div class="ov" id="cardOv" hidden><div class="ovb"><div class="ovh"><b>🖥 캡처카드 고르기</b><span>회사 PC 화면이 들어오는 장치</span><button type="button" class="x" data-close>✕</button></div><div id="cardL"></div><div class="ovf" style="color:var(--dim);font-size:12px;text-align:left">OBS가 켜져 있으면 장치를 열 수 없습니다 — OBS를 끄고 다시 눌러 주세요.</div></div></div>
   <div class="ov" id="cardOv2" hidden><div class="ovb"><div class="ovh"><b>🖥 캡처카드</b><span>회사 PC 화면 — 보면서 찰칵, 여러 장도</span><button type="button" class="x" data-close>✕</button></div><div class="cardpv"><video id="cardV" muted playsinline></video></div><div class="cardbtns"><button type="button" id="cardSnap">📸 찰칵</button><button type="button" id="cardDev" class="sub">장치 바꾸기</button><button type="button" id="cardEnd" class="sub">끝</button></div><div class="cardstrip" id="cardStrip"></div><div class="ovf" style="color:var(--dim);font-size:12px;text-align:left">찍는 대로 채팅 첨부 칸에 들어가요 — 끝내고 「보내기」(스페이스·엔터로도 찰칵, Esc로 끝). 최근 파일에도 남아 광·휴대폰으로도 보낼 수 있어요.</div></div></div>
-  <div id="capMenu" hidden></div><div id="clMenu" hidden></div><div id="clPv" hidden><img alt=""></div><div id="clTx" hidden><pre></pre></div>
+  <div id="capMenu" hidden></div><div id="clMenu" hidden></div><div id="cvMenu" hidden></div><div id="cvPv" hidden></div><div id="clPv" hidden><img alt=""></div><div id="clTx" hidden><pre></pre></div>
   </div>
   <aside id="side" aria-label="옆 칸">
     <div class="wg" data-w="clock"><div class="box clk" id="sideClock"><div class="ct" id="clkT">--:--<small>--</small></div><div class="cdt" id="clkD"></div><div class="cpg" id="clkP" hidden><span id="clkPt"></span><i><b id="clkPb"></b></i></div><div class="cnx" id="clkN" title="일정 시각이 되면 채팅 칸 전체와 휴대폰으로 알려 드려요">⏰ 다음 알림 없음</div><div class="cup" id="clkUp" hidden></div></div></div>
@@ -3175,7 +3178,7 @@
   function hexA(c, a) { var m = /^#?([0-9a-f]{6})$/i.exec(c || ''); if (!m) return 'rgba(66,133,244,' + a + ')'; var n = parseInt(m[1], 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
   function evHtml(e, big) {
     var c = e.color || '#4285f4', vac = RULE.vac.test(e.title), t = (!e.allDay && big ? e.s.slice(11, 16) + ' ' : '') + e.title;
-    var dr = (big && !e.ro ? ' draggable="true" data-eid="' + esc(e.id) + '" data-cal="' + esc(e.cal) + '"' : '') + (e.ro ? '' : ' data-e="' + esc(e.id) + '"');
+    var dr = (!e.ro ? ' draggable="true" data-eid="' + esc(e.id) + '" data-cal="' + esc(e.cal) + '"' : '') + (e.ro ? '' : ' data-e="' + esc(e.id) + '"');
     return '<span class="ev ' + (vac ? 'vac' : e.allDay ? 'ad' : 'tm') + '" style="--c:' + esc(c) + ';--b:' + hexA(c, .28) + '"' + dr + '>' + esc(vac && !/■/.test(t) ? '■' + t : t) + '</span>';
   }
   function cellHtml(I, g, big, mon) {
@@ -3334,17 +3337,133 @@
   });
   /* 끌어 옮기기 — 일정·메모를 다른 날짜로 */
   var dragEv = null;
-  document.addEventListener('dragstart', function (e) { var t = e.target.closest && e.target.closest('#calv [data-eid],#calv [data-mid]'); if (!t) return; dragEv = t.dataset.eid ? { id: t.dataset.eid, cal: t.dataset.cal } : { mid: +t.dataset.mid }; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', 'x'); } catch (_) {} balHide(); });
-  document.addEventListener('dragover', function (e) { if (!dragEv) return; var c = e.target.closest && e.target.closest('#bcGrid .cd'); if (!c) return; e.preventDefault(); Array.prototype.forEach.call(document.querySelectorAll('#bcGrid .cd.drop'), function (x) { if (x !== c) x.classList.remove('drop'); }); c.classList.add('drop'); });
+  document.addEventListener('dragstart', function (e) { var t = e.target.closest && e.target.closest('#calv [data-eid],#calv [data-mid],#sideCal [data-eid]'); if (!t) return; dragEv = t.dataset.eid ? { id: t.dataset.eid, cal: t.dataset.cal } : { mid: +t.dataset.mid }; e.dataTransfer.effectAllowed = 'copyMove'; try { e.dataTransfer.setData('text/plain', 'x'); } catch (_) {} balHide(); });
+  document.addEventListener('dragover', function (e) { if (!dragEv) return; var c = e.target.closest && e.target.closest('#bcGrid .cd,#sideCal .cd'); if (!c) return; e.preventDefault(); try { e.dataTransfer.dropEffect = (e.ctrlKey || e.altKey) && dragEv.id ? 'copy' : 'move'; } catch (_) {} Array.prototype.forEach.call(document.querySelectorAll('#bcGrid .cd.drop,#sideCal .cd.drop'), function (x) { if (x !== c) x.classList.remove('drop'); }); c.classList.add('drop'); });
   document.addEventListener('drop', function (e) {
-    if (!dragEv) return; var c = e.target.closest && e.target.closest('#bcGrid .cd'), g = dragEv; dragEv = null;
-    Array.prototype.forEach.call(document.querySelectorAll('#bcGrid .cd.drop'), function (x) { x.classList.remove('drop'); });
+    if (!dragEv) return; var c = e.target.closest && e.target.closest('#bcGrid .cd,#sideCal .cd'), g = dragEv; dragEv = null;
+    Array.prototype.forEach.call(document.querySelectorAll('#bcGrid .cd.drop,#sideCal .cd.drop'), function (x) { x.classList.remove('drop'); });
     if (!c) return; e.preventDefault(); e.stopPropagation();
     if (g.mid) memoPost({ op: 'edit', id: g.mid, date: c.dataset.d }, (+c.dataset.d.slice(5, 7)) + '.' + (+c.dataset.d.slice(8)) + '에 붙였어요');
-    else calPost({ op: 'move', id: g.id, cal: g.cal, date: c.dataset.d }, (+c.dataset.d.slice(5, 7)) + '월 ' + (+c.dataset.d.slice(8)) + '일로 옮겼어요');
+    else if (e.ctrlKey || e.altKey) cvPaste({ id: g.id, cal: g.cal }, c.dataset.d);   /* v1.82 Ctrl 끌기 = 복사 */
+    else cvMoveTo(g.id, g.cal, c.dataset.d);
   }, true);
-  document.addEventListener('dragend', function () { dragEv = null; Array.prototype.forEach.call(document.querySelectorAll('#bcGrid .cd.drop'), function (x) { x.classList.remove('drop'); }); });
+  document.addEventListener('dragend', function () { dragEv = null; Array.prototype.forEach.call(document.querySelectorAll('#bcGrid .cd.drop,#sideCal .cd.drop'), function (x) { x.classList.remove('drop'); }); });
 
+
+  /* v1.82 달력·시계 오른쪽 클릭(휴대폰은 길게 누르기) 메뉴 — 사용자 2026-12-12 「계획대로 만들어」
+     빈 날짜: 일정 넣기 · 그날 미리 보기(날씨 포함) · 붙여넣기 / 일정: 미루기 · 복사 · 차 목적지로 · 미팅 준비 한 장 / 시계: 알람 · 타이머 · 다음 일정까지 · 브리핑 지금 듣기 */
+  var CVCLIP = null, CVHOV = null;
+  function cvMD(d) { return (+d.slice(5, 7)) + '월 ' + (+d.slice(8)) + '일'; }
+  function cvEv(id) { var hit = null; Object.keys(CAL.data).forEach(function (k) { ((CAL.data[k] || {}).events || []).forEach(function (e) { if (!hit && e.id === id) hit = e; }); }); return hit; }
+  function cvGuests(e) { return !e || !e.g || confirm('초대된 ' + e.g + '명의 일정도 같이 바뀌어요. 계속할까요?'); }
+  function cvMoveTo(id, cal, d) { var e = cvEv(id); if (!cvGuests(e)) return; return calPost({ op: 'move', id: id, cal: cal, date: d }, cvMD(d) + '로 옮겼어요'); }
+  function cvPaste(c, d) { return calPost({ op: 'copy', id: c.id, cal: c.cal, date: d }, cvMD(d) + '에 붙여 넣었어요'); }
+  function cvHide() { $('cvMenu').hidden = true; }
+  function cvShow(x0, y0, items, ctx) {
+    var m = $('cvMenu'); m._ctx = ctx;
+    m.innerHTML = items.map(function (a) { return a === '-' ? '<hr>' : a[0] === '#' ? '<em>' + esc(a.slice(1)) + '</em>' : '<button type="button" data-cv="' + a[0] + '">' + a[1] + '</button>'; }).join('');
+    m.hidden = false; balHide(); var w = m.offsetWidth, h = m.offsetHeight;
+    m.style.left = Math.max(6, Math.min(x0, innerWidth - w - 6)) + 'px'; m.style.top = Math.max(6, Math.min(y0, innerHeight - h - 6)) + 'px';
+  }
+  function cvDateMenu(x, y, d) {
+    var it = ['#' + cvMD(d) + ' ' + '일월화수목금토'[dow(d)] + '요일', ['add', '＋ 일정 넣기'], ['pv', '👀 그날 미리 보기']];
+    if (CVCLIP) it.push(['paste', '📋 붙여넣기 · ' + esc(CVCLIP.title.slice(0, 14))]);
+    cvShow(x, y, it, { d: d });
+  }
+  function cvEvMenu(x, y, id, cal) {
+    var e = cvEv(id); if (!e) return false;
+    var it = ['#' + e.title.slice(0, 22)];
+    if (!e.allDay) it.push(['p60', '⏩ 1시간 뒤로']);
+    it.push(['p1d', '⏩ 내일로'], ['p7d', '⏩ 다음 주로'], '-', ['copy', '📋 복사 (Ctrl+C)']);
+    if (e.loc) it.push(['car', '🚗 차 목적지로 보내기']);
+    if (!e.allDay && !RULE.vac.test(e.title)) it.push(['prep', '📄 미팅 준비 한 장 (집사)']);
+    cvShow(x, y, it, { id: id, cal: cal || e.cal, e: e }); return true;
+  }
+  var WXN = { 0: '☀ 맑음', 1: '🌤 대체로 맑음', 2: '⛅ 구름 조금', 3: '☁ 흐림', 45: '🌫 안개', 48: '🌫 안개', 51: '🌦 이슬비', 53: '🌦 이슬비', 55: '🌦 이슬비', 61: '🌧 비', 63: '🌧 비', 65: '🌧 큰비', 66: '🌧 어는 비', 67: '🌧 어는 비', 71: '🌨 눈', 73: '🌨 눈', 75: '❄ 큰눈', 77: '🌨 싸락눈', 80: '🌦 소나기', 81: '🌦 소나기', 82: '⛈ 센 소나기', 85: '🌨 눈 소나기', 86: '🌨 눈 소나기', 95: '⛈ 뇌우', 96: '⛈ 뇌우', 99: '⛈ 뇌우' };
+  function cvPreview(d) {
+    var D = CAL.data[calKey(+d.slice(0, 4), +d.slice(5, 7))] || CAL.data[calKey(CAL.y, CAL.m)], I = dayInfo(d, D), pv = $('cvPv');
+    var h = '<button type="button" class="x" data-cvx="1">✕</button><h6>' + cvMD(d) + ' ' + '일월화수목금토'[dow(d)] + '요일' + (I.lu ? ' <small style="color:#8a93a3">음 ' + I.lu.m + '.' + I.lu.d + '</small>' : '') + '</h6>';
+    var tg = [].concat(I.kt ? [I.kt] : [], I.hol, I.bd, I.small); if (tg.length) h += '<div style="color:#f08a8a;margin-bottom:4px">' + esc(tg.join(' · ')) + '</div>';
+    I.ev.forEach(function (e) { h += '<div class="r"><span>' + (e.allDay ? '종일' : esc(e.s.slice(11, 16) + '–' + e.e.slice(11, 16))) + '</span><div>' + esc(e.title) + (e.loc ? '<br><small style="color:#8a93a3">' + esc(e.loc) + '</small>' : '') + (e.g ? '<br><small style="color:#8a93a3">초대 ' + e.g + '명</small>' : '') + '</div></div>'; });
+    I.memo.forEach(function (m) { h += '<div class="r"><span>📝 메모</span><div>' + esc(m.text.split('\n')[0]) + '</div></div>'; });
+    I.jobs.forEach(function (j) { h += '<div class="r"><span>⏰ ' + esc(j.t) + '</span><div>' + esc(j.name) + '</div></div>'; });
+    if (!I.ev.length && !I.memo.length && !I.jobs.length) h += '<div style="color:#8a93a3">일정이 없어요</div>';
+    var far = Math.round((dOf(d) - dOf(todayK())) / 864e5);
+    h += '<div class="wx" id="cvWx">' + (far < 0 ? '지난 날이라 날씨는 없어요' : far > 15 ? '🌡 날씨는 16일 안쪽부터 나와요 (예보 전)' : '날씨 불러오는 중…') + '</div>';
+    pv.innerHTML = h; pv.hidden = false;
+    var r = $('cvMenu').getBoundingClientRect(); pv.style.left = Math.max(10, Math.min(r.left, innerWidth - pv.offsetWidth - 10)) + 'px'; pv.style.top = Math.max(10, Math.min(r.top, innerHeight - pv.offsetHeight - 10)) + 'px';
+    if (far >= 0 && far <= 15) fetch('https://api.open-meteo.com/v1/forecast?latitude=37.4486&longitude=126.7052&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&start_date=' + d + '&end_date=' + d)
+      .then(function (r) { return r.json(); }).then(function (j) { var y = j.daily || {}, c = (y.weather_code || [])[0], el = $('cvWx'); if (!el) return;
+        el.textContent = c == null ? '날씨를 못 불러왔어요' : (WXN[c] || '🌡 날씨') + ' · 최고 ' + Math.round(y.temperature_2m_max[0]) + '° / 최저 ' + Math.round(y.temperature_2m_min[0]) + '°' + (y.precipitation_probability_max && y.precipitation_probability_max[0] != null ? ' · 비·눈 ' + y.precipitation_probability_max[0] + '%' : '') + ' (구월동)'; })
+      .catch(function () { var el = $('cvWx'); if (el) el.textContent = '날씨를 못 불러왔어요'; });
+  }
+  function cvJob(body, msg) { return api('send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body: body, files: [] }) }).then(function () { toast(msg); fast = Date.now() + 60000; poll(); }).catch(function (e) { toast(e.message); }); }
+  $('cvMenu').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-cv]'); if (!b) return; var a = b.dataset.cv, c = this._ctx || {}, e = c.e; cvHide();
+    if (a === 'add') { openCal(c.d); setTimeout(function () { if ($('dAdd')) $('dAdd').open = true; var f = $('evT'); if (f) { f.scrollIntoView({ block: 'center', behavior: 'smooth' }); f.focus(); } }, 300); }
+    else if (a === 'pv') cvPreview(c.d);
+    else if (a === 'paste' && CVCLIP) cvPaste(CVCLIP, c.d);
+    else if (a === 'p60') { if (cvGuests(e)) calPost({ op: 'shift', id: c.id, cal: c.cal, mins: 60 }, '1시간 뒤로 미뤘어요'); }
+    else if (a === 'p1d') cvMoveTo(c.id, c.cal, addD(e.s.slice(0, 10), 1));
+    else if (a === 'p7d') cvMoveTo(c.id, c.cal, addD(e.s.slice(0, 10), 7));
+    else if (a === 'copy') { CVCLIP = { id: c.id, cal: c.cal, title: e.title }; toast('복사했어요 — 날짜에서 오른쪽 클릭 → 붙여넣기 (Ctrl+V)'); }
+    else if (a === 'car') api('car/dest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ said: e.loc }) }).then(function (j) { toast(j.ok ? '🚗 차 목적지: ' + j.dest.name : (j.say || '목적지를 못 찾았어요')); }).catch(function (er) { toast(er.message); });
+    else if (a === 'prep') cvJob('[미팅 준비 한 장] ' + e.s.slice(0, 10) + ' ' + e.s.slice(11, 16) + ' 「' + e.title + '」' + (e.loc ? ' · 장소 ' + e.loc : '') + ' — 상대·지난 이력·물어볼 것·챙길 것과 그날 날씨를 폰으로 읽을 한 장으로 만들어 광에 저장해 줘.', '집사에게 미팅 준비 한 장을 맡겼어요');
+  });
+  document.addEventListener('click', function (e) {
+    if (!$('cvMenu').hidden && !e.target.closest('#cvMenu')) cvHide();
+    if (!$('cvPv').hidden && (e.target.closest('[data-cvx]') || !e.target.closest('#cvPv,#cvMenu'))) $('cvPv').hidden = true;
+  }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { cvHide(); $('cvPv').hidden = true; } });
+  function cvAt(t, x, y) {   /* 달력이면 메뉴를 띄우고 true */
+    if (!t.closest) return false;
+    if (t.closest('#sideClock') || (t.closest('.clk') && t.closest('.clk').querySelector('#mClkT'))) { clkMenu(x, y); return true; }
+    if (!t.closest('#sideCal,#calv')) return false;
+    var ev = t.closest('[data-eid],[data-e],.it[data-ev="edit"][data-id]');
+    if (ev) return cvEvMenu(x, y, ev.dataset.eid || ev.dataset.e || ev.dataset.id, ev.dataset.eid ? ev.dataset.cal : '');
+    var c = t.closest('.cd[data-d]'); if (c && !t.closest('.ev')) { cvDateMenu(x, y, c.dataset.d); return true; }
+    return false;
+  }
+  document.addEventListener('contextmenu', function (e) { if (cvLp === 'done') { e.preventDefault(); return; } if (cvAt(e.target, e.clientX, e.clientY)) e.preventDefault(); });
+  var cvLp = null;
+  document.addEventListener('touchstart', function (e) {
+    var t = e.target; if (!t.closest || !t.closest('#sideCal,#calv,#sideClock,.clk')) return;
+    var p = e.touches[0], x0 = p.clientX, y0 = p.clientY; clearTimeout(cvLp);
+    cvLp = setTimeout(function () { cvLp = cvAt(t, x0, y0) ? 'done' : null; }, 550);
+  }, { passive: true });
+  document.addEventListener('touchmove', function () { if (cvLp && cvLp !== 'done') { clearTimeout(cvLp); cvLp = null; } }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (cvLp === 'done') { e.preventDefault(); setTimeout(function () { cvLp = null; }, 60); } else if (cvLp) { clearTimeout(cvLp); cvLp = null; } });
+  /* Ctrl+C / Ctrl+V — 마우스를 올려 둔 일정·날짜 */
+  document.addEventListener('mouseover', function (e) {
+    var t = e.target; if (!t.closest || !t.closest('#sideCal,#bcGrid')) { CVHOV = null; return; }
+    var ev = t.closest('[data-eid]'), c = t.closest('.cd[data-d]'); CVHOV = ev ? { id: ev.dataset.eid, cal: ev.dataset.cal } : c ? { d: c.dataset.d } : null;
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!(e.ctrlKey || e.metaKey) || !CVHOV || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '') || String(getSelection ? getSelection() : '').length) return;
+    var k = e.key.toLowerCase();
+    if (k === 'c' && CVHOV.id) { var ev = cvEv(CVHOV.id); if (!ev) return; e.preventDefault(); CVCLIP = { id: CVHOV.id, cal: CVHOV.cal, title: ev.title }; toast('「' + ev.title.slice(0, 16) + '」 복사했어요'); }
+    else if (k === 'v' && CVCLIP) { var d = CVHOV.d || (cvEv(CVHOV.id || '') || { s: '' }).s.slice(0, 10); if (!d) return; e.preventDefault(); cvPaste(CVCLIP, d); }
+  });
+  /* 시계 메뉴 */
+  function clkPush(at, name) { alSnooze.push({ at: at, a: { t: new Date(at + 9 * 3600e3).toISOString().slice(11, 16), name: name, loc: '이 화면이 켜져 있을 때 울려요', end: '' } }); }
+  function clkMenu(x, y) {
+    var now = Date.now(), nx = ALM.list.filter(function (a) { return a.at > now; })[0];
+    var it = ['#시계', ['al', '⏰ 알람 맞추기'], ['t5', '⏱ 타이머 5분'], ['t10', '⏱ 타이머 10분'], ['t30', '⏱ 타이머 30분']];
+    var tm = alSnooze.filter(function (s) { return /^⏱|^⏰ 알람/.test(s.a.name); }); if (tm.length) it.push(['tx', '✕ 맞춘 알람·타이머 ' + tm.length + '개 끄기']);
+    it.push('-'); if (nx) it.push(['nx', '⌛ 다음 일정까지 남은 시간']); it.push(['br', '🔊 브리핑 지금 듣기']);
+    cvShow(x, y, it, { clk: 1 });
+  }
+  $('cvMenu').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-cv]'); if (!b || !(this._ctx || {}).clk) return; var a = b.dataset.cv, now = Date.now();
+    if (/^t\d+$/.test(a)) { var n = +a.slice(1); clkPush(now + n * 60000, '⏱ 타이머 ' + n + '분'); toast(n + '분 뒤에 울려요'); }
+    else if (a === 'al') { var v = prompt('몇 시에 울릴까요? (예: 07:30, 오후 3시는 15:00)'); var m = /^\s*(\d{1,2})[:시 ]?\s*(\d{2})?\s*분?\s*$/.exec(v || ''); if (!m) { if (v) toast('시각을 07:30처럼 써 주세요'); return; }
+      var hh = +m[1], mi = +(m[2] || 0); if (hh > 23 || mi > 59) { toast('시각을 07:30처럼 써 주세요'); return; }
+      var at = Date.parse(todayK() + 'T' + ('0' + hh).slice(-2) + ':' + ('0' + mi).slice(-2) + ':00+09:00'); if (at <= now) at += 864e5;
+      clkPush(at, '⏰ 알람'); toast((new Date(at + 9 * 3600e3).toISOString().slice(0, 10) !== todayK() ? '내일 ' : '') + ('0' + hh).slice(-2) + ':' + ('0' + mi).slice(-2) + '에 울려요 (이 화면이 켜져 있을 때)'); }
+    else if (a === 'tx') { alSnooze = alSnooze.filter(function (s) { return !/^⏱|^⏰ 알람/.test(s.a.name); }); toast('맞춘 알람·타이머를 껐어요'); }
+    else if (a === 'nx') { var nx = ALM.list.filter(function (x) { return x.at > now; })[0]; if (!nx) { toast('다음 일정이 없어요'); return; } var mins = Math.round((nx.at - now) / 60000); toast('「' + nx.name + '」까지 ' + (mins >= 60 ? Math.floor(mins / 60) + '시간 ' : '') + (mins % 60) + '분 남았어요'); }
+    else if (a === 'br') { toast('브리핑을 불러와요…'); api('car').then(function (j) { if (j && j.audio) { try { var au = new Audio(j.audio); au.play(); toast('🔊 ' + (j.title || '브리핑')); return; } catch (_) {} } return api('brief').then(function (k) { toast('🔊 ' + (k.title || '브리핑')); say(k.text || ''); }); }).catch(function (er) { toast(er.message); }); }
+  });
   /* 포스트잇 메모 — 문지기 D1 ↔ 노션 「집사 메모」 */
   var MEMO = { list: [], notion: false, err: '', sig: '' };
   function memoLoad() { if (!key) return; return api('memo').then(function (j) { MEMO.list = j.memos || []; MEMO.notion = !!j.notion; MEMO.err = j.err || ''; memoDraw(); }).catch(function () {}); }
