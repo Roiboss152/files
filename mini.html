@@ -1207,13 +1207,40 @@
   #nvLater{background:transparent;color:rgba(255,255,255,.72)}
   #nvBar .nvm{flex-basis:100%;font-size:12px;font-weight:500;color:rgba(255,255,255,.82)}
   #nvBar .nvm:empty{display:none}
+  /* v1.77 카카오 대화처럼 — 나: 오른쪽 노란 말풍선 / 클로드·집사: 왼쪽 프로필·이름 / 시간은 말풍선 옆 / 날짜 띠 */
+  #list .m.kk{max-width:86%}
+  #list .m.kk .krow{display:flex;align-items:flex-end;gap:5px;max-width:100%;min-width:0}
+  #list .m.kk .krow .b{min-width:0}
+  #list .m.kk .krow .meta{flex:none;margin:0 0 2px;flex-direction:column;gap:0;align-items:flex-start;font-size:10.5px;line-height:1.3;color:var(--dim)}
+  #list .m.kk.sp-me .krow{flex-direction:row-reverse}#list .m.kk.sp-me .krow .meta{align-items:flex-end}
+  #list .m.kk.knt .krow .meta>span:first-child{display:none}
+  #list .m.kk.sp-me .b{background:#fee500!important;color:#191919!important;border:0!important;box-shadow:none!important;border-radius:16px 4px 16px 16px!important}
+  #list .m.kk.sp-me .b a{color:#191919}
+  #list .m.kk.sp-cl,#list .m.kk.sp-js{align-self:flex-start;align-items:flex-start;padding-left:46px;position:relative}
+  #list .m.kk.sp-cl::before,#list .m.kk.sp-js::before{display:none}
+  #list .m.kk .kav{position:absolute;left:0;top:0;width:38px;height:38px;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+  #list .m.kk .kav svg,#list .m.kk .kav img{width:100%;height:100%;display:block;object-fit:cover;shape-rendering:crispEdges}
+  #list .m.kk.sp-js .kav svg{shape-rendering:auto}
+  #list .m.kk .knm{font-size:12px;color:var(--mut);margin:0 0 4px 2px}
+  #list .m.kk.sp-js .b{background:#2a2e36;color:#eef1f5;border:0;box-shadow:none;border-radius:16px}
+  #list .m.kk.sp-cl .b{background:#3a2a22;color:#fbe9de;border:0;box-shadow:none;border-radius:16px}
+  #list .m.kk.khd.sp-js .b,#list .m.kk.khd.sp-cl .b{border-top-left-radius:4px}
+  html.lt #list .m.kk.sp-js .b{background:#fff;color:#191919;border:0;box-shadow:0 1px 1px rgba(0,0,0,.06)}
+  html.lt #list .m.kk.sp-cl .b{background:#fdeee4;color:#3b2418;border:0;box-shadow:0 1px 1px rgba(0,0,0,.05)}
+  #list .m.kk .b.jm{font-size:14px}
+  #list .m.kk .jmh .jk{opacity:.55;font-size:11px}
+  #list .m.kk .sti{font-size:10px;opacity:.75}
+  #list .kday{align-self:center;margin:6px 0 2px;font-size:11.5px;color:var(--mut)}
+  #list .kday span{display:inline-block;padding:3px 12px;border-radius:999px;background:rgba(127,127,127,.14)}
+  html.t-notion #list .m.kk.sp-js,html.t-notion #list .m.kk.sp-cl{padding-left:46px;max-width:86%;width:auto}
+  @media (max-width:700px){#list .m.kk{max-width:92%}#list .m.kk .kav{width:34px;height:34px;border-radius:12px}#list .m.kk.sp-cl,#list .m.kk.sp-js{padding-left:41px}}
 </style>
 </head>
 <body>
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.76</span></h1>
+    <h1><b>집사</b><span class="ver">v1.77</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1538,8 +1565,8 @@
   var JM = {}, JMRX = /^\[(클로드 일|음성 비서)\]\s*/;
   function jmTitle(b) { var r = String(b || '').replace(JMRX, ''), k = r.indexOf('\u205E'); return (k > 0 ? r.slice(0, k) : r).replace(/\s+/g, ' ').trim().slice(0, 60); }
   function jmFold(x) {
-    if (x.who === 'me' && JMRX.test(x.body || '')) { JM[x.id] = jmTitle(x.body) || '맡긴 일'; return { line: '🤖 클로드가 맡긴 일 · ' + JM[x.id], full: String(x.body).replace(JMRX, '') }; }
-    if (x.who === 'pc' && x.re && JM[x.re]) { var b = String(x.body || ''), f = b.split('\n').filter(function (t) { return t.trim(); })[0] || '끝'; return { line: '집사 · ' + f.replace(/[*#`>]/g, '').trim().slice(0, 80), full: b }; }
+    if (x.who === 'me' && JMRX.test(x.body || '')) { JM[x.id] = jmTitle(x.body) || '맡긴 일'; return { line: JM[x.id], full: String(x.body).replace(JMRX, '') }; }
+    if (x.who === 'pc' && x.re && JM[x.re]) { var b = String(x.body || ''), f = b.split('\n').filter(function (t) { return t.trim(); })[0] || '끝'; return { line: f.replace(/[*#`>]/g, '').trim().slice(0, 80), full: b }; }
     return null;
   }
   /* v1.59 답·허락(주황)·경고·긴급(빨강)·중요(보라) 알아보기 — 말머리 [답 필요]·[허락]·[경고]·[긴급]·[중요]가 있으면 그대로, 없으면 첫 두 줄·끝 세 줄의 말로 */
@@ -1574,6 +1601,31 @@
     return '<div class="fxa kya">' + (up ? '<button type="button" class="go" data-ya="예, 올려">올려</button>' : '<button type="button" class="go" data-ya="예">예</button>') + '<button type="button" data-ya="아니오">아니오</button></div>';
   }
   var KTAG = /^\s*\[(답 필요|허락|누를 것|긴급|경고|중요)\]\s*/;
+  /* v1.77 사용자 2026-12-12 「채팅창도 카카오 대화처럼… 클로드, 집사, 나, 채팅창 색이나 캐릭터 프로필로 분류」 「클로드는 클로드 코드에 있는 캐릭터, 집사는 귀여운 집사 이미지」
+     — 나는 오른쪽 노란 말풍선, 클로드·집사는 왼쪽에 프로필·이름(연달아 보내면 한 번만), 시간은 말풍선 옆(같은 분 연달아면 마지막에만), 날짜가 바뀌면 가운데 날짜 띠 */
+  var KK_CL = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" fill="#f6e3d6"/><g fill="#d97757"><rect x="3" y="4" width="10" height="5"/><rect x="1" y="6" width="2" height="2"/><rect x="13" y="6" width="2" height="2"/><rect x="4" y="9" width="1" height="2"/><rect x="6" y="9" width="1" height="2"/><rect x="9" y="9" width="1" height="2"/><rect x="11" y="9" width="1" height="2"/></g><g fill="#1f1f1f"><rect x="5" y="5" width="1" height="2"/><rect x="10" y="5" width="1" height="2"/></g></svg>';
+  var KK_JS = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#dfe9f5"/><path d="M6 40c1-9 7-13 14-13s13 4 14 13z" fill="#2b2f3a"/><path d="M16 27h8l-4 9z" fill="#fff"/><path d="M14.5 29.5l5.5 2-5.5 2zM25.5 29.5l-5.5 2 5.5 2z" fill="#c0392b"/><circle cx="20" cy="31.5" r="1.3" fill="#a93226"/><circle cx="20" cy="17" r="9" fill="#f7d9c0"/><path d="M11 16c0-6 4-9 9-9s9 3 9 9c-2-3-5-4.5-9-4.5S13 13 11 16z" fill="#3b2f2a"/><circle cx="16.8" cy="17.5" r="1.1" fill="#2b2b2b"/><circle cx="23.2" cy="17.5" r="1.1" fill="#2b2b2b"/><path d="M17.5 21.2q2.5 1.8 5 0" stroke="#b5654a" stroke-width="1.1" fill="none" stroke-linecap="round"/><circle cx="14.8" cy="20" r="1.3" fill="#f4a9a0" opacity=".6"/><circle cx="25.2" cy="20" r="1.3" fill="#f4a9a0" opacity=".6"/></svg>';
+  var KK_JS_IMG = '';   /* 고른 집사 그림이 생기면 주소를 넣는다 */
+  var KK_NM = { cl: '클로드', js: '집사' };
+  function kkSpk(x) { return x.who === 'me' ? (JMRX.test(x.body || '') ? 'cl' : 'me') : x.who === 'pc' ? 'js' : x.who === 'job' ? 'job' : 'sys'; }
+  function kkDayLabel(d) { var p = String(d).split('-'), t = new Date(+p[0], +p[1] - 1, +p[2]); return isNaN(t) ? d : (t.getFullYear() + '년 ' + (t.getMonth() + 1) + '월 ' + t.getDate() + '일 ' + '일월화수목금토'[t.getDay()] + '요일'); }
+  function kkPlace(node, x) {
+    var spk = kkSpk(x), at = String(x.at || ''), day = at.slice(0, 10), min = at.slice(0, 16);
+    var prev = list.lastElementChild; while (prev && !prev.dataset.spk && prev.previousElementSibling && !prev.classList.contains('kday')) prev = prev.previousElementSibling;
+    var pday = prev && (prev.dataset.day || (prev.classList.contains('kday') ? prev.dataset.d : '')) || '';
+    var lastM = null; for (var e = list.lastElementChild; e; e = e.previousElementSibling) { if (e.dataset && e.dataset.spk) { lastM = e; break; } if (e.classList.contains('kday')) break; }
+    if (day && day !== (lastM ? lastM.dataset.day : pday)) { var dv = document.createElement('div'); dv.className = 'kday' + (node.classList.contains('cached') ? ' cached' : ''); dv.dataset.d = day; dv.innerHTML = '<span>' + kkDayLabel(day) + '</span>'; list.appendChild(dv); lastM = null; }
+    node.dataset.spk = spk; node.dataset.day = day; node.dataset.min = min; node.classList.add('kk', 'sp-' + spk);
+    if (spk === 'cl') { node.classList.remove('me'); node.classList.add('pc2'); }
+    var b = node.querySelector('.b'), mt = node.querySelector('.meta');
+    if (b && mt) { var row = document.createElement('div'); row.className = 'krow'; b.parentNode.insertBefore(row, b); row.appendChild(b); row.appendChild(mt); }
+    if ((spk === 'cl' || spk === 'js') && !(lastM && lastM.dataset.spk === spk && lastM.dataset.min.slice(0, 13) === min.slice(0, 13))) {
+      node.classList.add('khd');
+      node.insertAdjacentHTML('afterbegin', '<div class="kav">' + (spk === 'js' && KK_JS_IMG ? '<img src="' + KK_JS_IMG + '" alt="">' : spk === 'js' ? KK_JS : KK_CL) + '</div><div class="knm">' + KK_NM[spk] + '</div>');
+    }
+    if (lastM && lastM.dataset.spk === spk && lastM.dataset.min === min) lastM.classList.add('knt');   /* 같은 분 연달아면 시간은 마지막에만 */
+    list.appendChild(node);
+  }
   function draw(x) {
     var jf = jmFold(x);
     if (jf) {
@@ -1589,7 +1641,7 @@
       }
       je.querySelector('.jmh').onclick = function () { var d = je.querySelector('.jmd'); d.hidden = !d.hidden; je.querySelector('.jm').classList.toggle('open', !d.hidden); };
       if (firstLoad) je.style.animationDelay = '0s';
-      list.appendChild(je); return je;
+      kkPlace(je, x); return je;
     }
     var el = document.createElement('div');
     el.className = 'm ' + (x.who === 'me' ? 'me' : x.who === 'pc' ? 'pc' : x.who === 'job' ? 'job' : 'sys');
@@ -1603,7 +1655,7 @@
     if (x.who === 'pc') { var kd = kindOf(x.body); if (kd) { el.classList.add('k', 'k-' + kd[0]); el.dataset.mid = x.id; el.querySelector('.b').insertAdjacentHTML('afterbegin', '<span class="kb">' + kd[1] + '</span>'); if (!fm && !cm) { var yh = yaHtml(kd, x.body); if (yh) { el.dataset.kn = kd[1]; el.querySelector('.b').insertAdjacentHTML('beforeend', yh); } } } }
     if (x.who === 'me' && !JMRX.test(x.body || '')) lastMe = Math.max(lastMe, x.id);
     if (firstLoad) el.style.animationDelay = '0s';
-    list.appendChild(el);
+    kkPlace(el, x);
     if (!firstLoad) Array.prototype.forEach.call(el.querySelectorAll('.ji'), function (g, i) { setTimeout(function () { jiPlay(g); }, 120 + i * 70); });   /* v1.34 */
     return el;
   }
@@ -1615,7 +1667,7 @@
     api('thread?after=' + last).then(function (j) {
       var stick = nearBottom() || firstLoad, added = false;
       var em = list.querySelector('.empty, .gate'); if (em && (j.msgs || []).length) em.remove();
-      if (firstLoad) { Array.prototype.forEach.call(list.querySelectorAll('.m.cached'), function (e) { e.remove(); }); cacheMsgs = []; }   /* v1.71 저장해 둔 화면을 새것으로 */
+      if (firstLoad) { Array.prototype.forEach.call(list.querySelectorAll('.m.cached, .kday'), function (e) { e.remove(); }); cacheMsgs = []; }   /* v1.71 저장해 둔 화면을 새것으로 */
       var pcAdded = false;
       (j.msgs || []).forEach(function (x) {
         if (seen[x.id]) return; seen[x.id] = 1; last = Math.max(last, x.id); draw(x); added = true; cacheMsgs.push(x); if (x.who === 'pc') pcAdded = true; (x.files || []).forEach(function (q) { recent.unshift(q); }); if ((x.files || []).length) sideFiles();
