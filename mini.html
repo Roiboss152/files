@@ -1282,7 +1282,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.82</span></h1>
+    <h1><b>집사</b><span class="ver">v1.83</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1658,7 +1658,15 @@
   function avSrc(v) { return /^data:image\//.test(v) ? v : 'img/av/' + v + '.webp'; }
   function avOne(v) { return v === 'K0' ? KK_CL : v === 'J0' ? KK_JS : v === 'G0' ? KK_GM : '<img src="' + esc(avSrc(v)) + '" alt="" loading="lazy">'; }
   function avHtml(spk) { return avOne(AVSEL[spk] || AVDEF[spk] || 'K0'); }
-  function avApply() { Array.prototype.forEach.call(list.querySelectorAll('.m.khd'), function (n) { var a = n.querySelector('.kav'); if (a) a.innerHTML = avHtml(n.dataset.spk); }); }
+  function avApply() { Array.prototype.forEach.call(list.querySelectorAll('.m.khd'), function (n) { var a = n.querySelector('.kav'); if (a) a.innerHTML = avHtml(n.dataset.spk); }); avFreeze(); }
+  /* v1.83 움직이는 프로필(M1~) — 사용자 「최신만 움직여」: 말하는 사람마다 맨 아래 말풍선 프로필만 움직이고, 나머지는 첫 장면(M1s.webp)으로 멈춤 */
+  var avFzT = 0;
+  function avFreeze() { clearTimeout(avFzT); avFzT = setTimeout(function () {
+    ['cl', 'js', 'gm'].forEach(function (spk) {
+      var im = list.querySelectorAll('.m.khd[data-spk="' + spk + '"] .kav img');
+      Array.prototype.forEach.call(im, function (g, i) { var m = /img\/av\/(M\d+)s?\.webp/.exec(g.getAttribute('src') || ''); if (!m) return; var want = 'img/av/' + m[1] + (i === im.length - 1 ? '' : 's') + '.webp'; if (g.getAttribute('src') !== want) g.setAttribute('src', want); });
+    });
+  }, 60); }
   function avLoad() { if (!key) return; api('avatar').then(function (j) { AVSEL = j.av || {}; try { localStorage.setItem('kkav', JSON.stringify(AVSEL)); } catch (_) {} avApply(); }).catch(function () {}); }
   function avSet(spk, v) {
     AVSEL[spk] = v; try { localStorage.setItem('kkav', JSON.stringify(AVSEL)); } catch (_) {} avApply(); avDraw();
@@ -1725,7 +1733,7 @@
     if (lastM && lastM.dataset.spk === spk && lastM.dataset.min === min) lastM.classList.add('knt');   /* 같은 분 연달아면 시간은 마지막에만 */
     if (spk === 'me' && b) kqDraw(node, b, x);   /* v1.79 답장 — 「(「…」에 대한 답)」을 위쪽 인용으로 */
     if (b && node.dataset.kn === '답 필요') { var kr = node.querySelector('.krow'); if (kr) kr.insertAdjacentHTML('beforeend', '<button type="button" class="krb" data-rp="1">답장</button>'); }
-    list.appendChild(node);
+    list.appendChild(node); if (node.classList.contains('khd')) avFreeze();
   }
   var KQRX = /\s*\(「([\s\S]{1,90}?)」에 대한 답\)\s*$/;
   function kqDraw(node, b, x) {
