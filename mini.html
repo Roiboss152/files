@@ -1112,13 +1112,20 @@
   @keyframes jclap{0%,50%,100%{transform:rotate(0)}15%{transform:rotate(-12deg)}25%{transform:rotate(0)}}
   .jiw{display:inline-flex;align-items:center;justify-content:center}
   
+  /* v1.59 사용자 2026-12-12 「내가 답변이나 허락이 필요한 건 표시해줘 · 경고, 허락, 중요, 긴급 같은 것도」 — 집사 말풍선을 종류별 색 테두리·옅은 바탕·왼쪽 막대와 작은 이름표로. 주인이 그 뒤에 답하면 옅어진다 */
+  .m.pc.k-ask{--kc:#d97706} .m.pc.k-warn{--kc:#dc2626} .m.pc.k-imp{--kc:#7c3aed}
+  html .m.pc.k .b{border:1px solid var(--kc)!important;box-shadow:inset 3px 0 0 var(--kc)!important;background:color-mix(in srgb,var(--kc) 13%,var(--panel))!important}
+  html.t-notion .m.pc.k .b{padding:7px 10px 7px 13px!important;border-radius:6px!important}
+  .m.pc.k .kb{display:table;font-size:11.5px;font-weight:700;line-height:1.5;color:#fff;background:var(--kc);border-radius:4px;padding:0 7px;margin:0 0 5px}
+  html .m.pc.k.ks .b{background:color-mix(in srgb,var(--kc) 4%,var(--panel))!important;border-color:color-mix(in srgb,var(--kc) 45%,transparent)!important}
+  .m.pc.k.ks .kb{opacity:.5}
 </style>
 </head>
 <body>
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.58</span></h1>
+    <h1><b>집사</b><span class="ver">v1.59</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1262,7 +1269,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var list = $('list'), txt = $('txt'), bGo = $('bGo'), chips = $('chips');
   var recent = [];
-  var key = '', last = 0, seen = {}, pending = [], busy = false, timer = 0, fast = 0, firstLoad = true;
+  var key = '', last = 0, lastMe = 0, seen = {}, pending = [], busy = false, timer = 0, fast = 0, firstLoad = true;
 
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   function toast(t) { var el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('show'); }, 2600); }
@@ -1417,6 +1424,18 @@
     if (x.who === 'pc' && x.re && JM[x.re]) { var b = String(x.body || ''), f = b.split('\n').filter(function (t) { return t.trim(); })[0] || '끝'; return { line: '집사 · ' + f.replace(/[*#`>]/g, '').trim().slice(0, 80), full: b }; }
     return null;
   }
+  /* v1.59 답·허락(주황)·경고·긴급(빨강)·중요(보라) 알아보기 — 말머리 [답 필요]·[허락]·[경고]·[긴급]·[중요]가 있으면 그대로, 없으면 첫 두 줄·끝 세 줄의 말로 */
+  function kindOf(b) {
+    var s = String(b || ''), t = /^\s*\[(답 필요|허락|누를 것|긴급|경고|중요)/.exec(s);
+    if (t) return t[1] === '긴급' || t[1] === '경고' ? ['warn', t[1]] : t[1] === '중요' ? ['imp', '중요'] : ['ask', '답 필요'];
+    var ls = s.split('\n').map(function (v) { return v.trim(); }).filter(Boolean), e = ls.slice(0, 2).concat(ls.slice(-3)).join('\n'), z = ls[ls.length - 1] || '';
+    if (/긴급|🚨/.test(e)) return ['warn', '긴급'];
+    if (/경고|⚠|위험|문제 있음|급해요|급히|당장|주의하세요|조심하세요|만료(됐|되었|돼요|가 임박|까지)/.test(e)) return ['warn', '경고'];
+    if (/허락|승인(이|을|해)|할까요|될까요|괜찮을까요|좋을까요|드릴까요|볼까요|하실래요|원하세요|주실래요|골라 ?주세요|정해 ?주세요|답(을|해)? ?주세요|알려 ?주세요|확인해 ?주세요|맞나요|어떠세요|어떡할까요/.test(e) || /[?？]\s*$/.test(z)) return ['ask', '답 필요'];
+    if (/중요|반드시|잊지 ?마|놓치지|마감(일|이|까지|은)|오늘까지|내일까지/.test(e)) return ['imp', '중요'];
+    return null;
+  }
+  function markSeen() { Array.prototype.forEach.call(list.querySelectorAll('.m.pc.k'), function (e) { if (+e.dataset.mid < lastMe) e.classList.add('ks'); }); }
   function draw(x) {
     var jf = jmFold(x);
     if (jf) {
@@ -1434,6 +1453,8 @@
       : '<div class="b">' + fmt(x.body) + filesHtml(x.files) + '</div>' + (x.who === 'sys' ? '' : '<div class="meta"><span>' + esc((x.at || '').slice(5)) + '</span>' + (x.who === 'me' ? '<span class="sti">' + stHtml(x.st) + '</span>' : '') + '</div>');
     var fm = x.who === 'pc' && /^\[효과 (미리보기|완성|못 입힘) #(\d+)/.exec(x.body || '');   /* v1.52 효과 결과 밑 단추 */
     if (fm) el.querySelector('.b').insertAdjacentHTML('beforeend', '<div class="fxa">' + (fm[1] === '미리보기' ? '<button type="button" class="go" data-fxgo="' + fm[2] + '">이걸로 전체 입히기</button>' : '') + '<button type="button" data-fxfrom="' + fm[2] + '">다른 효과</button></div>');
+    if (x.who === 'pc') { var kd = kindOf(x.body); if (kd) { el.classList.add('k', 'k-' + kd[0]); el.dataset.mid = x.id; el.querySelector('.b').insertAdjacentHTML('afterbegin', '<span class="kb">' + kd[1] + '</span>'); } }
+    if (x.who === 'me' && !JMRX.test(x.body || '')) lastMe = Math.max(lastMe, x.id);
     if (firstLoad) el.style.animationDelay = '0s';
     list.appendChild(el);
     if (!firstLoad) Array.prototype.forEach.call(el.querySelectorAll('.ji'), function (g, i) { setTimeout(function () { jiPlay(g); }, 120 + i * 70); });   /* v1.34 */
@@ -1451,6 +1472,7 @@
         if (seen[x.id]) return; seen[x.id] = 1; last = Math.max(last, x.id); draw(x); added = true; (x.files || []).forEach(function (q) { recent.unshift(q); }); if ((x.files || []).length) sideFiles();
         if (x.who === 'pc' && !firstLoad && !(x.re && JM[x.re])) { if ($('speak').checked) say(x.body); if (document.hidden && navigator.vibrate) navigator.vibrate(80); }
       });
+      if (added) markSeen();
       Object.keys(j.sts || {}).forEach(function (id) { var el = document.querySelector('#m' + id + ' .sti'); if (el) el.innerHTML = stHtml(j.sts[id]); });
       document.documentElement.classList.toggle('busy', Object.keys(j.sts || {}).some(function (id) { return j.sts[id] === 'wait' || j.sts[id] === 'run'; }));   /* v1.57 멈춤은 일이 있을 때만 */
       if (firstLoad && !list.children.length) list.innerHTML = '<div class="empty"><b>집사</b>에게 무엇이든 맡겨 보세요.<br>사진·파일도 보낼 수 있고, 다 되면 휴대폰 알림으로 알려 드립니다.<br><span style="font-size:12.5px;color:var(--dim)">/새 대화 — 앞 이야기를 잊고 새로 · /멈춤 — 하던 일 끊기</span></div>';
@@ -2791,7 +2813,7 @@
   })();
 
 
-  function start() { $('foot').style.display = ''; list.innerHTML = ''; seen = {}; last = 0; firstLoad = true; recent = []; poll(); trayLoad(); portLoad(); calStart(); sideFiles(); }
+  function start() { $('foot').style.display = ''; list.innerHTML = ''; seen = {}; last = 0; lastMe = 0; firstLoad = true; recent = []; poll(); trayLoad(); portLoad(); calStart(); sideFiles(); }
   if (key) start(); else gate();
 })();
 </script>
