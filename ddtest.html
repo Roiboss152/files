@@ -14,6 +14,7 @@ window.fetch=function(u,o){u=String(u);if(u.indexOf('kt-gate')<0)return of.apply
  else if(/^debate\?id=5/.test(p))j=Object.assign({ok:true},D5);
  else if(m==='POST'&&/^debate$/.test(p)){var b=JSON.parse(o.body);if(b.act==='stop')DBT=null;if(b.act==='pick'){D5.st='adopt';D5.result.pick=b.i;}if(b.act==='adopt')D5.st='adopt';}
  else if(m==='POST'&&/^send$/.test(p)){var b2=JSON.parse(o.body);msgs.push({id:msgs.length+1,at:'12-13 01:30',who:'me',body:b2.body,st:'done',re:0,cmd:b2.dbt?'dbi:6':'',files:[]});j={ok:true,id:msgs.length};}
+ else if(/^portal/.test(p))j={ok:true,sketch:{people:2,look:3,collect:1,print:0,kakao:0,errs:[],fix:[{id:11,kind:'err',st:'wait',ref:'시험',title:'열린 줄 A',detail:'내용 A'},{id:12,kind:'test',st:'fail',ref:'시험',title:'열린 줄 B'},{id:13,kind:'night',st:'done',ref:'시험',title:'끝난 줄 C'},{id:14,kind:'test',st:'done',ref:'시험',title:'끝난 줄 D'},{id:15,kind:'test',st:'drop',ref:'시험',title:'버린 줄 E'}]}};
  else if(/^cal\?/.test(p))j={setup:true,cals:[],events:[]};
  else if(/^memo/.test(p))j={ok:true,memos:[],items:[]};
  return Promise.resolve(new Response(JSON.stringify(j),{status:200,headers:{'content-type':'application/json'}}));};
@@ -1316,7 +1317,7 @@ try{localStorage.setItem('ddtest.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY1
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.93 시험판</span></h1>
+    <h1><b>집사</b><span class="ver">v1.93 시험판b</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
