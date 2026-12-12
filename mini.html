@@ -177,6 +177,19 @@
   .clgx img{width:100%;height:52px;object-fit:cover;border-radius:6px;cursor:zoom-in;background:#000}
   .clgw.open .clgx{display:grid}
   .clit{cursor:grab}.clit .clt{cursor:inherit}
+  /* v1.65 클립 — 줄 어디를 눌러도 크게 보기(글 줄은 전체 글) · 썸네일은 같은 크기 칸(세로·가로 그림 모두 위쪽부터 채움) · 긴 파일 이름은 전광판처럼 흘러감 */
+  .clit[data-cid]{cursor:pointer}
+  .clit img,.clstk img{width:64px;height:44px;max-width:none}
+  .clit .cln{width:26px;min-width:0}
+  .clgw>.clit{padding-left:32px}
+  .clit .clnm>span{display:inline-block;will-change:transform}
+  .clw-ph{color:#22c55e}.clw-pc{color:#3b82f6}.clw-cd{color:#f59e0b}.clw-wb{color:#a78bfa}
+  .clit .clnm.mv>span{animation:clmq var(--t,6s) ease-in-out infinite alternate}
+  @keyframes clmq{0%,15%{transform:translateX(0)}85%,100%{transform:translateX(calc(-1 * var(--d,0px)))}}
+  @media (prefers-reduced-motion:reduce){.clit .clnm.mv>span{animation:none}}
+  #mClip .clit{padding:5px 0}#mClip .clit img,#mClip .clstk img{width:96px;height:64px}#mClip .clit .clnm{font-size:12px}
+  #clTx{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:18px}#clTx[hidden]{display:none}
+  #clTx pre{margin:0;width:min(720px,100%);max-height:78vh;overflow:auto;padding:16px 18px;border-radius:12px;border:1px solid var(--line);background:#0f131a;color:#e8ecf2;font-family:inherit;font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-all;user-select:text;-webkit-user-select:text}
   @media (hover:hover){.clgw:hover .clgx{display:grid}}   /* v1.47 클립이 길어지면 칸 안에서 스크롤 */
   a.clcp,.clf{text-decoration:none;color:inherit}
   #mClip .box{margin-bottom:10px}
@@ -1155,7 +1168,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.64</span></h1>
+    <h1><b>집사</b><span class="ver">v1.65</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1207,7 +1220,7 @@
   <div class="ov" id="trayOv" hidden><div class="ovb"><div class="ovh"><b>📱 폰 스크린샷</b><span>집사 앱이 올려 둔 것(24시간) — 누르면 첨부</span><button type="button" class="x" data-close>✕</button></div><div class="tg" id="trayG"></div><div class="ovf"><button type="button" id="trayClr">모두 비우기</button></div></div></div>
   <div class="ov" id="cardOv" hidden><div class="ovb"><div class="ovh"><b>🖥 캡처카드 고르기</b><span>회사 PC 화면이 들어오는 장치</span><button type="button" class="x" data-close>✕</button></div><div id="cardL"></div><div class="ovf" style="color:var(--dim);font-size:12px;text-align:left">OBS가 켜져 있으면 장치를 열 수 없습니다 — OBS를 끄고 다시 눌러 주세요.</div></div></div>
   <div class="ov" id="cardOv2" hidden><div class="ovb"><div class="ovh"><b>🖥 캡처카드</b><span>회사 PC 화면 — 보면서 찰칵, 여러 장도</span><button type="button" class="x" data-close>✕</button></div><div class="cardpv"><video id="cardV" muted playsinline></video></div><div class="cardbtns"><button type="button" id="cardSnap">📸 찰칵</button><button type="button" id="cardDev" class="sub">장치 바꾸기</button><button type="button" id="cardEnd" class="sub">끝</button></div><div class="cardstrip" id="cardStrip"></div><div class="ovf" style="color:var(--dim);font-size:12px;text-align:left">찍는 대로 채팅 첨부 칸에 들어가요 — 끝내고 「보내기」(스페이스·엔터로도 찰칵, Esc로 끝). 최근 파일에도 남아 광·휴대폰으로도 보낼 수 있어요.</div></div></div>
-  <div id="capMenu" hidden></div><div id="clMenu" hidden></div><div id="clPv" hidden><img alt=""></div>
+  <div id="capMenu" hidden></div><div id="clMenu" hidden></div><div id="clPv" hidden><img alt=""></div><div id="clTx" hidden><pre></pre></div>
   </div>
   <aside id="side" aria-label="옆 칸">
     <div class="wg" data-w="clock"><div class="box clk" id="sideClock"><div class="ct" id="clkT">--:--<small>--</small></div><div class="cdt" id="clkD"></div><div class="cpg" id="clkP" hidden><span id="clkPt"></span><i><b id="clkPb"></b></i></div><div class="cnx" id="clkN" title="일정 시각이 되면 채팅 칸 전체와 휴대폰으로 알려 드려요">⏰ 다음 알림 없음</div><div class="cup" id="clkUp" hidden></div></div></div>
@@ -1759,14 +1772,14 @@
     if (CL) {   /* v1.48 캡처카드로 한 번에 찍은 것은 한 줄로 묶어 「+N」 — 마우스를 대거나 누르면 펼침 */
       var rows = [], g = null;
       CL.forEach(function (x) { if (/^card:/.test(x.src) && g && g.src === x.src) { g.items.push(x); return; } g = { src: x.src, items: [x] }; rows.push(g); });
-      var who = function (x) { return x.src === 'phone' ? '📱' : /^pc:/.test(x.src) ? '🖥' : /^card:/.test(x.src) ? '📷' : '🌐'; };
+      var who = function (x) { return x.src === 'phone' ? '<span class="clw clw-ph">📱</span>' : /^pc:/.test(x.src) ? '<span class="clw clw-pc">🖥</span>' : /^card:/.test(x.src) ? '<span class="clw clw-cd">📷</span>' : '<span class="clw clw-wb">🌐</span>'; };   /* v1.65 어디서 왔는지 색으로 — 폰 초록·PC 파랑·캡처카드 주황·웹 보라 */
       var tm = function (x) { return esc(String(x.at || '').slice(11, 16)); };
       var isPic = function (x) { return x.kind !== 'text' && /^image\//.test(String(x.type || '')); }, SN = {}, sn = 0;   /* v1.50 그림 번호 ㅅ1(가장 최근)… — 문지기 jibsa_clip과 같은 셈 */
       CL.forEach(function (x) { if (isPic(x)) SN[x.id] = ++sn; });
-      var snb = function (x) { return SN[x.id] ? '<i class="cln">ㅅ' + SN[x.id] + '</i>' : ''; };
+      var snb = function (x) { return SN[x.id] ? '<i class="cln">' + SN[x.id] + '</i>' : ''; };
       var bx = function (x) { return x.k ? '<button type="button" class="clcp clat" data-id="' + x.id + '" title="채팅 첨부 칸에 넣기">첨부</button><button type="button" class="clcp clbx" data-id="' + x.id + '" title="광으로(회사 노트북)">광</button>' : ''; };
       var one = function (x, i) {
-        var body = x.kind === 'image' ? snb(x) + '<img class="clbig" src="' + esc(x.url) + '" data-big="' + esc(x.url) + '" alt="" loading="lazy" draggable="false"><span class="clnm">' + esc(x.name || '그림') + '</span>'
+        var body = x.kind === 'image' ? snb(x) + '<img class="clbig" src="' + esc(x.url) + '" data-big="' + esc(x.url) + '" alt="" loading="lazy" draggable="false"><span class="clnm"><span>' + esc(x.name || '그림') + '</span></span>'
           : x.kind === 'file' ? '<a class="clt clf" href="' + esc(x.url) + '?dl=1" title="받기">📄 ' + esc(x.name || '파일') + ' <span style="color:var(--dim)">' + clSize(x.size) + '</span></a>'
           : '<span class="clt">' + esc(String(x.text || '').replace(/\s+/g, ' ').slice(0, 140)) + '</span>';
         return '<div class="clit' + (x.sec ? ' clsec' : '') + '" data-cid="' + x.id + '" draggable="true" title="오른쪽 클릭(폰은 길게 누르기): 복사·첨부·광·지우기 · 끌어다 놓기: 채팅 칸·바탕화면·폴더·다른 창" style="animation-delay:' + (Math.min(i, 12) * 0.03) + 's">' + body + '<small>' + who(x) + ' ' + tm(x) + '</small></div>';   /* v1.49 단추 없이 — 오른쪽 클릭(휴대폰은 길게 누르기) 메뉴 */
@@ -1776,7 +1789,7 @@
         var a = r.items, ids = a.map(function (x) { return x.id; }).join(',');
         return '<div class="clgw" data-cids="' + ids + '" draggable="true" title="오른쪽 클릭: 모두 첨부 · 채팅 칸으로 끌어다 놓으면 모두 첨부" style="animation-delay:' + (Math.min(i, 12) * 0.03) + 's"><div class="clit">'
           + '<span class="clstk" title="펼치기"><img src="' + esc(a[0].url) + '" data-pv="' + esc(a[0].url) + '" alt="" loading="lazy" draggable="false"><b>+' + (a.length - 1) + '</b></span>'
-          + '<span class="clt" style="color:var(--dim)">' + (SN[a[0].id] ? 'ㅅ' + SN[a[0].id] + '~ㅅ' + SN[a[a.length - 1].id] + ' · ' : '') + '캡처카드 ' + a.length + '장</span><small>📷 ' + tm(a[a.length - 1]) + '~' + tm(a[0]).slice(-5) + '</small></div>'
+          + '<span class="clt" style="color:var(--dim)">' + (SN[a[0].id] ? SN[a[0].id] + '~' + SN[a[a.length - 1].id] + ' · ' : '') + '캡처카드 ' + a.length + '장</span><small><span class="clw clw-cd">📷</span> ' + tm(a[a.length - 1]) + '~' + tm(a[0]).slice(-5) + '</small></div>'
           + '<div class="clgx">' + a.map(function (x) { return '<img class="clbig" src="' + esc(x.url) + '" data-big="' + esc(x.url) + '" alt="" loading="lazy" draggable="false">'; }).join('') + '</div></div>';
       }).join('') + (CL.length ? '' : '<div style="color:var(--dim);font-size:12.5px">아직 없어요 — 폰·PC에서 복사하거나 「공유 → 집사」로 보내면 여기 24시간 남아요</div>') + '</div>';
     }
@@ -1815,6 +1828,7 @@
     if (!$('portOv').hidden) $('portM').innerHTML = portHtml();
     if ($('mClip') && $('mClip').dataset.sig !== (P.cl || '')) { $('mClip').innerHTML = P.cl || ''; $('mClip').dataset.sig = P.cl || ''; }   /* v1.46 휴대폰 메모 탭 맨 위 */
     clPre();   /* v1.64 끌어다 놓기용 파일 미리 받기 */
+    clMq();
     wxFx(); qFlash();
     if (!$('mToday').hidden) todayDraw();
     var bars = document.querySelectorAll('.pbar .pt i'); if (portFirst) setTimeout(function () { Array.prototype.forEach.call(bars, function (i) { i.style.width = i.dataset.w + '%'; }); }, 120); else Array.prototype.forEach.call(bars, function (i) { i.style.transition = 'none'; i.style.width = i.dataset.w + '%'; }); portFirst = false;
@@ -1908,6 +1922,13 @@
     else if (!/\.[A-Za-z0-9]{2,5}$/.test(n) && ext) n += ext;
     return n;
   }
+  function clMq() {   /* v1.65 칸보다 긴 파일 이름만 전광판처럼 */
+    Array.prototype.forEach.call(document.querySelectorAll('#sp_cl .clnm, #mClip .clnm'), function (el) {
+      var s = el.firstElementChild; if (!s || !el.clientWidth) return; var d = s.scrollWidth - el.clientWidth;
+      if (d > 4) { el.style.setProperty('--d', d + 'px'); el.style.setProperty('--t', Math.max(3, d / 22).toFixed(1) + 's'); el.classList.add('mv'); } else el.classList.remove('mv');
+    });
+  }
+  if (window.ResizeObserver) { var clRo = new ResizeObserver(function () { clMq(); }); ['sp_cl', 'mClip'].forEach(function (k) { if ($(k)) clRo.observe($(k)); }); }   /* 휴대폰 탭을 열어 칸이 보일 때도 다시 잰다 */
   function clPre() {
     if (!matchMedia('(hover:hover)').matches) return;
     (CLIPS || (PORT && PORT.clips) || []).filter(function (x) { return x.url && (x.kind === 'image' || (x.kind === 'file' && (Number(x.size) || 0) < 10485760)); }).slice(0, 16).forEach(function (x) {
@@ -1945,6 +1966,14 @@
     });
     $('clPv').querySelector('img').addEventListener('load', function () { var pv = $('clPv'); if (pv.hidden) return; var t = pv.getBoundingClientRect(); if (t.bottom > innerHeight - 8) pv.style.top = Math.max(8, innerHeight - t.height - 8) + 'px'; });
   }
+  document.addEventListener('click', function (e) {   /* v1.65 클립 줄을 누르면 — 그림은 크게 보기, 글은 전체 글(복사·첨부는 오른쪽 클릭·길게 누르기 메뉴) */
+    var r = e.target.closest && e.target.closest('#sp_cl .clit[data-cid], #mClip .clit[data-cid]'); if (!r || e.target.closest('.clbig, a, button')) return;
+    var x = clipBy(r.dataset.cid); if (!x) return;
+    if (x.kind === 'image') { e.preventDefault(); $('lbImg').src = x.url; $('lbSave').href = x.url + '?dl=1'; $('lb').classList.add('show'); }
+    else if (x.kind === 'text') { e.preventDefault(); $('clTx').querySelector('pre').textContent = x.raw || x.text || ''; $('clTx').hidden = false; }
+  });
+  $('clTx').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('clTx').hidden = true; });
   document.addEventListener('click', function (e) {   /* v1.48 묶음 펼치기(휴대폰은 눌러서, PC는 마우스를 대도) */
     var st = e.target.closest && e.target.closest('.clstk'); if (!st) return; e.preventDefault(); var w = st.closest('.clgw'); if (w) w.classList.toggle('open');
   });
