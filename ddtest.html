@@ -1,24 +1,22 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head><script>
-/* 시험판: 관문 대신 가짜 응답(달력 끌기 재현용) */
-window.__calls=[];window.__log=[];
+/* 시험판: 관문 대신 가짜 응답(토론 카드·진행 띠 확인용) */
+window.__calls=[];
 (function(){var of=window.fetch;
-var ev=[{id:'e1',cal:'p',kind:'cal',ro:false,title:'시험 일정',allDay:false,s:'2026-12-15T10:00',e:'2026-12-15T11:00',color:'#4285f4',loc:'',g:0,memo:''},
-{id:'e2',cal:'p',kind:'cal',ro:false,title:'종일 시험',allDay:true,s:'2026-12-16',e:'2026-12-17',color:'#33b679',loc:'',g:0,memo:''}];
+var D5={id:5,at:'12-13 01:20',topic:'[시험] 기능을 숨길까 지울까',st:'done',round:2,maxr:4,first:'pc',next:'',n:4,log:[{who:'pc',r:1,text:'숨기는 쪽이 낫다고 봐요.'},{who:'gm',r:1,text:'지우는 게 더 단순해요.'},{who:'pc',r:2,text:'석 달 안 쓰면 지우는 걸로 타협해요.'},{who:'gm',r:2,text:'좋아요, 그 기준이면 동의해요.'}],conds:['폰 기준으로'],verdicts:[{r:1,agreed:false,new_point:true,why:'숨김과 삭제가 갈림'},{r:2,agreed:false,new_point:true,why:'기준은 모였으나 대상이 다름'}],result:{agreed:false,conclusion:'석 달 안 쓴 기능부터 숨기고 다시 본다',basis:'기록',dissent:'지울 시점',next:'사용 기록 뽑기',forks:['석 달 뒤 지우기','숨기기만 하기']},usd:0.01};
+var DBT={id:6,round:2,maxr:4,n:3,next:'gm',topic:'[시험] 글자 크기를 키울까',me:1};
+var msgs=[{id:1,at:'12-13 01:10',who:'me',body:'둘 다 물어봐 기능을 숨길까 지울까',st:'done',re:0,cmd:'',files:[]},{id:2,at:'12-13 01:20',who:'pc',body:'[토론 결론 · 2바퀴 · 이견 남음]\n**결론** 석 달 안 쓴 기능부터 숨기고 다시 본다\n**근거** 기록\n**남은 이견** 지울 시점\n**다음 할 일** 사용 기록 뽑기\n**갈림길** 1) 석 달 뒤 지우기 · 2) 숨기기만 하기',st:'',re:1,cmd:'dbc:5',files:[]}];
 window.fetch=function(u,o){u=String(u);if(u.indexOf('kt-gate')<0)return of.apply(this,arguments);
  var p=u.replace(/^.*\/mini\//,''),m=(o&&o.method)||'GET';window.__calls.push(m+' '+p+(o&&o.body&&typeof o.body==='string'?' '+o.body.slice(0,200):''));
  var j={ok:true};
- if(/^cal\/diag/.test(p)){var d=document.getElementById('__diag')||document.body.appendChild(Object.assign(document.createElement('pre'),{id:'__diag',style:'position:fixed;left:0;bottom:0;z-index:99999;background:#fff;color:#000;font-size:10px;max-height:40vh;overflow:auto;width:50vw;margin:0'}));d.textContent+=o.body+'\n';}
- if(/^cal\?/.test(p))j={setup:true,cals:[{id:'p',name:'나',color:'#4285f4',primary:true,kind:'cal',ro:false}],events:ev};
- else if(/^pull/.test(p))j={ok:true,msgs:[],last:0};
+ if(/^thread/.test(p)){var a=Number((p.match(/after=(\d+)/)||[])[1]||0);j={ok:true,msgs:msgs.filter(function(x){return x.id>a;}),parts:[],sts:{},pc:{on:true,last:''},dbt:DBT};}
+ else if(/^debate\?id=5/.test(p))j=Object.assign({ok:true},D5);
+ else if(m==='POST'&&/^debate$/.test(p)){var b=JSON.parse(o.body);if(b.act==='stop')DBT=null;if(b.act==='pick'){D5.st='adopt';D5.result.pick=b.i;}if(b.act==='adopt')D5.st='adopt';}
+ else if(m==='POST'&&/^send$/.test(p)){var b2=JSON.parse(o.body);msgs.push({id:msgs.length+1,at:'12-13 01:30',who:'me',body:b2.body,st:'done',re:0,cmd:b2.dbt?'dbi:6':'',files:[]});j={ok:true,id:msgs.length};}
+ else if(/^cal\?/.test(p))j={setup:true,cals:[],events:[]};
  else if(/^memo/.test(p))j={ok:true,memos:[],items:[]};
- if(m==='POST'&&/^cal$/.test(p)){try{var bb=JSON.parse(o.body);if(bb.op==='move'){ev.forEach(function(x){if(x.id===bb.id){var n=Math.round((Date.parse(bb.date)-Date.parse(x.s.slice(0,10)))/864e5);var ad=function(d,k){var t=new Date(Date.parse(d.slice(0,10))+k*864e5).toISOString().slice(0,10);return t+d.slice(10);};x.s=ad(x.s,n);x.e=ad(x.e,n);}});}}catch(_){}}
- var R=function(){return new Response(JSON.stringify(j),{status:200,headers:{'content-type':'application/json'}});};
- if(/^cal\?/.test(p))return new Promise(function(res){setTimeout(function(){res(R());},1500);});
- return Promise.resolve(R());};
-document.addEventListener('drop',function(){var out=[],k=0,t=setInterval(function(){out.push(document.querySelectorAll('#bcGrid .ev').length);if(++k>=20){clearInterval(t);var d=document.getElementById('__diag')||document.body.appendChild(Object.assign(document.createElement('pre'),{id:'__diag',style:'position:fixed;left:0;bottom:0;z-index:99999;background:#fff;color:#000;font-size:12px;width:50vw;margin:0'}));d.textContent+='WATCH '+out.join(',')+'\n';}},150);},true);
-['dragstart','dragenter','dragover','drop','dragend','mousedown','mouseup','pointerdown'].forEach(function(t){document.addEventListener(t,function(e){var x=e.target;window.__log.push(t+' '+(x&&x.className||x&&x.tagName)+' dp='+e.defaultPrevented);if(window.__log.length>400)window.__log.splice(0,100);},true);});
+ return Promise.resolve(new Response(JSON.stringify(j),{status:200,headers:{'content-type':'application/json'}}));};
 try{localStorage.setItem('ddtest.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY12');}catch(_){}
 })();
 </script>
@@ -1288,6 +1286,12 @@ try{localStorage.setItem('ddtest.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY1
   .krp{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:7px 10px;border-radius:10px;background:var(--panel,rgba(255,255,255,.06));border-left:3px solid #fee500;font-size:12.5px}
   .krp .krpt{flex:1;min-width:0;display:flex;flex-direction:column}.krp .krpt b{font-size:12px}.krp .krpt span{color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .krp button{background:none;border:0;color:var(--dim);font-size:15px;cursor:pointer;padding:2px 6px}
+  .dbb{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:7px 10px;border-radius:10px;background:var(--panel,rgba(255,255,255,.06));border-left:3px solid #8ab4f8;font-size:12.5px}
+  .dbb .dbt{flex:1;min-width:0;display:flex;flex-direction:column}.dbb .dbt b{font-size:12px}.dbb .dbt span{color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dbb button{border:1px solid var(--line);background:none;color:inherit;border-radius:8px;padding:4px 8px;font-size:12px;cursor:pointer;white-space:nowrap}.dbb button.on{background:#8ab4f8;color:#111;border-color:#8ab4f8}
+  .m.pc.dbc .b{border-left:3px solid #8ab4f8}
+  .dba{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.dba button{border:1px solid var(--line);background:rgba(255,255,255,.05);color:inherit;border-radius:9px;padding:5px 10px;font-size:12.5px;cursor:pointer}.dba button.go{background:#8ab4f8;color:#111;border-color:#8ab4f8}.dba .dst{font-size:12px;color:var(--dim);align-self:center}
+  .dbl{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px}.dbl .t{margin:0 0 8px}.dbl .t b{display:block;font-size:11.5px;color:var(--dim);margin-bottom:2px}.dbl .t.gm b{color:#8ab4f8}.dbl .v{font-size:11.5px;color:var(--dim);margin:0 0 8px}
   #list .m.kk .kq{display:block;width:100%;text-align:left;margin:-2px 0 6px;padding:4px 8px;border:0;border-left:2px solid rgba(0,0,0,.35);border-radius:4px;background:rgba(0,0,0,.07);color:inherit;font:inherit;font-size:11.5px;line-height:1.4;cursor:pointer}
   #list .m.kk .kq b{display:block;font-size:11px;opacity:.8}#list .m.kk .kq span{display:block;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
   #list .m.kk .krb{align-self:flex-end;margin-left:4px;padding:3px 9px;border-radius:12px;border:1px solid var(--line,rgba(127,127,127,.4));background:transparent;color:var(--dim);font-size:11px;cursor:pointer;white-space:nowrap}
@@ -1312,7 +1316,7 @@ try{localStorage.setItem('ddtest.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY1
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.92 시험판</span></h1>
+    <h1><b>집사</b><span class="ver">v1.93 시험판</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1343,11 +1347,12 @@ try{localStorage.setItem('ddtest.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY1
       <button type="button" data-p="wpc"><b>🏢</b>회사PC</button>
       <button type="button" data-p="box"><b>📥</b>광</button>
       <button type="button" data-p="gm"><b>✦</b>제미나이</button>
-      <button type="button" data-p="gb"><b>⇄</b>둘 다 물어봐</button>
+      <button type="button" data-p="gb"><b>⇄</b>둘이 토론</button>
       <button type="button" data-p="rb"><b>↯</b>반박해 봐</button>
     </div>
     <div class="recbar" id="recbar" hidden><i></i><span id="recT">녹음 중 0:00</span><button type="button" id="recEnd">끝내고 첨부</button><button type="button" id="recNo" class="no">취소</button></div>
     <div class="krp" id="krp" hidden><div class="krpt"><b id="krpN"></b><span id="krpS"></span></div><button type="button" id="krpX" aria-label="답장 취소">✕</button></div>
+    <div class="dbb" id="dbb" hidden><div class="dbt"><b id="dbbN"></b><span id="dbbS"></span></div><button type="button" id="dbbIn" title="다음에 보내는 말을 토론 조건으로 넣어요">토론에 넣기</button><button type="button" id="dbbX">멈춤</button></div>
     <div class="qmore" id="qmore" hidden></div>
     <div class="quick" id="quick"></div>
     <div class="chips" id="chips"></div>
@@ -1849,9 +1854,11 @@ try{localStorage.setItem('ddtest.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY1
       : '<div class="b">' + fmt(x.body) + filesHtml(x.files) + '</div>' + (x.who === 'sys' ? '' : '<div class="meta"><span>' + esc((x.at || '').slice(5)) + '</span>' + (x.who === 'me' ? '<span class="sti">' + stHtml(x.st) + '</span>' : '') + '</div>');
     var fm = x.who === 'pc' && /^\[효과 (미리보기|완성|못 입힘) #(\d+)/.exec(x.body || '');   /* v1.52 효과 결과 밑 단추 */
     if (fm) el.querySelector('.b').insertAdjacentHTML('beforeend', '<div class="fxa">' + (fm[1] === '미리보기' ? '<button type="button" class="go" data-fxgo="' + fm[2] + '">이걸로 전체 입히기</button>' : '') + '<button type="button" data-fxfrom="' + fm[2] + '">다른 효과</button></div>');
+    var dbm = x.who === 'pc' && /^dbc:(\d+)$/.exec(x.cmd || '');   /* v1.93 토론 결론 카드 */
+    if (dbm) { el.classList.add('dbc'); el.querySelector('.b').insertAdjacentHTML('beforeend', '<div class="dba" data-dbt="' + dbm[1] + '"><span class="dst">불러오는 중…</span></div><div class="dbl" hidden></div>'); dbtCard(dbm[1]); }
     var cm = x.who === 'pc' && /^\[통화 일정 후보 #(\d+)/.exec(x.body || '');   /* v1.63 통화 일정 후보 밑 넣기·고치기·버리기 */
     if (cm) { el.querySelector('.b').insertAdjacentHTML('beforeend', '<div class="callc" data-call="' + cm[1] + '"><div class="cr">후보 불러오는 중…</div></div>'); callLoad(cm[1]); }
-    if (x.who === 'pc') { var kd = kindOf(x.body); if (kd) { el.classList.add('k', 'k-' + kd[0]); el.dataset.mid = x.id; el.querySelector('.b').insertAdjacentHTML('afterbegin', '<span class="kb">' + kd[1] + '</span>'); if (!fm && !cm) { var yh = yaHtml(kd, x.body); if (yh) { el.dataset.kn = kd[1]; el.querySelector('.b').insertAdjacentHTML('beforeend', yh); } } } }
+    if (x.who === 'pc' && !dbm) { var kd = kindOf(x.body); if (kd) { el.classList.add('k', 'k-' + kd[0]); el.dataset.mid = x.id; el.querySelector('.b').insertAdjacentHTML('afterbegin', '<span class="kb">' + kd[1] + '</span>'); if (!fm && !cm) { var yh = yaHtml(kd, x.body); if (yh) { el.dataset.kn = kd[1]; el.querySelector('.b').insertAdjacentHTML('beforeend', yh); } } } }
     if (x.who === 'me' && !JMRX.test(x.body || '')) lastMe = Math.max(lastMe, x.id);
     if (firstLoad) el.style.animationDelay = '0s';
     kkPlace(el, x);
@@ -1874,6 +1881,7 @@ try{localStorage.setItem('ddtest.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY1
       });
       if (added) { markSeen(); cacheSave(); }
       partsDraw(j.parts, pcAdded && !firstLoad);   /* v1.71 */
+      dbtBar(j.dbt);   /* v1.93 */
       Object.keys(j.sts || {}).forEach(function (id) { var el = document.querySelector('#m' + id + ' .sti'); if (el) el.innerHTML = stHtml(j.sts[id]); });
       document.documentElement.classList.toggle('busy', Object.keys(j.sts || {}).some(function (id) { return j.sts[id] === 'wait' || j.sts[id] === 'run'; }));   /* v1.57 멈춤은 일이 있을 때만 */
       if (firstLoad && !list.children.length) list.innerHTML = '<div class="empty"><b>집사</b>에게 무엇이든 맡겨 보세요.<br>사진·파일도 보낼 수 있고, 다 되면 휴대폰 알림으로 알려 드립니다.<br><span style="font-size:12.5px;color:var(--dim)">/새 대화 — 앞 이야기를 잊고 새로 · /멈춤 — 하던 일 끊기</span></div>';
@@ -1883,7 +1891,7 @@ try{localStorage.setItem('ddtest.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY1
         else { list.scrollTop = list.scrollHeight; }
       }
       firstLoad = false;
-      var running = Object.keys(j.sts || {}).some(function (id) { return j.sts[id] === 'wait' || j.sts[id] === 'run'; });
+      var running = !!j.dbt || Object.keys(j.sts || {}).some(function (id) { return j.sts[id] === 'wait' || j.sts[id] === 'run'; });
       timer = setTimeout(poll, document.hidden ? 15000 : (fast > Date.now() || running) ? 2500 : 5000);
     }).catch(function (e) { if (e.message !== 'key') { $('pcT').textContent = '연결 끊김'; timer = setTimeout(poll, 8000); } });
   }
@@ -2787,7 +2795,7 @@ try{localStorage.setItem('ddtest.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY1
   function gmSave() { try { localStorage.setItem('mini.gm', gmOn ? '1' : gbOn ? '2' : '0'); } catch (_) {} }
   function gbSet(v) {
     gbOn = !!v; if (gbOn) { gmOn = false; qArm = null; } gmSave();
-    qDraw(); toast(gbOn ? '집사와 제미나이 둘 다에게 물어요 — 다시 누르면 집사만' : '다시 집사에게만 보내요'); txt.focus();
+    qDraw(); toast(gbOn ? '집사와 제미나이가 토론하고 결론을 내요 — 다시 누르면 집사만' : '다시 집사에게만 보내요'); txt.focus();
   }
   function rbGo() {
     if (busy) return;
@@ -2806,7 +2814,7 @@ try{localStorage.setItem('ddtest.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY1
   })();
   function qDraw() {
     $('quick').innerHTML = '<button type="button" class="gmb' + (gmOn ? ' on' : '') + '" data-q="__gm" title="켜 두면 제미나이에게 물어요">✦ 제미나이</button>'
-      + '<button type="button" class="gmb' + (gbOn ? ' on gbm' : '') + '" data-q="__gb" title="켜 두면 집사와 제미나이 둘 다에게 물어요">⇄ 둘 다</button>'
+      + '<button type="button" class="gmb' + (gbOn ? ' on gbm' : '') + '" data-q="__gb" title="켜 두면 집사와 제미나이가 토론하고 결론을 내요">⇄ 둘 다</button>'
       + '<button type="button" class="gmb" data-q="__rb" title="집사의 마지막 답에 제미나이가 한 번 반박해요">↯ 반박</button>' + QORD.slice(0, QMAIN).map(function (o) { return '<button type="button" data-q="' + esc(o.q[0]) + '"' + (qArm && qArm[0] === o.q[0] ? ' class="on"' : '') + '>' + esc(o.q[0]) + '</button>'; }).join('')
       + '<button type="button" class="mo" data-q="__more">더보기 ▾</button>';
     $('qmore').innerHTML = QORD.slice(QMAIN).map(function (o) { return '<button type="button" data-q="' + esc(o.q[0]) + '">' + esc(o.q[0]) + '</button>'; }).join('');
@@ -2841,6 +2849,62 @@ try{localStorage.setItem('ddtest.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY1
   document.addEventListener('click', function (e) { if (!$('qmore').hidden && !e.target.closest('#qmore') && !e.target.closest('[data-q="__more"]')) $('qmore').hidden = true; });
   qDraw();
 
+  /* v1.93 토론 — 「둘 다」로 보내면 집사(미니PC)와 제미나이가 번갈아 말하고 클로드가 바퀴마다 판정, 결론 카드로 끝난다 */
+  var DBT = null, dbIn = 0, DBNM = { pc: '집사', gm: '제미나이', judge: '판정' };
+  function dbtBar(d) {
+    DBT = d || null; var b = $('dbb'); if (!b) return;
+    if (!d) { b.hidden = true; dbIn = 0; return; }
+    b.hidden = false; $('dbbN').textContent = '🗣 토론 중 · ' + d.round + '/' + d.maxr + '바퀴 · 다음 ' + (DBNM[d.next] || '');
+    $('dbbS').textContent = d.topic || ''; $('dbbIn').classList.toggle('on', dbIn === d.id); $('dbbIn').textContent = dbIn === d.id ? '넣을 말 쓰는 중' : '토론에 넣기';
+  }
+  $('dbbIn').addEventListener('click', function () {
+    if (!DBT) return;
+    if (dbIn === DBT.id) { dbIn = 0; dbtBar(DBT); toast('토론에 넣기를 껐어요'); return; }
+    dbIn = DBT.id; dbtBar(DBT); toast('다음에 보내는 말이 토론 조건으로 들어가요'); txt.focus();
+    if (txt.value.trim()) send();
+  });
+  $('dbbX').addEventListener('click', function () {
+    if (!DBT || !confirm2('토론을 멈출까요? 지금까지 한 말은 남아요')) return;
+    api('debate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: DBT.id, act: 'stop' }) }).then(function () { toast('토론을 멈췄어요'); dbtBar(null); poll(); }).catch(function (e) { if (e.message !== 'key') toast(e.message); });
+  });
+  function dbtCard(id, again) {
+    var box = document.querySelector('.dba[data-dbt="' + id + '"]'); if (!box) { if (!again) setTimeout(function () { dbtCard(id, 1); }, 300); return; }
+    api('debate?id=' + id).then(function (d) {
+      box.dbt = d; var r = d.result || {}, h = '<button type="button" data-dbo>토론 펼치기 (' + (d.log || []).length + '차례)</button>';
+      if (d.st === 'done') {
+        (r.forks || []).forEach(function (f, i) { h += '<button type="button" data-dbp="' + i + '" title="' + esc(f) + '">' + (i + 1) + '번 고르기</button>'; });
+        if (!(r.forks || []).length) h += '<button type="button" class="go" data-dba>채택</button>';
+        h += '<button type="button" data-dbg>한 번 더</button>';
+      } else if (d.st === 'adopt') { h += '<span class="dst">✓ ' + (r.pick != null && r.forks && r.forks[r.pick] ? '고름 · ' + esc(r.forks[r.pick]) : '채택함') + '</span><button type="button" data-dbg>한 번 더</button>'; }
+      else if (d.st === 'run') h += '<span class="dst">토론 중</span>';
+      else h += '<button type="button" data-dbg>한 번 더</button>';
+      box.innerHTML = h;
+    }).catch(function (e) { if (e.message !== 'key') box.innerHTML = '<span class="dst">' + esc(e.message) + '</span>'; });
+  }
+  function dbtLog(box) {
+    var d = box.dbt, l = box.parentNode.querySelector('.dbl'); if (!d || !l) return;
+    if (!l.hidden) { l.hidden = true; return; }
+    var vs = {}; (d.verdicts || []).forEach(function (v) { vs[v.r] = v; });
+    var h = '', lr = 0;
+    (d.log || []).forEach(function (t, i, a) {
+      h += '<div class="t ' + t.who + '"><b>' + t.r + '바퀴 · ' + (DBNM[t.who] || t.who) + '</b>' + fmt(t.text) + '</div>';
+      var nx = a[i + 1]; if (vs[t.r] && (!nx || nx.r !== t.r)) h += '<div class="v">판정 · ' + (vs[t.r].agreed ? '합의' : vs[t.r].new_point ? '아직 · 새 논점 있음' : '아직 · 새 논점 없음') + (vs[t.r].why ? ' — ' + esc(vs[t.r].why) : '') + '</div>';
+    });
+    if ((d.conds || []).length) h += '<div class="v">덧붙인 조건 · ' + d.conds.map(esc).join(' / ') + '</div>';
+    l.innerHTML = h || '<div class="v">기록이 없어요</div>'; l.hidden = false;
+  }
+  list.addEventListener('click', function (e) {
+    var b = e.target.closest('.dba button'); if (!b) return;
+    var box = b.closest('.dba'), id = Number(box.dataset.dbt);
+    if (b.hasAttribute('data-dbo')) return dbtLog(box);
+    var act = b.hasAttribute('data-dba') ? 'adopt' : b.hasAttribute('data-dbg') ? 'again' : b.hasAttribute('data-dbp') ? 'pick' : '';
+    if (!act) return;
+    if (act === 'again' && !confirm2('같은 주제로 한 번 더 토론할까요? 지난 결론을 다시 따져 봐요')) return;
+    b.disabled = true;
+    api('debate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id, act: act, i: Number(b.dataset.dbp) }) })
+      .then(function () { toast(act === 'again' ? '다시 토론을 시작했어요' : act === 'pick' ? '골랐어요' : '채택했어요'); dbtCard(id); fast = Date.now() + 60000; poll(); })
+      .catch(function (e) { b.disabled = false; if (e.message !== 'key') toast(e.message); });
+  });
   function send() {
     var body = txt.value.trim();
     if (busy) return;
@@ -2857,6 +2921,7 @@ try{localStorage.setItem('ddtest.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY1
     if (qReply && !body) { toast('답장할 말을 써 주세요'); return; }
     busy = true; bGo.disabled = true;
     var sb = { body: body, files: files }; if (qReply) sb.q = qReply.id;
+    if (dbIn && DBT && DBT.id === dbIn && body && !/^[\[\/]/.test(body)) { sb = { body: body.replace(/^(둘 다 물어봐|@제미나이)\s*/, ''), files: files, dbt: dbIn }; dbIn = 0; dbtBar(DBT); }   /* v1.93 토론에 넣기 */
     api('send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sb) })
       .then(function (j) { txt.value = ''; grow(); pending = []; shotN = 0; drawChips(); if (qReply) { if (j && j.room) toast('「' + j.room + '」 채팅에도 보냈어요'); replyOff(); } fast = Date.now() + 60000; localSeeing(); poll(); })
       .catch(function (e) { if (e.message !== 'key') toast(e.message); })
@@ -3442,7 +3507,7 @@ try{localStorage.setItem('ddtest.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY1
   /* v1.90 달력 끌기 진단(사용자 2026-12-12 「달력 드래그앤드랍 여전히 안되네」 — PC 마우스) — 달력에서 누르고 끌고 놓은 차례를 관문 cal/diag에 남긴다(일정 제목은 안 보냄, 한 번 열 때 15번까지) */
   var ddLog = [], ddSent = 0, ddT = 0, ddOver = 0, ddLastO = '';
   function ddNote(x) { ddLog.push(Math.round(performance.now()) + ' ' + x); if (ddLog.length > 40) ddLog.shift(); }
-  function ddFlush(why) { clearTimeout(ddT); if (ddSent >= 15 || !ddLog.length || !key) return; ddSent++; var b = { v: 'v1.92', why: why, ua: navigator.userAgent.slice(0, 160), w: innerWidth, log: ddLog.splice(0) }; api('cal/diag', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).catch(function () {}); }
+  function ddFlush(why) { clearTimeout(ddT); if (ddSent >= 15 || !ddLog.length || !key) return; ddSent++; var b = { v: 'v1.93', why: why, ua: navigator.userAgent.slice(0, 160), w: innerWidth, log: ddLog.splice(0) }; api('cal/diag', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).catch(function () {}); }
   function ddWhat(t) { if (!t || !t.closest) return '?'; var e = t.closest('.ev'), c = t.closest('#bcGrid .cd,#sideCal .cd'); return (t.closest('#calv') ? 'big' : t.closest('#sideCal') ? 'side' : 'other') + ' ' + t.tagName.toLowerCase() + '.' + String(t.className || '').slice(0, 30) + (e ? ' ev[' + (e.getAttribute('draggable') || '-') + (e.dataset.eid ? ',eid' : '') + (e.dataset.mid ? ',mid' : '') + ']' : '') + (c ? ' cd=' + c.dataset.d : ''); }
   function ddIn(e) { return e.target && e.target.closest && e.target.closest('#calv,#sideCal'); }
   document.addEventListener('mousedown', function (e) { if (!ddIn(e)) return; ddOver = 0; ddLastO = ''; ddNote('down b' + e.button + ' ' + ddWhat(e.target) + (e.defaultPrevented ? ' PREVENTED' : '')); }, true);
