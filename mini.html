@@ -1122,6 +1122,12 @@
   /* v1.60 사용자 2026-12-12 「집사 채팅도 듀엣처럼 예/아니오 버튼으로」 — 답 필요 말풍선 밑에 예·아니오, 누르면 주인 말로 집사에게. 답한 뒤에는 숨김 */
   .kya button.go{background:var(--kc);color:#fff}
   .m.pc.k.ks .kya{display:none}
+  .jmw .kya{margin-top:7px}   /* v1.62 접힌 줄 밑 단추 */
+  #ywBar{position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:9998;border:0;border-radius:999px;padding:7px 14px;background:#d97706;color:#fff;font:inherit;font-size:13px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;animation:ywIn .3s ease}
+  #ywBar[hidden]{display:none}
+  @keyframes ywIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+  .m.ywf .b{animation:ywF 1.2s ease 2}
+  @keyframes ywF{50%{outline:3px solid var(--kc);outline-offset:2px}}
   /* v1.61 새 판 알림(사용자 2026-12-12 「밑그림처럼 새판 나오면 위에 팝업으로 알려줘」) — 밑그림 v4.01 #nvBar와 같은 먹색 알약 */
   #nvBar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translateX(-50%);z-index:9999;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;box-sizing:border-box;max-width:calc(100vw - 24px);padding:8px 8px 8px 16px;border-radius:14px;background:#201e1d;color:#fff;font:600 13px/1.45 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.01em;box-shadow:0 10px 28px rgba(32,30,29,.28)}
   #nvBar[hidden]{display:none}
@@ -1137,7 +1143,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.61</span></h1>
+    <h1><b>집사</b><span class="ver">v1.62</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1439,7 +1445,7 @@
   /* v1.59 답·허락(주황)·경고·긴급(빨강)·중요(보라) 알아보기 — 말머리 [답 필요]·[허락]·[경고]·[긴급]·[중요]가 있으면 그대로, 없으면 첫 두 줄·끝 세 줄의 말로 */
   function kindOf(b) {
     var s = String(b || ''), t = /^\s*\[(답 필요|허락|누를 것|긴급|경고|중요)/.exec(s);
-    if (t) return t[1] === '긴급' || t[1] === '경고' ? ['warn', t[1]] : t[1] === '중요' ? ['imp', '중요'] : t[1] === '누를 것' ? ['ask', '누를 것'] : ['ask', '답 필요'];
+    if (t) return t[1] === '긴급' || t[1] === '경고' ? ['warn', t[1]] : t[1] === '중요' ? ['imp', '중요'] : t[1] === '누를 것' ? ['ask', '누를 것'] : t[1] === '허락' ? ['ask', '허락'] : ['ask', '답 필요'];   /* v1.62 허락은 꼬리표를 따로 */
     var ls = s.split('\n').map(function (v) { return v.trim(); }).filter(Boolean), e = ls.slice(0, 2).concat(ls.slice(-3)).join('\n'), z = ls[ls.length - 1] || '';
     if (/긴급|🚨/.test(e)) return ['warn', '긴급'];
     if (/경고|⚠|위험|문제 있음|급해요|급히|당장|주의하세요|조심하세요|만료(됐|되었|돼요|가 임박|까지)/.test(e)) return ['warn', '경고'];
@@ -1447,13 +1453,36 @@
     if (/중요|반드시|잊지 ?마|놓치지|마감(일|이|까지|은)|오늘까지|내일까지/.test(e)) return ['imp', '중요'];
     return null;
   }
-  function markSeen() { Array.prototype.forEach.call(list.querySelectorAll('.m.pc.k'), function (e) { if (+e.dataset.mid < lastMe) e.classList.add('ks'); }); }
+  function markSeen() { Array.prototype.forEach.call(list.querySelectorAll('.m.pc.k'), function (e) { if (+e.dataset.mid < lastMe) e.classList.add('ks'); }); ywUpd(); }
+  /* v1.62 위 띠 — 아직 답하지 않은 허락·답 필요 말이 있으면 「허락 기다림 N」, 누르면 가장 먼저 기다린 말로 */
+  function ywUpd() {
+    var w = Array.prototype.filter.call(list.querySelectorAll('.m.pc.k[data-kn]'), function (e) { return !e.classList.contains('ks'); }), b = document.getElementById('ywBar');
+    if (!w.length) { if (b) b.hidden = true; return; }
+    if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'ywBar'; document.body.appendChild(b);
+      b.onclick = function () { var t = Array.prototype.filter.call(list.querySelectorAll('.m.pc.k[data-kn]'), function (e) { return !e.classList.contains('ks'); })[0]; if (!t) return; t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.classList.remove('ywf'); void t.offsetWidth; t.classList.add('ywf'); }; }
+    var allOk = w.every(function (e) { return e.dataset.kn === '허락'; });
+    b.textContent = (allOk ? '허락 기다림 ' : '답 기다림 ') + w.length; b.hidden = false;
+  }
+  /* v1.62 사용자 2026-12-12 「허락도 눈에 띄게」「예/아니오, 올려를 듀엣처럼 버튼으로」 — 답 필요·허락 말 밑 단추. 올리기·배포를 묻는 허락이면 「올려」(보내는 말은 「예, 올려」) */
+  function yaHtml(kd, body) {
+    if (kd[1] !== '답 필요' && kd[1] !== '허락') return '';
+    var up = kd[1] === '허락' && /올리기|올려|올릴|push|배포|반영/i.test(String(body || ''));
+    return '<div class="fxa kya">' + (up ? '<button type="button" class="go" data-ya="예, 올려">올려</button>' : '<button type="button" class="go" data-ya="예">예</button>') + '<button type="button" data-ya="아니오">아니오</button></div>';
+  }
+  var KTAG = /^\s*\[(답 필요|허락|누를 것|긴급|경고|중요)\]\s*/;
   function draw(x) {
     var jf = jmFold(x);
     if (jf) {
       var je = document.createElement('div');
       je.className = 'm ' + (x.who === 'me' ? 'me' : 'pc') + ' jmw'; je.id = 'm' + x.id; je.dataset.jm = '1';
       je.innerHTML = '<div class="b jm"><button type="button" class="jmh"><span class="jt">' + esc(jf.line) + '</span><span class="jk"></span></button><div class="jmd" hidden>' + fmt(jf.full) + filesHtml(x.files) + '</div></div><div class="meta"><span>' + esc((x.at || '').slice(5)) + '</span>' + (x.who === 'me' ? '<span class="sti">' + stHtml(x.st) + '</span>' : '') + '</div>';
+      var jk = x.who === 'pc' && kindOf(x.body);   /* v1.62 접힌 답도 색·꼬리표·단추 */
+      if (jk) {
+        je.classList.add('k', 'k-' + jk[0]); je.dataset.mid = x.id; if (jk[1] === '답 필요' || jk[1] === '허락') je.dataset.kn = jk[1];
+        var jt = je.querySelector('.jt'); jt.textContent = jt.textContent.replace(/^집사 · /, '').replace(KTAG, '');
+        je.querySelector('.b').insertAdjacentHTML('afterbegin', '<span class="kb">' + jk[1] + '</span>');
+        je.querySelector('.jmh').insertAdjacentHTML('afterend', yaHtml(jk, x.body));
+      }
       je.querySelector('.jmh').onclick = function () { var d = je.querySelector('.jmd'); d.hidden = !d.hidden; je.querySelector('.jm').classList.toggle('open', !d.hidden); };
       if (firstLoad) je.style.animationDelay = '0s';
       list.appendChild(je); return je;
@@ -1465,7 +1494,7 @@
       : '<div class="b">' + fmt(x.body) + filesHtml(x.files) + '</div>' + (x.who === 'sys' ? '' : '<div class="meta"><span>' + esc((x.at || '').slice(5)) + '</span>' + (x.who === 'me' ? '<span class="sti">' + stHtml(x.st) + '</span>' : '') + '</div>');
     var fm = x.who === 'pc' && /^\[효과 (미리보기|완성|못 입힘) #(\d+)/.exec(x.body || '');   /* v1.52 효과 결과 밑 단추 */
     if (fm) el.querySelector('.b').insertAdjacentHTML('beforeend', '<div class="fxa">' + (fm[1] === '미리보기' ? '<button type="button" class="go" data-fxgo="' + fm[2] + '">이걸로 전체 입히기</button>' : '') + '<button type="button" data-fxfrom="' + fm[2] + '">다른 효과</button></div>');
-    if (x.who === 'pc') { var kd = kindOf(x.body); if (kd) { el.classList.add('k', 'k-' + kd[0]); el.dataset.mid = x.id; el.querySelector('.b').insertAdjacentHTML('afterbegin', '<span class="kb">' + kd[1] + '</span>'); if (kd[1] === '답 필요' && !fm) el.querySelector('.b').insertAdjacentHTML('beforeend', '<div class="fxa kya"><button type="button" class="go" data-ya="예">예</button><button type="button" data-ya="아니오">아니오</button></div>'); } }
+    if (x.who === 'pc') { var kd = kindOf(x.body); if (kd) { el.classList.add('k', 'k-' + kd[0]); el.dataset.mid = x.id; el.querySelector('.b').insertAdjacentHTML('afterbegin', '<span class="kb">' + kd[1] + '</span>'); if (!fm) { var yh = yaHtml(kd, x.body); if (yh) { el.dataset.kn = kd[1]; el.querySelector('.b').insertAdjacentHTML('beforeend', yh); } } } }
     if (x.who === 'me' && !JMRX.test(x.body || '')) lastMe = Math.max(lastMe, x.id);
     if (firstLoad) el.style.animationDelay = '0s';
     list.appendChild(el);
@@ -2271,7 +2300,7 @@
   list.addEventListener('click', function (e) {   /* v1.60 예·아니오 — 맨 아래 집사 말이 아니면 어느 말에 대한 답인지 붙여 보낸다 */
     var t = e.target.closest && e.target.closest('[data-ya]'); if (!t) return;
     var m = t.closest('.m'), ms = list.querySelectorAll('.m.pc'), body = t.dataset.ya;
-    if (ms[ms.length - 1] !== m) { var q = (m.querySelector('.b').innerText || '').replace(/^(답 필요)\s*/, '').replace(/\s+/g, ' ').replace(/\s*예\s*아니오\s*$/, '').trim(); body += ' (「' + q.slice(0, 40) + (q.length > 40 ? '…' : '') + '」에 대한 답)'; }
+    if (ms[ms.length - 1] !== m) { var q = ((m.querySelector('.jt') || m.querySelector('.b')).innerText || '').replace(/^(답 필요|허락)\s*/, '').replace(/\s+/g, ' ').replace(/\s*(예|올려)\s*아니오\s*$/, '').trim(); body += ' (「' + q.slice(0, 40) + (q.length > 40 ? '…' : '') + '」에 대한 답)'; }
     Array.prototype.forEach.call(m.querySelectorAll('[data-ya]'), function (b) { b.disabled = true; });
     api('send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body: body, files: [] }) })
       .then(function () { fast = Date.now() + 60000; poll(); })
