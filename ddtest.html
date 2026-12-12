@@ -1308,7 +1308,7 @@ try{localStorage.setItem('ddtest.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY1
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.90 시험판</span></h1>
+    <h1><b>집사</b><span class="ver">v1.91 시험판</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -3409,7 +3409,16 @@ try{localStorage.setItem('ddtest.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY1
   /* 끌어 옮기기 — 일정·메모를 다른 날짜로 */
   var dragEv = null;
   document.addEventListener('dragstart', function (e) { var t = e.target.closest && e.target.closest('#calv [data-eid],#calv [data-mid],#sideCal [data-eid]'); if (!t) return; dragEv = t.dataset.eid ? { id: t.dataset.eid, cal: t.dataset.cal } : { mid: +t.dataset.mid }; e.dataTransfer.effectAllowed = 'copyMove'; try { e.dataTransfer.setData('text/plain', 'x'); } catch (_) {} balHide(); });
-  function cvCellAt(e) { var c = e.target.closest && e.target.closest('#bcGrid .cd,#sideCal .cd'); if (c) return c; try { return (document.elementsFromPoint(e.clientX, e.clientY) || []).map(function (x) { return x.closest && x.closest('#bcGrid .cd,#sideCal .cd'); }).filter(Boolean)[0] || null; } catch (_) { return null; } }   /* v1.85 위에 덮인 것이 있어도 그 아래 날짜 칸을 찾는다 */
+  function cvCellAt(e) {
+    var c = e.target.closest && e.target.closest('#bcGrid .cd[data-d],#sideCal .cd[data-d]'); if (c) return c;
+    var x = e.clientX, y = e.clientY, els = []; try { els = document.elementsFromPoint(x, y) || []; } catch (_) {}
+    for (var i = 0; i < els.length; i++) { c = els[i].closest && els[i].closest('#bcGrid .cd[data-d],#sideCal .cd[data-d]'); if (c) return c; }
+    /* v1.91 칸 사이 틈·칸 아래 빈자리에 놓아도 가장 가까운 날짜 칸으로(사용자 2026-12-12 「움직이면 다시 제자리로 돌아가」) */
+    var box = null; for (i = 0; i < els.length && !box; i++) box = els[i].closest && els[i].closest('#bcGrid,#sideCal');
+    if (!box) return null;
+    var best = null, bd = 1e9; Array.prototype.forEach.call(box.querySelectorAll('.cd[data-d]'), function (k) { var r = k.getBoundingClientRect(); if (!r.width) return; var dx = x < r.left ? r.left - x : x > r.right ? x - r.right : 0, dy = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = k; } });
+    return bd <= 40 * 40 ? best : null;
+  }
   document.addEventListener('dragover', function (e) { if (!dragEv) return; var c = cvCellAt(e); if (!c) return; e.preventDefault(); try { e.dataTransfer.dropEffect = (e.ctrlKey || e.altKey) && dragEv.id ? 'copy' : 'move'; } catch (_) {} Array.prototype.forEach.call(document.querySelectorAll('#bcGrid .cd.drop,#sideCal .cd.drop'), function (x) { if (x !== c) x.classList.remove('drop'); }); c.classList.add('drop'); });
   document.addEventListener('drop', function (e) {
     if (!dragEv) return; var c = cvCellAt(e), g = dragEv; dragEv = null;
@@ -3420,15 +3429,15 @@ try{localStorage.setItem('ddtest.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY1
     else cvMoveTo(g.id, g.cal, c.dataset.d);
   }, true);
   /* v1.90 달력 끌기 진단(사용자 2026-12-12 「달력 드래그앤드랍 여전히 안되네」 — PC 마우스) — 달력에서 누르고 끌고 놓은 차례를 관문 cal/diag에 남긴다(일정 제목은 안 보냄, 한 번 열 때 15번까지) */
-  var ddLog = [], ddSent = 0, ddT = 0, ddOver = 0;
+  var ddLog = [], ddSent = 0, ddT = 0, ddOver = 0, ddLastO = '';
   function ddNote(x) { ddLog.push(Math.round(performance.now()) + ' ' + x); if (ddLog.length > 40) ddLog.shift(); }
-  function ddFlush(why) { clearTimeout(ddT); if (ddSent >= 15 || !ddLog.length || !key) return; ddSent++; var b = { v: 'v1.90', why: why, ua: navigator.userAgent.slice(0, 160), w: innerWidth, log: ddLog.splice(0) }; api('cal/diag', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).catch(function () {}); }
+  function ddFlush(why) { clearTimeout(ddT); if (ddSent >= 15 || !ddLog.length || !key) return; ddSent++; var b = { v: 'v1.91', why: why, ua: navigator.userAgent.slice(0, 160), w: innerWidth, log: ddLog.splice(0) }; api('cal/diag', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).catch(function () {}); }
   function ddWhat(t) { if (!t || !t.closest) return '?'; var e = t.closest('.ev'), c = t.closest('#bcGrid .cd,#sideCal .cd'); return (t.closest('#calv') ? 'big' : t.closest('#sideCal') ? 'side' : 'other') + ' ' + t.tagName.toLowerCase() + '.' + String(t.className || '').slice(0, 30) + (e ? ' ev[' + (e.getAttribute('draggable') || '-') + (e.dataset.eid ? ',eid' : '') + (e.dataset.mid ? ',mid' : '') + ']' : '') + (c ? ' cd=' + c.dataset.d : ''); }
   function ddIn(e) { return e.target && e.target.closest && e.target.closest('#calv,#sideCal'); }
-  document.addEventListener('mousedown', function (e) { if (!ddIn(e)) return; ddOver = 0; ddNote('down b' + e.button + ' ' + ddWhat(e.target) + (e.defaultPrevented ? ' PREVENTED' : '')); }, true);
+  document.addEventListener('mousedown', function (e) { if (!ddIn(e)) return; ddOver = 0; ddLastO = ''; ddNote('down b' + e.button + ' ' + ddWhat(e.target) + (e.defaultPrevented ? ' PREVENTED' : '')); }, true);
   document.addEventListener('mouseup', function (e) { if (!ddIn(e)) return; ddNote('up ' + ddWhat(e.target)); clearTimeout(ddT); ddT = setTimeout(function () { ddFlush('up'); }, 1500); }, true);
   document.addEventListener('dragstart', function (e) { if (!ddIn(e)) return; ddNote('dragstart ' + ddWhat(e.target) + ' set=' + !!dragEv); }, false);
-  document.addEventListener('dragover', function (e) { if (!dragEv || ddOver > 3) return; ddOver++; ddNote('over ' + ddWhat(e.target) + ' cell=' + (cvCellAt(e) ? cvCellAt(e).dataset.d : 'none') + ' prev=' + e.defaultPrevented); }, false);
+  document.addEventListener('dragover', function (e) { if (!dragEv || ddOver > 11) return; var k = cvCellAt(e), sig = (k ? k.dataset.d : 'none') + e.defaultPrevented; if (sig === ddLastO) return; ddLastO = sig; ddOver++; ddNote('over ' + ddWhat(e.target) + ' cell=' + (k ? k.dataset.d : 'none') + ' prev=' + e.defaultPrevented); }, false);
   document.addEventListener('drop', function (e) { ddNote('drop ' + ddWhat(e.target) + ' cell=' + (cvCellAt(e) ? cvCellAt(e).dataset.d : 'none')); }, true);
   document.addEventListener('dragend', function (e) { if (!ddLog.length) return; ddNote('dragend effect=' + (e.dataTransfer ? e.dataTransfer.dropEffect : '?')); clearTimeout(ddT); ddT = setTimeout(function () { ddFlush('end'); }, 2500); });
   document.addEventListener('dragend', function () { dragEv = null; Array.prototype.forEach.call(document.querySelectorAll('#bcGrid .cd.drop,#sideCal .cd.drop'), function (x) { x.classList.remove('drop'); }); });
