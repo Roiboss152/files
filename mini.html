@@ -2904,7 +2904,7 @@
     var sb = { body: body, files: files }; if (qReply) sb.q = qReply.id;
     if (dbIn && DBT && DBT.id === dbIn && body && !/^[\[\/]/.test(body)) { sb = { body: body.replace(/^(둘 다 물어봐|@제미나이)\s*/, ''), files: files, dbt: dbIn }; dbIn = 0; dbtBar(DBT); }   /* v1.93 토론에 넣기 */
     api('send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sb) })
-      .then(function (j) { txt.value = ''; grow(); pending = []; shotN = 0; drawChips(); if (qReply) { if (j && j.room) toast('「' + j.room + '」 채팅에도 보냈어요'); replyOff(); } fast = Date.now() + 60000; localSeeing(); poll(); })
+      .then(function (j) { txt.value = ''; grow(); pending = []; shotN = 0; drawChips(); if (qReply) { if (j && j.room) toast('「' + j.room + '」 채팅에도 보냈어요'); replyOff(); } fast = Date.now() + 60000; if (!sb.dbt && !(j && j.dbt)) localSeeing(); poll(); })
       .catch(function (e) { if (e.message !== 'key') toast(e.message); })
       .then(function () { busy = false; bGo.disabled = false; });
   }
