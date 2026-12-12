@@ -428,6 +428,7 @@
   .quick button:hover{background:rgba(79,172,254,.18)}
   .quick button.on{background:var(--acc);border-color:var(--acc);color:#04121f;font-weight:700}
   .quick button.mo{background:rgba(255,255,255,.05);border-color:var(--line);color:var(--mut)}
+  /* v1.87 고급 램프 클라우드 안내 「1시간마다」→「바로(몇 분)」 — 문지기 v3.33부터 일이 올 때만 깃허브 일꾼이 바로 맡음(사용자 2026-12-12 「멈추고 1안」), 글자만 바꿈 */
   /* v1.86 제미나이 단추 — 누르면 켜짐(보라), 다시 누를 때까지 보내는 말이 제미나이에게 감 */
   .quick button.gmb{border-color:rgba(177,140,255,.55);background:rgba(177,140,255,.10);color:#dccbff}
   .quick button.gmb.on{background:#b18cff;border-color:#b18cff;color:#16072e;font-weight:700}
@@ -1287,7 +1288,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.86</span></h1>
+    <h1><b>집사</b><span class="ver">v1.87</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -2875,7 +2876,7 @@
     $('fxL').innerHTML = '<div style="color:var(--dim);font-size:13px">효과 목록을 불러오는 중…</div>'; $('fxOv').hidden = false;
     $('fxPc').textContent = '';
     api('fx/list').then(function (j) { FX = j.fx || []; var p = j.pc || {}, on = function (o) { return o && o.on; };
-      $('fxPc').textContent = '지금 일할 곳 — ' + (on(p.work) ? '회사PC(켜짐)' : on(p.home) ? '집PC(켜짐)' : '회사PC·집PC 꺼짐 → 가벼운 효과는 미니PC' + (on(p.mini) ? '' : '(지금 꺼짐)') + ', 고급 램프는 클라우드(1시간마다)');
+      $('fxPc').textContent = '지금 일할 곳 — ' + (on(p.work) ? '회사PC(켜짐)' : on(p.home) ? '집PC(켜짐)' : '회사PC·집PC 꺼짐 → 가벼운 효과는 미니PC' + (on(p.mini) ? '' : '(지금 꺼짐)') + ', 고급 램프는 클라우드(바로, 몇 분)');
       return FX; }).then(function (fx) {
       var grp = { lut: '🎨 색보정(LUT) — 소리 그대로', ramp: '⚡ 속도 램프 — 소리는 빠짐', hq: '🌊 고급 램프 — 프레임 사이를 새로 그려 매끈하게(소리는 빠짐, 몇 분 걸림)' }, h = '';
       ['lut', 'ramp', 'hq'].forEach(function (k) { var a = fx.filter(function (x) { return k === 'hq' ? x.hq : x.kind === k && !x.hq; }); if (!a.length) return; h += '<div class="fxk">' + grp[k] + '</div>' + a.map(function (x) { return '<button type="button" data-fx="' + esc(x.id) + '"><i>' + esc(x.src || '') + '</i><b>' + esc(x.label) + '</b><small>' + esc(x.desc || '') + '</small></button>'; }).join(''); });
@@ -2890,7 +2891,7 @@
     api('fx/new', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (j) {
       $('fxOv').hidden = true; fxSrc = null;
       var w = j.where || '미니PC';
-      toast(j.hq && !j.strong ? '클라우드에 맡겼어요 — 1시간마다(매시 20분) 확인해서 하니 조금 기다려 주세요' : j.pc ? w + '에 맡겼어요 — ' + (j.stage === 'prev' ? '3초 미리보기가 오면 알려 드려요' : '다 되면 알려 드려요') : '맡겨 두었어요 — 효과 일꾼이 지금 모두 꺼져 있어 켜지면 시작해요');
+      toast(j.hq && !j.strong ? '클라우드에 맡겼어요 — 1~2분 안에 시작해서 보통 몇 분이면 와요' : j.pc ? w + '에 맡겼어요 — ' + (j.stage === 'prev' ? '3초 미리보기가 오면 알려 드려요' : '다 되면 알려 드려요') : '맡겨 두었어요 — 효과 일꾼이 지금 모두 꺼져 있어 켜지면 시작해요');
       fast = Date.now() + 60000; poll();
     }).catch(function (e) { b.disabled = false; if (e.message !== 'key') toast(e.message); });
   });
