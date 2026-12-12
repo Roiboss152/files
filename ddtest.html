@@ -3439,7 +3439,7 @@ try{localStorage.setItem('ddtest.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY1
   document.addEventListener('dragstart', function (e) { if (!ddIn(e)) return; ddNote('dragstart ' + ddWhat(e.target) + ' set=' + !!dragEv); }, false);
   document.addEventListener('dragover', function (e) { if (!dragEv || ddOver > 11) return; var k = cvCellAt(e), sig = (k ? k.dataset.d : 'none') + e.defaultPrevented; if (sig === ddLastO) return; ddLastO = sig; ddOver++; ddNote('over ' + ddWhat(e.target) + ' cell=' + (k ? k.dataset.d : 'none') + ' prev=' + e.defaultPrevented); }, false);
   document.addEventListener('drop', function (e) { ddNote('drop ' + ddWhat(e.target) + ' cell=' + (cvCellAt(e) ? cvCellAt(e).dataset.d : 'none')); }, true);
-  document.addEventListener('dragend', function (e) { if (!ddLog.length) return; ddNote('dragend effect=' + (e.dataTransfer ? e.dataTransfer.dropEffect : '?')); clearTimeout(ddT); ddT = setTimeout(function () { ddFlush('end'); }, 2500); });
+  document.addEventListener('dragend', function (e) { if (!ddLog.length) return; var ek = null; try { ek = cvCellAt(e); } catch (_) {} ddNote('dragend effect=' + (e.dataTransfer ? e.dataTransfer.dropEffect : '?') + ' at=' + Math.round(e.clientX) + ',' + Math.round(e.clientY) + ' ' + ddWhat(document.elementFromPoint(e.clientX, e.clientY)) + ' cell=' + (ek ? ek.dataset.d : 'none')); clearTimeout(ddT); ddT = setTimeout(function () { ddFlush('end'); }, 2500); });
   document.addEventListener('dragend', function () { dragEv = null; Array.prototype.forEach.call(document.querySelectorAll('#bcGrid .cd.drop,#sideCal .cd.drop'), function (x) { x.classList.remove('drop'); }); });
 
 
