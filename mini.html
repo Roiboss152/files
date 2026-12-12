@@ -1291,7 +1291,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.91</span></h1>
+    <h1><b>집사</b><span class="ver">v1.92</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -3201,6 +3201,8 @@
   var CAL = { y: 0, m: 0, data: {}, sel: '', busy: {} };
   function gridOf(y, m) { var f = y + '-' + ('0' + m).slice(-2) + '-01', s = addD(f, -dow(f)); var last = addD(addD(f, 32).slice(0, 8) + '01', -1); var n = Math.ceil((Math.round((dOf(last) - dOf(s)) / 864e5) + 1) / 7); return { s: s, e: addD(s, n * 7 - 1), weeks: n }; }
   function calKey(y, m) { return y + '-' + m; }
+  /* v1.92 고친 뒤 달력을 비우지 않는다(사용자 「옮기고 1~2초 있으면 화면이 모두 사라졌다 다시 나타나」) — 받아 둔 달은 「오래됨」 표시만 하고, 새 답이 오면 그때 바꿔 그린다 */
+  function calStale() { Object.keys(CAL.data).forEach(function (k) { if (CAL.data[k]) CAL.data[k].at = 0; }); }
   function calLoad(force) {
     if (!key || !CAL.y) return;
     var k = calKey(CAL.y, CAL.m), g = gridOf(CAL.y, CAL.m);
@@ -3306,12 +3308,17 @@
   }
   function balHide() { clearTimeout(balT); if (bal) bal.classList.remove('show'); }
   document.addEventListener('mouseover', function (e) {
-    if (!matchMedia('(hover:hover)').matches) return;
+    if (!matchMedia('(hover:hover)').matches || Date.now() < balQuiet) return;
     var c = e.target.closest && e.target.closest('.wcal .cd'); if (!c) { balHide(); return; }
     if (bal && bal.dataset.d === c.dataset.d && bal.classList.contains('show')) return;
     clearTimeout(balT); balT = setTimeout(function () { balShow(c); bal.dataset.d = c.dataset.d; }, 220);
   });
   document.addEventListener('scroll', balHide, true);
+  /* v1.92 끄는 동안과 놓은 뒤 1.5초는 날짜 풍선을 띄우지 않는다(놓자마자 「일정 없음」 풍선이 뜨던 것) */
+  var balQuiet = 0;
+  document.addEventListener('dragstart', function () { balQuiet = Date.now() + 600000; balHide(); }, true);
+  document.addEventListener('dragend', function () { balQuiet = Date.now() + 1500; balHide(); }, true);
+  document.addEventListener('drop', function () { balQuiet = Date.now() + 1500; balHide(); }, true);
 
   /* 큰 달력 — 채팅 자리(휴대폰은 화면 전체)에서 보고 고치기 */
   var calOn = false;
@@ -3362,19 +3369,19 @@
     p.innerHTML = h; var ef = p.querySelector('form[data-edit] [name=title]'); if (ef) { ef.focus(); ef.select(); ef.closest('form').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } $('evPaste').value = keepPaste; $('evParsed').innerHTML = keepParsed; if (oAdd || keepPaste || keepParsed) $('dAdd').open = true; if (oAnn) $('dAnn').open = true;   /* v1.16 넣기 칸은 접어 두고 「＋」를 눌렀을 때만 */
     $('annL').innerHTML = ((D && D.anniv) || []).map(function (a) { return '<div class="ar"><span>🎂 ' + esc(a.name) + ' · ' + (a.lunar ? '음 ' : '') + a.m + '.' + a.d + ' ' + esc(a.kind) + '</span><button type="button" data-ann="' + esc(a.id) + '">지우기</button></div>'; }).join('') || '<div class="empty">아직 없어요</div>';
   }
-  function calPost(b, msg) { ddNote('post ' + b.op + ' ' + (b.date || '')); return api('cal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function (j) { ddNote('post ok'); ddFlush('post'); if (msg) toast(msg); CAL.fresh = Date.now(); CAL.busy = {}; CAL.data = {}; calLoad(true); almLoad(); return j; }).catch(function (e) { ddNote('post err ' + String(e && e.message || e).slice(0, 120)); ddFlush('err'); toast(e.message); throw e; }); }
+  function calPost(b, msg) { ddNote('post ' + b.op + ' ' + (b.date || '')); return api('cal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function (j) { ddNote('post ok'); ddFlush('post'); if (msg) toast(msg); CAL.fresh = Date.now(); CAL.busy = {}; calStale(); calLoad(true); almLoad(); return j; }).catch(function (e) { ddNote('post err ' + String(e && e.message || e).slice(0, 120)); ddFlush('err'); toast(e.message); throw e; }); }
   function formObj(f) { var o = {}; Array.prototype.forEach.call(f.elements, function (el) { if (el.name) o[el.name] = el.type === 'checkbox' ? el.checked : el.value.trim(); }); return o; }
   $('bcDay').addEventListener('submit', function (e) {
     e.preventDefault(); var f = e.target, o = formObj(f);
     if (f.id === 'evAdd') { if (!o.title) return; calPost({ op: 'add', title: o.title, date: o.date, start: o.start, end: o.end, loc: o.loc }, '넣었어요 — ' + o.title).then(function () { f.reset(); }); }
     else if (f.dataset.edit) { calPost({ op: 'edit', id: f.dataset.edit, cal: f.dataset.ecal, title: o.title, date: o.date, start: o.start, end: o.end, loc: o.loc }, '고쳤어요').then(function () { dayEdit = ''; }); }
     else if (f.id === 'annAdd') { var mm = /^(\d{1,2})\D+(\d{1,2})$/.exec(o.md || ''); if (!mm) { toast('월.일로 적어 주세요 (예: 3.15)'); return; }
-      api('anniv', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'add', name: o.name, m: +mm[1], d: +mm[2], lunar: o.lunar, kind: o.kind }) }).then(function () { toast('더했어요'); CAL.data = {}; calLoad(true); }).catch(function (e2) { toast(e2.message); }); }
+      api('anniv', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'add', name: o.name, m: +mm[1], d: +mm[2], lunar: o.lunar, kind: o.kind }) }).then(function () { toast('더했어요'); calStale(); calLoad(true); }).catch(function (e2) { toast(e2.message); }); }
     else if (f.classList.contains('prf')) { calPost({ op: 'add', title: o.title, date: o.date, endDate: o.endDate, start: o.start, end: o.end, loc: o.loc }, '넣었어요 — ' + o.title).then(function () { f.remove(); }); }
   });
   $('bcDay').addEventListener('click', function (e) {
     var b = e.target.closest('[data-ev],[data-ann]'); if (!b) return;
-    if (b.dataset.ann) { if (!confirm2('지울까요?')) return; api('anniv', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'del', id: b.dataset.ann }) }).then(function () { CAL.data = {}; calLoad(true); }); return; }
+    if (b.dataset.ann) { if (!confirm2('지울까요?')) return; api('anniv', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'del', id: b.dataset.ann }) }).then(function () { calStale(); calLoad(true); }); return; }
     var a = b.dataset.ev;
     if (a === 'edit') { dayEdit = b.dataset.id; $('bcDay').dataset.sig = ''; dayDraw(); }
     else if (a === 'cancel') { dayEdit = ''; $('bcDay').dataset.sig = ''; dayDraw(); }
@@ -3414,7 +3421,7 @@
   /* v1.90 달력 끌기 진단(사용자 2026-12-12 「달력 드래그앤드랍 여전히 안되네」 — PC 마우스) — 달력에서 누르고 끌고 놓은 차례를 관문 cal/diag에 남긴다(일정 제목은 안 보냄, 한 번 열 때 15번까지) */
   var ddLog = [], ddSent = 0, ddT = 0, ddOver = 0, ddLastO = '';
   function ddNote(x) { ddLog.push(Math.round(performance.now()) + ' ' + x); if (ddLog.length > 40) ddLog.shift(); }
-  function ddFlush(why) { clearTimeout(ddT); if (ddSent >= 15 || !ddLog.length || !key) return; ddSent++; var b = { v: 'v1.91', why: why, ua: navigator.userAgent.slice(0, 160), w: innerWidth, log: ddLog.splice(0) }; api('cal/diag', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).catch(function () {}); }
+  function ddFlush(why) { clearTimeout(ddT); if (ddSent >= 15 || !ddLog.length || !key) return; ddSent++; var b = { v: 'v1.92', why: why, ua: navigator.userAgent.slice(0, 160), w: innerWidth, log: ddLog.splice(0) }; api('cal/diag', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).catch(function () {}); }
   function ddWhat(t) { if (!t || !t.closest) return '?'; var e = t.closest('.ev'), c = t.closest('#bcGrid .cd,#sideCal .cd'); return (t.closest('#calv') ? 'big' : t.closest('#sideCal') ? 'side' : 'other') + ' ' + t.tagName.toLowerCase() + '.' + String(t.className || '').slice(0, 30) + (e ? ' ev[' + (e.getAttribute('draggable') || '-') + (e.dataset.eid ? ',eid' : '') + (e.dataset.mid ? ',mid' : '') + ']' : '') + (c ? ' cd=' + c.dataset.d : ''); }
   function ddIn(e) { return e.target && e.target.closest && e.target.closest('#calv,#sideCal'); }
   document.addEventListener('mousedown', function (e) { if (!ddIn(e)) return; ddOver = 0; ddLastO = ''; ddNote('down b' + e.button + ' ' + ddWhat(e.target) + (e.defaultPrevented ? ' PREVENTED' : '')); }, true);
@@ -3436,7 +3443,7 @@
     var e = cvEv(id); if (!cvGuests(e)) return; if (e && e.s.slice(0, 10) === d) return;
     if (e) { var n = Math.round((Date.parse(d) - Date.parse(e.s.slice(0, 10))) / 864e5); e.s = addD(e.s.slice(0, 10), n) + e.s.slice(10); if (e.e) e.e = addD(e.e.slice(0, 10), n) + e.e.slice(10); calSig.big = calSig.side = ''; calDraw(); }   /* v1.85 놓자마자 그 날로 보이게 */
     toast(cvMD(d) + '로 옮기는 중…');
-    return calPost({ op: 'move', id: id, cal: cal, date: d }, cvMD(d) + '로 옮겼어요').catch(function () { CAL.data = {}; calLoad(true); });
+    return calPost({ op: 'move', id: id, cal: cal, date: d }, cvMD(d) + '로 옮겼어요').catch(function () { calStale(); calLoad(true); });
   }
   function cvPaste(c, d) { return calPost({ op: 'copy', id: c.id, cal: c.cal, date: d }, cvMD(d) + '에 붙여 넣었어요'); }
   function cvHide() { $('cvMenu').hidden = true; }
@@ -3551,7 +3558,7 @@
   /* 포스트잇 메모 — 문지기 D1 ↔ 노션 「집사 메모」 */
   var MEMO = { list: [], notion: false, err: '', sig: '' };
   function memoLoad() { if (!key) return; return api('memo').then(function (j) { MEMO.list = j.memos || []; MEMO.notion = !!j.notion; MEMO.err = j.err || ''; memoDraw(); }).catch(function () {}); }
-  function memoPost(b, msg) { return api('memo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function () { if (msg) toast(msg); memoLoad(); CAL.data = {}; calLoad(true); }).catch(function (e) { toast(e.message); }); }
+  function memoPost(b, msg) { return api('memo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function () { if (msg) toast(msg); memoLoad(); calStale(); calLoad(true); }).catch(function (e) { toast(e.message); }); }
   var ROT = [-1.6, 1.2, -.6, 1.8, -1.1, .7];
   function memoHtml(big) {
     var L = MEMO.list;
