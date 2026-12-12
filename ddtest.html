@@ -9,6 +9,7 @@ var ev=[{id:'e1',cal:'p',kind:'cal',ro:false,title:'시험 일정',allDay:false,
 window.fetch=function(u,o){u=String(u);if(u.indexOf('kt-gate')<0)return of.apply(this,arguments);
  var p=u.replace(/^.*\/mini\//,''),m=(o&&o.method)||'GET';window.__calls.push(m+' '+p+(o&&o.body&&typeof o.body==='string'?' '+o.body.slice(0,200):''));
  var j={ok:true};
+ if(/^cal\/diag/.test(p)){var d=document.getElementById('__diag')||document.body.appendChild(Object.assign(document.createElement('pre'),{id:'__diag',style:'position:fixed;left:0;bottom:0;z-index:99999;background:#fff;color:#000;font-size:10px;max-height:40vh;overflow:auto;width:50vw;margin:0'}));d.textContent+=o.body+'\n';}
  if(/^cal\?/.test(p))j={setup:true,cals:[{id:'p',name:'나',color:'#4285f4',primary:true,kind:'cal',ro:false}],events:ev};
  else if(/^pull/.test(p))j={ok:true,msgs:[],last:0};
  else if(/^memo/.test(p))j={ok:true,memos:[],items:[]};
@@ -1306,7 +1307,7 @@ try{localStorage.setItem('ddtest.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY1
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.88 시험판</span></h1>
+    <h1><b>집사</b><span class="ver">v1.89 시험판</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -3373,7 +3374,7 @@ try{localStorage.setItem('ddtest.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY1
     p.innerHTML = h; var ef = p.querySelector('form[data-edit] [name=title]'); if (ef) { ef.focus(); ef.select(); ef.closest('form').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } $('evPaste').value = keepPaste; $('evParsed').innerHTML = keepParsed; if (oAdd || keepPaste || keepParsed) $('dAdd').open = true; if (oAnn) $('dAnn').open = true;   /* v1.16 넣기 칸은 접어 두고 「＋」를 눌렀을 때만 */
     $('annL').innerHTML = ((D && D.anniv) || []).map(function (a) { return '<div class="ar"><span>🎂 ' + esc(a.name) + ' · ' + (a.lunar ? '음 ' : '') + a.m + '.' + a.d + ' ' + esc(a.kind) + '</span><button type="button" data-ann="' + esc(a.id) + '">지우기</button></div>'; }).join('') || '<div class="empty">아직 없어요</div>';
   }
-  function calPost(b, msg) { return api('cal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function (j) { if (msg) toast(msg); CAL.fresh = Date.now(); CAL.busy = {}; CAL.data = {}; calLoad(true); almLoad(); return j; }).catch(function (e) { toast(e.message); throw e; }); }
+  function calPost(b, msg) { ddNote('post ' + b.op + ' ' + (b.date || '')); return api('cal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function (j) { ddNote('post ok'); ddFlush('post'); if (msg) toast(msg); CAL.fresh = Date.now(); CAL.busy = {}; CAL.data = {}; calLoad(true); almLoad(); return j; }).catch(function (e) { ddNote('post err ' + String(e && e.message || e).slice(0, 120)); ddFlush('err'); toast(e.message); throw e; }); }
   function formObj(f) { var o = {}; Array.prototype.forEach.call(f.elements, function (el) { if (el.name) o[el.name] = el.type === 'checkbox' ? el.checked : el.value.trim(); }); return o; }
   $('bcDay').addEventListener('submit', function (e) {
     e.preventDefault(); var f = e.target, o = formObj(f);
@@ -3413,6 +3414,18 @@ try{localStorage.setItem('ddtest.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY1
     else if (e.ctrlKey || e.altKey) cvPaste({ id: g.id, cal: g.cal }, c.dataset.d);   /* v1.82 Ctrl 끌기 = 복사 */
     else cvMoveTo(g.id, g.cal, c.dataset.d);
   }, true);
+  /* v1.89 달력 끌기 진단(사용자 2026-12-12 「달력 드래그앤드랍 여전히 안되네」 — PC 마우스) — 달력에서 누르고 끌고 놓은 차례를 관문 cal/diag에 남긴다(일정 제목은 안 보냄, 한 번 열 때 15번까지) */
+  var ddLog = [], ddSent = 0, ddT = 0, ddOver = 0;
+  function ddNote(x) { ddLog.push(Math.round(performance.now()) + ' ' + x); if (ddLog.length > 40) ddLog.shift(); }
+  function ddFlush(why) { clearTimeout(ddT); if (ddSent >= 15 || !ddLog.length || !key) return; ddSent++; var b = { v: 'v1.89', why: why, ua: navigator.userAgent.slice(0, 160), w: innerWidth, log: ddLog.splice(0) }; api('cal/diag', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).catch(function () {}); }
+  function ddWhat(t) { if (!t || !t.closest) return '?'; var e = t.closest('.ev'), c = t.closest('#bcGrid .cd,#sideCal .cd'); return (t.closest('#calv') ? 'big' : t.closest('#sideCal') ? 'side' : 'other') + ' ' + t.tagName.toLowerCase() + '.' + String(t.className || '').slice(0, 30) + (e ? ' ev[' + (e.getAttribute('draggable') || '-') + (e.dataset.eid ? ',eid' : '') + (e.dataset.mid ? ',mid' : '') + ']' : '') + (c ? ' cd=' + c.dataset.d : ''); }
+  function ddIn(e) { return e.target && e.target.closest && e.target.closest('#calv,#sideCal'); }
+  document.addEventListener('mousedown', function (e) { if (!ddIn(e)) return; ddOver = 0; ddNote('down b' + e.button + ' ' + ddWhat(e.target) + (e.defaultPrevented ? ' PREVENTED' : '')); }, true);
+  document.addEventListener('mouseup', function (e) { if (!ddIn(e)) return; ddNote('up ' + ddWhat(e.target)); clearTimeout(ddT); ddT = setTimeout(function () { ddFlush('up'); }, 1500); }, true);
+  document.addEventListener('dragstart', function (e) { if (!ddIn(e)) return; ddNote('dragstart ' + ddWhat(e.target) + ' set=' + !!dragEv); }, false);
+  document.addEventListener('dragover', function (e) { if (!dragEv || ddOver > 3) return; ddOver++; ddNote('over ' + ddWhat(e.target) + ' cell=' + (cvCellAt(e) ? cvCellAt(e).dataset.d : 'none') + ' prev=' + e.defaultPrevented); }, false);
+  document.addEventListener('drop', function (e) { ddNote('drop ' + ddWhat(e.target) + ' cell=' + (cvCellAt(e) ? cvCellAt(e).dataset.d : 'none')); }, true);
+  document.addEventListener('dragend', function (e) { if (!ddLog.length) return; ddNote('dragend effect=' + (e.dataTransfer ? e.dataTransfer.dropEffect : '?')); clearTimeout(ddT); ddT = setTimeout(function () { ddFlush('end'); }, 2500); });
   document.addEventListener('dragend', function () { dragEv = null; Array.prototype.forEach.call(document.querySelectorAll('#bcGrid .cd.drop,#sideCal .cd.drop'), function (x) { x.classList.remove('drop'); }); });
 
 
