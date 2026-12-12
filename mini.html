@@ -1122,13 +1122,22 @@
   /* v1.60 사용자 2026-12-12 「집사 채팅도 듀엣처럼 예/아니오 버튼으로」 — 답 필요 말풍선 밑에 예·아니오, 누르면 주인 말로 집사에게. 답한 뒤에는 숨김 */
   .kya button.go{background:var(--kc);color:#fff}
   .m.pc.k.ks .kya{display:none}
+  /* v1.61 새 판 알림(사용자 2026-12-12 「밑그림처럼 새판 나오면 위에 팝업으로 알려줘」) — 밑그림 v4.01 #nvBar와 같은 먹색 알약 */
+  #nvBar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translateX(-50%);z-index:9999;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;box-sizing:border-box;max-width:calc(100vw - 24px);padding:8px 8px 8px 16px;border-radius:14px;background:#201e1d;color:#fff;font:600 13px/1.45 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.01em;box-shadow:0 10px 28px rgba(32,30,29,.28)}
+  #nvBar[hidden]{display:none}
+  #nvBar b{font-weight:800}
+  #nvBar button{font:inherit;font-size:12.5px;border:0;border-radius:999px;padding:6px 13px;cursor:pointer}
+  #nvGo{background:#fff;color:#201e1d}
+  #nvLater{background:transparent;color:rgba(255,255,255,.72)}
+  #nvBar .nvm{flex-basis:100%;font-size:12px;font-weight:500;color:rgba(255,255,255,.82)}
+  #nvBar .nvm:empty{display:none}
 </style>
 </head>
 <body>
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.60</span></h1>
+    <h1><b>집사</b><span class="ver">v1.61</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -2827,6 +2836,43 @@
 
   function start() { $('foot').style.display = ''; list.innerHTML = ''; seen = {}; last = 0; lastMe = 0; firstLoad = true; recent = []; poll(); trayLoad(); portLoad(); calStart(); sideFiles(); }
   if (key) start(); else gate();
+})();
+</script>
+<script>
+/* v1.61 새 판 알림 — 업데이트 전에 열어 둔 창은 옛 판 그대로라 새 기능이 안 나온다(사용자 12-12 PC 경고 표시).
+   창으로 돌아올 때(5분 넘게 안 물었으면)와 30분마다 이 화면 파일을 새로 받아(cache reload — 받은 새 판이 브라우저에 남아 새로 고침이 그걸 쓴다)
+   머리줄 판 번호만 맞춰 본다. 다르면 맨 위에 「새 판이 나왔어요 [새로 고침] [나중에]」. [나중에]는 2시간 동안 같은 판을 다시 묻지 않는다. 쓰던 글이 있으면 새로 고침을 막는다 */
+(function () {
+  var NV = { t: Date.now(), shown: '', later: 0, busy: false };
+  function cur() { var e = document.querySelector('h1 .ver'); return e ? e.textContent.trim() : ''; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function check() {
+    if (NV.busy || document.hidden) return;
+    NV.busy = true; NV.t = Date.now();
+    fetch(location.pathname, { cache: 'reload' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (h) {
+      var m = /<span class="ver">(v\d+\.\d+)<\/span>/.exec(h || ''), v = m ? m[1] : '', now = cur(), bar = document.getElementById('nvBar');
+      if (v && now && v !== now && !(bar && !bar.hidden) && (v !== NV.shown || Date.now() - NV.later > 2 * 3600e3)) show(v, now);
+    }).catch(function () {}).then(function () { NV.busy = false; });
+  }
+  function show(v, now) {
+    NV.shown = v;
+    var bar = document.getElementById('nvBar');
+    if (!bar) { bar = document.createElement('div'); bar.id = 'nvBar'; bar.setAttribute('role', 'status'); document.body.appendChild(bar); }
+    bar.innerHTML = '<span class="nvt">새 판(<b>' + esc(v) + '</b>)이 나왔어요 · 지금 화면은 ' + esc(now) + '</span><button type="button" id="nvGo">새로 고침</button><button type="button" id="nvLater">나중에</button><span class="nvm" id="nvMsg"></span>';
+    bar.hidden = false;
+  }
+  function go() {
+    var t = document.getElementById('txt');
+    if (t && t.value.trim()) { var m = document.getElementById('nvMsg'); if (m) m.textContent = '쓰던 글을 보낸 뒤 눌러 주세요. 글이 지워지지 않게요.'; return; }
+    if (window.JibsaApp && window.JibsaApp.reload) window.JibsaApp.reload(); else location.reload();
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('#nvGo, #nvLater') : null; if (!b) return;
+    if (b.id === 'nvGo') { go(); return; }
+    NV.later = Date.now(); var bar = document.getElementById('nvBar'); if (bar) bar.hidden = true;
+  });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - NV.t >= 5 * 60e3) check(); });
+  setInterval(function () { if (Date.now() - NV.t >= 30 * 60e3) check(); }, 60e3);
 })();
 </script>
 </body>
