@@ -433,6 +433,8 @@
   .quick button.gmb{border-color:rgba(177,140,255,.55);background:rgba(177,140,255,.10);color:#dccbff}
   .quick button.gmb.on{background:#b18cff;border-color:#b18cff;color:#16072e;font-weight:700}
   .pmenu button.gmon{outline:2px solid #b18cff;outline-offset:-2px}
+  .quick button.gmb.on.gbm{background:#7fd1c7;border-color:#7fd1c7;color:#05201c}   /* v1.88 둘 다 켜짐은 청록 */
+  #foot.gbon textarea{border-color:#7fd1c7!important;box-shadow:0 0 0 1px rgba(127,209,199,.45)}
   #foot.gmon textarea{border-color:#b18cff!important;box-shadow:0 0 0 1px rgba(177,140,255,.45)}
   .qmore{position:absolute;right:10px;bottom:calc(100% + 8px);display:flex;flex-direction:column;min-width:170px;padding:6px;border-radius:14px;background:rgba(12,16,23,.97);border:1px solid rgba(79,172,254,.3);box-shadow:0 14px 40px rgba(0,0,0,.6);animation:rise .2s both;z-index:31}
   .qmore button{border:0;background:none;color:#dbe4ef;text-align:left;padding:9px 12px;border-radius:9px;font:inherit;font-size:13.5px;cursor:pointer}
@@ -1288,7 +1290,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.87</span></h1>
+    <h1><b>집사</b><span class="ver">v1.88</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1319,6 +1321,8 @@
       <button type="button" data-p="wpc"><b>🏢</b>회사PC</button>
       <button type="button" data-p="box"><b>📥</b>광</button>
       <button type="button" data-p="gm"><b>✦</b>제미나이</button>
+      <button type="button" data-p="gb"><b>⇄</b>둘 다 물어봐</button>
+      <button type="button" data-p="rb"><b>↯</b>반박해 봐</button>
     </div>
     <div class="recbar" id="recbar" hidden><i></i><span id="recT">녹음 중 0:00</span><button type="button" id="recEnd">끝내고 첨부</button><button type="button" id="recNo" class="no">취소</button></div>
     <div class="krp" id="krp" hidden><div class="krpt"><b id="krpN"></b><span id="krpS"></span></div><button type="button" id="krpX" aria-label="답장 취소">✕</button></div>
@@ -1903,7 +1907,9 @@
   plus.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return; plusOff();
     var w = b.dataset.p;
-    if (w === 'gm') { gmSet(!gmOn); return; }   /* v1.86 휴대폰은 빠른 단추 줄이 없어 + 메뉴에서 켬 */
+    if (w === 'gm') { gmSet(!gmOn); return; }
+    if (w === 'gb') { gbSet(!gbOn); return; }   /* v1.88 */
+    if (w === 'rb') { rbGo(); return; }   /* v1.86 휴대폰은 빠른 단추 줄이 없어 + 메뉴에서 켬 */
     if (w === 'cam') $('cam').click(); else if (w === 'file') $('file').click(); else if (w === 'rec') recStart(); else if (w === 'card') cardShot(); else if (w === 'tray') trayOpen(); else if (w === 'web') openWeb(''); else if (w === 'mpc') mpcOpen(); else if (w === 'hpc') hpcOpen(); else if (w === 'wpc') wpcOpen(); else if (w === 'box') boxOpen();
   });
   /* v1.23 미니PC 원격(크롬 원격 데스크톱) — 기기 주소는 공개 저장소에 적지 않고 이 브라우저에만 기억(처음엔 기기 목록 화면) */
@@ -2750,8 +2756,19 @@
   /* v1.86 제미나이 단추(사용자 2026-12-12 「제미나이 버튼을 만들어야 겠다. 매번 @제미나이 치기 번거롭네」) — 켜 두면 보내는 말 앞에 「@제미나이」를 붙임. 사진만 보내면 「이 사진 어때?」로 물음 */
   var gmOn = false; try { gmOn = localStorage.getItem('mini.gm') === '1'; } catch (_) {}
   var GMRX = /@\s*제미나이|둘\s*다\s*물어|^\s*반박해\s*봐/;
+  /* v1.88 「둘 다 물어봐」「반박해 봐」도 단추로(사용자 2026-12-12 「그것도 버튼으로 만들어봐」) — 둘 다 = 켜 두면 보내는 말 앞에 「둘 다 물어봐」(제미나이 단추와 둘 중 하나만 켜짐) · 반박 = 누르면 바로 「반박해 봐」(쓴 말이 있으면 뒤에 붙임) */
+  var gbOn = false; try { gbOn = localStorage.getItem('mini.gm') === '2'; } catch (_) {}
+  function gmSave() { try { localStorage.setItem('mini.gm', gmOn ? '1' : gbOn ? '2' : '0'); } catch (_) {} }
+  function gbSet(v) {
+    gbOn = !!v; if (gbOn) { gmOn = false; qArm = null; } gmSave();
+    qDraw(); toast(gbOn ? '집사와 제미나이 둘 다에게 물어요 — 다시 누르면 집사만' : '다시 집사에게만 보내요'); txt.focus();
+  }
+  function rbGo() {
+    if (busy) return;
+    var t = txt.value.trim(); qArm = null; txt.value = '반박해 봐' + (t ? ' ' + t : ''); send();
+  }
   function gmSet(v) {
-    gmOn = !!v; try { localStorage.setItem('mini.gm', gmOn ? '1' : '0'); } catch (_) {}
+    gmOn = !!v; if (gmOn) gbOn = false; gmSave();
     if (gmOn) qArm = null;
     qDraw(); toast(gmOn ? '제미나이에게 물어요 (사진도 봐요) — 다시 누르면 집사로' : '다시 집사에게 보내요'); txt.focus();
   }
@@ -2762,11 +2779,14 @@
     if (tot >= 10) QORD.sort(function (a, b) { return (qCnt[b.q[0]] || 0) - (qCnt[a.q[0]] || 0) || a.i - b.i; });
   })();
   function qDraw() {
-    $('quick').innerHTML = '<button type="button" class="gmb' + (gmOn ? ' on' : '') + '" data-q="__gm" title="켜 두면 제미나이에게 물어요">✦ 제미나이</button>' + QORD.slice(0, QMAIN).map(function (o) { return '<button type="button" data-q="' + esc(o.q[0]) + '"' + (qArm && qArm[0] === o.q[0] ? ' class="on"' : '') + '>' + esc(o.q[0]) + '</button>'; }).join('')
+    $('quick').innerHTML = '<button type="button" class="gmb' + (gmOn ? ' on' : '') + '" data-q="__gm" title="켜 두면 제미나이에게 물어요">✦ 제미나이</button>'
+      + '<button type="button" class="gmb' + (gbOn ? ' on gbm' : '') + '" data-q="__gb" title="켜 두면 집사와 제미나이 둘 다에게 물어요">⇄ 둘 다</button>'
+      + '<button type="button" class="gmb" data-q="__rb" title="집사의 마지막 답에 제미나이가 한 번 반박해요">↯ 반박</button>' + QORD.slice(0, QMAIN).map(function (o) { return '<button type="button" data-q="' + esc(o.q[0]) + '"' + (qArm && qArm[0] === o.q[0] ? ' class="on"' : '') + '>' + esc(o.q[0]) + '</button>'; }).join('')
       + '<button type="button" class="mo" data-q="__more">더보기 ▾</button>';
     $('qmore').innerHTML = QORD.slice(QMAIN).map(function (o) { return '<button type="button" data-q="' + esc(o.q[0]) + '">' + esc(o.q[0]) + '</button>'; }).join('');
-    txt.placeholder = qArm ? '[' + qArm[0] + '] ' + (qArm[2] || '그대로 보내기') : gmOn ? '제미나이에게 물어볼 말 (사진도 봐요)' : '집사에게 맡길 일';
+    txt.placeholder = qArm ? '[' + qArm[0] + '] ' + (qArm[2] || '그대로 보내기') : gmOn ? '제미나이에게 물어볼 말 (사진도 봐요)' : gbOn ? '집사와 제미나이 둘 다에게 물어볼 말' : '집사에게 맡길 일';
     $('foot').classList.toggle('gmon', gmOn && !qArm); var pg = document.querySelector('#plus [data-p="gm"]'); if (pg) pg.classList.toggle('gmon', gmOn);
+    $('foot').classList.toggle('gbon', gbOn && !qArm); var pb = document.querySelector('#plus [data-p="gb"]'); if (pb) pb.classList.toggle('gmon', gbOn);
   }
   function qFind(n) { for (var i = 0; i < QB.length; i++) if (QB[i][0] === n) return QB[i]; return null; }
   function qCount(n) { qCnt[n] = (qCnt[n] || 0) + 1; try { localStorage.setItem('mini.qcnt', JSON.stringify(qCnt)); } catch (_) {} }
@@ -2786,6 +2806,8 @@
   $('quick').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     if (b.dataset.q === '__gm') { gmSet(!gmOn); return; }
+    if (b.dataset.q === '__gb') { gbSet(!gbOn); return; }
+    if (b.dataset.q === '__rb') { rbGo(); return; }
     if (b.dataset.q === '__more') { var m = $('qmore'), fr = $('foot').getBoundingClientRect(), br = b.getBoundingClientRect(); m.hidden = !m.hidden; if (!m.hidden) { var w = m.offsetWidth, x = Math.max(8, Math.min(br.right - fr.left - w, fr.width - w - 8)); m.style.left = x + 'px'; m.style.right = 'auto'; } return; }
     qPress(b.dataset.q);
   });
@@ -2804,6 +2826,7 @@
       if (!body && !files.length && qArm[0] !== '주간보고') { toast(qArm[2] || '내용을 넣어 주세요'); return; }
       qCount(qArm[0]); body = qBody(qArm, body); qArm = null; qDraw();
     } else if (gmOn && !/^[\[\/]/.test(body) && (body || files.length) && !GMRX.test(body)) body = '@제미나이 ' + (body || '이 사진 어때?');   /* v1.86 */
+    else if (gbOn && !qArm && !/^[\[\/]/.test(body) && (body || files.length) && !GMRX.test(body)) body = '둘 다 물어봐 ' + (body || '이 사진 어때?');   /* v1.88 */
     if (!body && !files.length) return;
     if (qReply && !body) { toast('답장할 말을 써 주세요'); return; }
     busy = true; bGo.disabled = true;
