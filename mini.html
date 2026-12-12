@@ -1282,7 +1282,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.83</span></h1>
+    <h1><b>집사</b><span class="ver">v1.84</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -3453,7 +3453,10 @@
     else if (k === 'v' && CVCLIP) { var d = CVHOV.d || (cvEv(CVHOV.id || '') || { s: '' }).s.slice(0, 10); if (!d) return; e.preventDefault(); cvPaste(CVCLIP, d); }
   });
   /* 시계 메뉴 */
-  function clkPush(at, name) { alSnooze.push({ at: at, a: { t: new Date(at + 9 * 3600e3).toISOString().slice(11, 16), name: name, loc: '이 화면이 켜져 있을 때 울려요', end: '' } }); }
+  /* v1.84 사용자 「폰으로도 받게 해」 — 알람·타이머를 문지기에도 맡겨 화면이 꺼져 있어도 폰으로 울린다(최대 1분 늦음) */
+  function clkLocal(at, name, tid) { if (alSnooze.some(function (s) { return s.a.tid && s.a.tid === tid; })) return; alSnooze.push({ at: at, a: { t: new Date(at + 9 * 3600e3).toISOString().slice(11, 16), name: name, loc: '폰으로도 울려요', end: '', tid: tid || '' } }); }
+  function clkPush(at, name) { return api('tmr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ act: 'add', at: at, nm: name }) }).then(function (j) { clkLocal(at, name, j.id); return true; }).catch(function (e) { clkLocal(at, name, ''); toast('폰 알림은 못 맞췄어요(' + e.message + ') — 이 화면에서만 울려요'); return false; }); }
+  function tmrLoad() { if (!key) return; api('tmr').then(function (j) { (j.list || []).forEach(function (x) { if (x.at > Date.now()) clkLocal(x.at, x.nm, x.id); }); }).catch(function () {}); }
   function clkMenu(x, y) {
     var now = Date.now(), nx = ALM.list.filter(function (a) { return a.at > now; })[0];
     var it = ['#시계', ['al', '⏰ 알람 맞추기'], ['t5', '⏱ 타이머 5분'], ['t10', '⏱ 타이머 10분'], ['t30', '⏱ 타이머 30분']];
@@ -3463,12 +3466,12 @@
   }
   $('cvMenu').addEventListener('click', function (ev) {
     var b = ev.target.closest('button[data-cv]'); if (!b || !(this._ctx || {}).clk) return; var a = b.dataset.cv, now = Date.now();
-    if (/^t\d+$/.test(a)) { var n = +a.slice(1); clkPush(now + n * 60000, '⏱ 타이머 ' + n + '분'); toast(n + '분 뒤에 울려요'); }
+    if (/^t\d+$/.test(a)) { var n = +a.slice(1); clkPush(now + n * 60000, '⏱ 타이머 ' + n + '분').then(function (ok) { if (ok) toast(n + '분 뒤에 울려요 (폰으로도)'); }); }
     else if (a === 'al') { var v = prompt('몇 시에 울릴까요? (예: 07:30, 오후 3시는 15:00)'); var m = /^\s*(\d{1,2})[:시 ]?\s*(\d{2})?\s*분?\s*$/.exec(v || ''); if (!m) { if (v) toast('시각을 07:30처럼 써 주세요'); return; }
       var hh = +m[1], mi = +(m[2] || 0); if (hh > 23 || mi > 59) { toast('시각을 07:30처럼 써 주세요'); return; }
       var at = Date.parse(todayK() + 'T' + ('0' + hh).slice(-2) + ':' + ('0' + mi).slice(-2) + ':00+09:00'); if (at <= now) at += 864e5;
-      clkPush(at, '⏰ 알람'); toast((new Date(at + 9 * 3600e3).toISOString().slice(0, 10) !== todayK() ? '내일 ' : '') + ('0' + hh).slice(-2) + ':' + ('0' + mi).slice(-2) + '에 울려요 (이 화면이 켜져 있을 때)'); }
-    else if (a === 'tx') { alSnooze = alSnooze.filter(function (s) { return !/^⏱|^⏰ 알람/.test(s.a.name); }); toast('맞춘 알람·타이머를 껐어요'); }
+      var lb = (new Date(at + 9 * 3600e3).toISOString().slice(0, 10) !== todayK() ? '내일 ' : '') + ('0' + hh).slice(-2) + ':' + ('0' + mi).slice(-2); clkPush(at, '⏰ 알람').then(function (ok) { if (ok) toast(lb + '에 울려요 (폰으로도)'); }); }
+    else if (a === 'tx') { alSnooze = alSnooze.filter(function (s) { return !/^⏱|^⏰ 알람/.test(s.a.name); }); api('tmr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ act: 'clear' }) }).then(function () { toast('맞춘 알람·타이머를 껐어요 (폰 것도)'); }).catch(function (e) { toast('화면 것은 껐는데 폰 것은 못 껐어요: ' + e.message); }); }
     else if (a === 'nx') { var nx = ALM.list.filter(function (x) { return x.at > now; })[0]; if (!nx) { toast('다음 일정이 없어요'); return; } var mins = Math.round((nx.at - now) / 60000); toast('「' + nx.name + '」까지 ' + (mins >= 60 ? Math.floor(mins / 60) + '시간 ' : '') + (mins % 60) + '분 남았어요'); }
     else if (a === 'br') { toast('브리핑을 불러와요…'); api('car').then(function (j) { if (j && j.audio) { try { var au = new Audio(j.audio); au.play(); toast('🔊 ' + (j.title || '브리핑')); return; } catch (_) {} } return api('brief').then(function (k) { toast('🔊 ' + (k.title || '브리핑')); say(k.text || ''); }); }).catch(function (er) { toast(er.message); }); }
   });
@@ -3636,7 +3639,7 @@
   });
   document.addEventListener('click', function (e) { if (!$('mMenu').hidden && !e.target.closest('#mMenu') && !e.target.closest('#bMore')) $('mMenu').hidden = true; });
   matchMedia('(min-width:700px)').addEventListener('change', function (q) { if (q.matches) { $('mMemo').hidden = true; $('mToday').hidden = true; } else if (calOn && TAB !== 'cal') { calOn = false; $('calv').hidden = true; } });
-  function calStart() { calToday(); memoLoad(); almLoad(); setInterval(function () { calLoad(true); memoLoad(); }, 300000); }
+  function calStart() { calToday(); memoLoad(); almLoad(); tmrLoad(); setInterval(function () { calLoad(true); memoLoad(); }, 300000); }
   /* v1.13 디지털 시계 · 일정 알림(시작 시각에 채팅 칸 전체 — 휴대폰 알림은 문지기가 따로) */
   var ALM = { list: [], at: 0 }, alFired = {}, alSnooze = [], alCur = null;
   try { alFired = JSON.parse(localStorage.getItem('mini.alarm') || '{}') || {}; } catch (_) { alFired = {}; }
