@@ -1244,6 +1244,28 @@
   #list .kday{align-self:center;margin:6px 0 2px;font-size:11.5px;color:var(--mut)}
   #list .kday span{display:inline-block;padding:3px 12px;border-radius:999px;background:rgba(127,127,127,.14)}
   html.t-notion #list .m.kk.sp-js,html.t-notion #list .m.kk.sp-cl{padding-left:46px;max-width:86%;width:auto}
+  /* v1.79 답장·프로필 고르기 */
+  #list .m.kk .kav{cursor:context-menu}
+  .krp{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:7px 10px;border-radius:10px;background:var(--panel,rgba(255,255,255,.06));border-left:3px solid #fee500;font-size:12.5px}
+  .krp .krpt{flex:1;min-width:0;display:flex;flex-direction:column}.krp .krpt b{font-size:12px}.krp .krpt span{color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .krp button{background:none;border:0;color:var(--dim);font-size:15px;cursor:pointer;padding:2px 6px}
+  #list .m.kk .kq{display:block;width:100%;text-align:left;margin:-2px 0 6px;padding:4px 8px;border:0;border-left:2px solid rgba(0,0,0,.35);border-radius:4px;background:rgba(0,0,0,.07);color:inherit;font:inherit;font-size:11.5px;line-height:1.4;cursor:pointer}
+  #list .m.kk .kq b{display:block;font-size:11px;opacity:.8}#list .m.kk .kq span{display:block;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+  #list .m.kk .krb{align-self:flex-end;margin-left:4px;padding:3px 9px;border-radius:12px;border:1px solid var(--line,rgba(127,127,127,.4));background:transparent;color:var(--dim);font-size:11px;cursor:pointer;white-space:nowrap}
+  #list .m.kfl .b{animation:kfl 1.4s ease}@keyframes kfl{0%,40%{box-shadow:0 0 0 3px #fee500}100%{box-shadow:0 0 0 0 transparent}}
+  .kmn{position:fixed;z-index:80;min-width:150px;padding:5px;border-radius:10px;background:#2b2f37;box-shadow:0 6px 24px rgba(0,0,0,.4)}.kmn[hidden]{display:none}
+  .kmn button{display:block;width:100%;text-align:left;padding:9px 12px;border:0;border-radius:7px;background:none;color:#e8ebf0;font-size:13.5px;cursor:pointer}.kmn button:hover{background:rgba(255,255,255,.08)}
+  .avp{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}.avp[hidden]{display:none}
+  .avp .avc{width:min(520px,94vw);max-height:86vh;overflow:auto;padding:14px;border-radius:14px;background:#22262e;color:#e8ebf0}
+  .avp .avh{display:flex;align-items:center;margin-bottom:10px}.avp .avh b{flex:1;font-size:15px}.avp .avx{background:none;border:0;color:#aab;font-size:17px;cursor:pointer}
+  .avp .avg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+  .avp .avo{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;border:2px solid transparent;border-radius:12px;background:rgba(255,255,255,.05);color:inherit;cursor:pointer}
+  .avp .avo.on{border-color:#fee500}.avp .avo:hover{background:rgba(255,255,255,.1)}
+  .avp .avi{width:60px;height:60px;border-radius:18px;overflow:hidden;display:block}.avp .avi svg,.avp .avi img{width:100%;height:100%;display:block;object-fit:cover}
+  .avp .avn{font-size:11px;color:#b8bfcc;text-align:center;line-height:1.3}
+  .avp .ava{display:flex;gap:8px;margin-top:12px}.avp .ava button{flex:1;padding:9px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:none;color:inherit;font-size:13px;cursor:pointer}
+  .avp .avt{margin-top:8px;font-size:11px;color:#8b93a1}
+  @media (hover:none){#list .m.kk .b{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}}
   @media (max-width:700px){#list .m.kk{max-width:92%}#list .m.kk .kav{width:34px;height:34px;border-radius:12px}#list .m.kk.sp-cl,#list .m.kk.sp-js{padding-left:41px}}
 </style>
 </head>
@@ -1251,7 +1273,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.78</span></h1>
+    <h1><b>집사</b><span class="ver">v1.79</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1283,6 +1305,7 @@
       <button type="button" data-p="box"><b>📥</b>광</button>
     </div>
     <div class="recbar" id="recbar" hidden><i></i><span id="recT">녹음 중 0:00</span><button type="button" id="recEnd">끝내고 첨부</button><button type="button" id="recNo" class="no">취소</button></div>
+    <div class="krp" id="krp" hidden><div class="krpt"><b id="krpN"></b><span id="krpS"></span></div><button type="button" id="krpX" aria-label="답장 취소">✕</button></div>
     <div class="qmore" id="qmore" hidden></div>
     <div class="quick" id="quick"></div>
     <div class="chips" id="chips"></div>
@@ -1617,7 +1640,63 @@
   var KK_CL = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" fill="#f6e3d6"/><g fill="#d97757"><rect x="3" y="4" width="10" height="5"/><rect x="1" y="6" width="2" height="2"/><rect x="13" y="6" width="2" height="2"/><rect x="4" y="9" width="1" height="2"/><rect x="6" y="9" width="1" height="2"/><rect x="9" y="9" width="1" height="2"/><rect x="11" y="9" width="1" height="2"/></g><g fill="#1f1f1f"><rect x="5" y="5" width="1" height="2"/><rect x="10" y="5" width="1" height="2"/></g></svg>';
   var KK_JS = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#dfe9f5"/><path d="M6 40c1-9 7-13 14-13s13 4 14 13z" fill="#2b2f3a"/><path d="M16 27h8l-4 9z" fill="#fff"/><path d="M14.5 29.5l5.5 2-5.5 2zM25.5 29.5l-5.5 2 5.5 2z" fill="#c0392b"/><circle cx="20" cy="31.5" r="1.3" fill="#a93226"/><circle cx="20" cy="17" r="9" fill="#f7d9c0"/><path d="M11 16c0-6 4-9 9-9s9 3 9 9c-2-3-5-4.5-9-4.5S13 13 11 16z" fill="#3b2f2a"/><circle cx="16.8" cy="17.5" r="1.1" fill="#2b2b2b"/><circle cx="23.2" cy="17.5" r="1.1" fill="#2b2b2b"/><path d="M17.5 21.2q2.5 1.8 5 0" stroke="#b5654a" stroke-width="1.1" fill="none" stroke-linecap="round"/><circle cx="14.8" cy="20" r="1.3" fill="#f4a9a0" opacity=".6"/><circle cx="25.2" cy="20" r="1.3" fill="#f4a9a0" opacity=".6"/></svg>';
   var KK_JS_IMG = '';   /* 고른 집사 그림이 생기면 주소를 넣는다 */
-  var KK_NM = { cl: '클로드', js: '집사' };
+  var KK_NM = { cl: '클로드', js: '집사', gm: '제미나이' };
+  /* v1.79 사용자 2026-12-12 「우클릭해서 프로필 사진 바꿀 수 있게」「프로필 여러 개 만들어 봐 클로드랑 집사랑 제미나이랑」
+     — 프로필을 오른쪽 클릭(폰은 길게 누르기)하면 시안 고르기 창. 시안 목록은 img/av/list.json(새 시안은 파일만 더하면 됨), 내 그림 올리기·클립보드 붙여넣기도. 고른 값은 문지기 /mini/avatar(모든 기기 같게) */
+  var KK_GM = '<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="kkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8bff"/><stop offset="1" stop-color="#9b6bff"/></linearGradient></defs><rect width="40" height="40" fill="#e8ecff"/><path d="M20 5c1.6 8.2 6.8 13.4 15 15-8.2 1.6-13.4 6.8-15 15-1.6-8.2-6.8-13.4-15-15 8.2-1.6 13.4-6.8 15-15z" fill="url(#kkg)"/></svg>';
+  var AVDEF = { cl: 'K0', js: 'B1', gm: 'G0' }, AVSEL = {}, AVLIST = null;
+  try { AVSEL = JSON.parse(localStorage.getItem('kkav') || '{}') || {}; } catch (_) {}
+  function avSrc(v) { return /^data:image\//.test(v) ? v : 'img/av/' + v + '.webp'; }
+  function avOne(v) { return v === 'K0' ? KK_CL : v === 'J0' ? KK_JS : v === 'G0' ? KK_GM : '<img src="' + esc(avSrc(v)) + '" alt="" loading="lazy">'; }
+  function avHtml(spk) { return avOne(AVSEL[spk] || AVDEF[spk] || 'K0'); }
+  function avApply() { Array.prototype.forEach.call(list.querySelectorAll('.m.khd'), function (n) { var a = n.querySelector('.kav'); if (a) a.innerHTML = avHtml(n.dataset.spk); }); }
+  function avLoad() { if (!key) return; api('avatar').then(function (j) { AVSEL = j.av || {}; try { localStorage.setItem('kkav', JSON.stringify(AVSEL)); } catch (_) {} avApply(); }).catch(function () {}); }
+  function avSet(spk, v) {
+    AVSEL[spk] = v; try { localStorage.setItem('kkav', JSON.stringify(AVSEL)); } catch (_) {} avApply(); avDraw();
+    api('avatar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ who: spk, v: v }) }).then(function () { toast(KK_NM[spk] + ' 프로필을 바꿨어요'); }).catch(function (e) { if (e.message !== 'key') toast(e.message); });
+  }
+  var avBox = null, avSpk = '';
+  function avDraw() {
+    if (!avBox || avBox.hidden) return; var L = (AVLIST && AVLIST[avSpk]) || [], cur = AVSEL[avSpk] || AVDEF[avSpk];
+    avBox.querySelector('.avg').innerHTML = L.map(function (o) { return '<button type="button" class="avo' + (o.id === cur ? ' on' : '') + '" data-av="' + esc(o.id) + '"><span class="avi">' + avOne(o.id) + '</span><span class="avn">' + esc(o.id + ' ' + (o.nm || '')) + '</span></button>'; }).join('') +
+      (/^data:/.test(cur) ? '<button type="button" class="avo on"><span class="avi">' + avOne(cur) + '</span><span class="avn">내 그림</span></button>' : '');
+  }
+  function avPick(spk) {
+    if (!KK_NM[spk]) return; avSpk = spk;
+    if (!avBox) {
+      avBox = document.createElement('div'); avBox.className = 'avp'; avBox.hidden = true;
+      avBox.innerHTML = '<div class="avc"><div class="avh"><b></b><button type="button" class="avx" aria-label="닫기">✕</button></div><div class="avg"></div><div class="ava"><button type="button" data-avup="file">내 그림 올리기</button><button type="button" data-avup="clip">클립보드 그림 붙이기</button><input type="file" accept="image/*" hidden></div><div class="avt">시안이 새로 생기면 여기에 저절로 더해져요</div></div>';
+      document.body.appendChild(avBox);
+      avBox.addEventListener('click', function (e) {
+        if (e.target === avBox || e.target.closest('.avx')) { avBox.hidden = true; return; }
+        var o = e.target.closest('[data-av]'); if (o) { avSet(avSpk, o.dataset.av); return; }
+        var u = e.target.closest('[data-avup]'); if (!u) return;
+        if (u.dataset.avup === 'file') return avBox.querySelector('input').click();
+        if (!navigator.clipboard || !navigator.clipboard.read) { toast('이 기기는 클립보드 그림을 못 읽어요 — 「내 그림 올리기」로'); return; }
+        navigator.clipboard.read().then(function (items) {
+          for (var i = 0; i < items.length; i++) { var t = items[i].types.filter(function (y) { return /^image\//.test(y); })[0]; if (t) return items[i].getType(t).then(avCrop); }
+          toast('클립보드에 그림이 없어요');
+        }).catch(function () { toast('클립보드를 읽지 못했어요'); });
+      });
+      avBox.querySelector('input').addEventListener('change', function () { var f = this.files && this.files[0]; this.value = ''; if (f) avCrop(f); });
+    }
+    avBox.querySelector('.avh b').textContent = KK_NM[spk] + ' 프로필 바꾸기'; avBox.hidden = false;
+    var go = function () { avDraw(); };
+    if (AVLIST) go(); else { avBox.querySelector('.avg').innerHTML = '<div class="avt">시안 불러오는 중…</div>'; fetch('img/av/list.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return {}; }).then(function (L) { AVLIST = L || {}; go(); }); }
+  }
+  function avCrop(blob) {   /* 가운데를 정사각형으로 잘라 160px webp — 80KB 아래로 */
+    var u = URL.createObjectURL(blob), im = new Image();
+    im.onload = function () {
+      var w = im.naturalWidth, h = im.naturalHeight, c = Math.min(w, h), cv = document.createElement('canvas'); cv.width = cv.height = 160;
+      cv.getContext('2d').drawImage(im, (w - c) / 2, (h - c) / 2, c, c, 0, 0, 160, 160); URL.revokeObjectURL(u);
+      var d = cv.toDataURL('image/webp', 0.86); if (!/^data:image\/webp/.test(d)) d = cv.toDataURL('image/jpeg', 0.86);
+      if (d.length > 80000) d = cv.toDataURL('image/jpeg', 0.7);
+      avSet(avSpk, d);
+    };
+    im.onerror = function () { URL.revokeObjectURL(u); toast('그림을 열지 못했어요'); };
+    im.src = u;
+  }
+  setTimeout(avLoad, 1500);
   function kkSpk(x) { return x.who === 'me' ? (JMRX.test(x.body || '') ? 'cl' : 'me') : x.who === 'pc' ? 'js' : x.who === 'job' ? 'job' : 'sys'; }
   function kkDayLabel(d) { var p = String(d).split('-'), t = new Date(+p[0], +p[1] - 1, +p[2]); return isNaN(t) ? d : (t.getFullYear() + '년 ' + (t.getMonth() + 1) + '월 ' + t.getDate() + '일 ' + '일월화수목금토'[t.getDay()] + '요일'); }
   function kkPlace(node, x) {
@@ -1630,13 +1709,72 @@
     if (spk === 'cl') { node.classList.remove('me'); node.classList.add('pc2'); }
     var b = node.querySelector('.b'), mt = node.querySelector('.meta');
     if (b && mt) { var row = document.createElement('div'); row.className = 'krow'; b.parentNode.insertBefore(row, b); row.appendChild(b); row.appendChild(mt); }
-    if ((spk === 'cl' || spk === 'js') && !(lastM && lastM.dataset.spk === spk && lastM.dataset.min.slice(0, 13) === min.slice(0, 13))) {
+    if ((spk === 'cl' || spk === 'js' || spk === 'gm') && !(lastM && lastM.dataset.spk === spk && lastM.dataset.min.slice(0, 13) === min.slice(0, 13))) {
       node.classList.add('khd');
-      node.insertAdjacentHTML('afterbegin', '<div class="kav">' + (spk === 'js' && KK_JS_IMG ? '<img src="' + KK_JS_IMG + '" alt="">' : spk === 'js' ? KK_JS : KK_CL) + '</div><div class="knm">' + KK_NM[spk] + '</div>');
+      node.insertAdjacentHTML('afterbegin', '<div class="kav" title="오른쪽 클릭(폰은 길게 누르기)으로 프로필 바꾸기">' + avHtml(spk) + '</div><div class="knm">' + KK_NM[spk] + '</div>');
     }
     if (lastM && lastM.dataset.spk === spk && lastM.dataset.min === min) lastM.classList.add('knt');   /* 같은 분 연달아면 시간은 마지막에만 */
+    if (spk === 'me' && b) kqDraw(node, b, x);   /* v1.79 답장 — 「(「…」에 대한 답)」을 위쪽 인용으로 */
+    if (b && node.dataset.kn === '답 필요') { var kr = node.querySelector('.krow'); if (kr) kr.insertAdjacentHTML('beforeend', '<button type="button" class="krb" data-rp="1">답장</button>'); }
     list.appendChild(node);
   }
+  var KQRX = /\s*\(「([\s\S]{1,90}?)」에 대한 답\)\s*$/;
+  function kqDraw(node, b, x) {
+    var m = KQRX.exec(x.body || ''); if (!m) return;
+    var h = b.innerHTML, i = h.lastIndexOf('(「'); if (i < 0) return;
+    b.innerHTML = h.slice(0, i).replace(/(\s|<br>)+$/, '') + h.slice(i).replace(/^\(「[\s\S]*?」에 대한 답\)/, '');
+    var tg = x.qt ? document.getElementById('m' + x.qt) : null, nm = tg && KK_NM[tg.dataset.spk] || '집사';
+    b.insertAdjacentHTML('afterbegin', '<button type="button" class="kq" data-qt="' + (x.qt || '') + '" data-qs="' + esc(m[1].replace(/…$/, '').slice(0, 24)) + '"><b>' + esc(nm) + '에게 답장</b><span>' + esc(m[1]) + '</span></button>');
+  }
+  function kqGo(t) {
+    var tg = t.dataset.qt ? document.getElementById('m' + t.dataset.qt) : null, qs = t.dataset.qs;
+    if (!tg && qs) { var ms = list.querySelectorAll('.m.pc,.m.pc2'); for (var i = ms.length - 1; i >= 0; i--) if ((ms[i].innerText || '').replace(/\s+/g, ' ').indexOf(qs) >= 0 && !ms[i].contains(t)) { tg = ms[i]; break; } }
+    if (!tg) { toast('원래 말이 화면에 없어요(오래된 말)'); return; }
+    tg.scrollIntoView({ block: 'center', behavior: 'smooth' }); tg.classList.remove('kfl'); void tg.offsetWidth; tg.classList.add('kfl');
+  }
+  /* 답장 — 말풍선 오른쪽 클릭(폰은 길게 누르기) → 답장·복사·프로필 바꾸기 */
+  var qReply = null, kmBox = null;
+  function kmText(m) { var t = (m.querySelector('.jt') || m.querySelector('.b')); t = (t && t.innerText || '').replace(/^(답 필요|허락|누를 것|긴급|경고|중요)\s*/, '').replace(/\s*(예|올려)\s*아니오\s*$/, '').replace(/\s*답장\s*$/, '').replace(/\s+/g, ' ').trim(); return t; }
+  function replyTo(m) {
+    var id = Number(String(m.id || '').slice(1)) || 0; if (!id) return;
+    var t = kmText(m); qReply = { id: id, t: t };
+    $('krpN').textContent = (KK_NM[m.dataset.spk] || (m.dataset.spk === 'me' ? '나' : '집사')) + '에게 답장'; $('krpS').textContent = t.slice(0, 60) + (t.length > 60 ? '…' : '');
+    $('krp').hidden = false; txt.focus();
+  }
+  function replyOff() { qReply = null; $('krp').hidden = true; }
+  $('krpX').onclick = replyOff;
+  function kmOpen(m, x, y) {
+    if (!kmBox) { kmBox = document.createElement('div'); kmBox.className = 'kmn'; kmBox.hidden = true; document.body.appendChild(kmBox);
+      kmBox.addEventListener('click', function (e) { var b = e.target.closest('[data-km]'); if (!b) return; var mm = kmBox._m; kmBox.hidden = true;
+        if (b.dataset.km === 'rp') replyTo(mm);
+        else if (b.dataset.km === 'cp') { var t = kmText(mm); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('복사했어요'); }).catch(function () { toast('복사하지 못했어요'); }); }
+        else if (b.dataset.km === 'av') avPick(mm.dataset.spk);
+      });
+      document.addEventListener('click', function (e) { if (kmBox && !kmBox.hidden && !e.target.closest('.kmn')) kmBox.hidden = true; }, true);
+    }
+    kmBox._m = m; kmBox.innerHTML = '<button type="button" data-km="rp">답장</button><button type="button" data-km="cp">복사</button>' + (KK_NM[m.dataset.spk] ? '<button type="button" data-km="av">' + KK_NM[m.dataset.spk] + ' 프로필 바꾸기</button>' : '');
+    kmBox.hidden = false; var w = kmBox.offsetWidth, h = kmBox.offsetHeight;
+    kmBox.style.left = Math.max(8, Math.min(x, innerWidth - w - 8)) + 'px'; kmBox.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + 'px';
+  }
+  var kmLong = 0;
+  function kmAt(e, cx, cy) {
+    var av = e.target.closest && e.target.closest('.kav'); if (av) { avPick(av.closest('.m').dataset.spk); return true; }
+    var m = e.target.closest && e.target.closest('.m.kk'); if (!m || !/^m\d+$/.test(m.id || '')) return false;
+    kmOpen(m, cx, cy); return true;
+  }
+  list.addEventListener('contextmenu', function (e) {
+    if (Date.now() - kmLong < 800) { e.preventDefault(); return; }
+    if (!(e.target.closest && e.target.closest('.kav')) && String(window.getSelection ? getSelection() : '').length && matchMedia('(pointer:fine)').matches) return;   /* PC에서 글을 골라 둔 채면 원래 메뉴(복사) */
+    if (kmAt(e, e.clientX, e.clientY)) e.preventDefault();
+  });
+  var kmT = 0, kmP = null;
+  list.addEventListener('touchstart', function (e) { var t = e.touches[0]; kmP = { x: t.clientX, y: t.clientY, e: e }; clearTimeout(kmT); kmT = setTimeout(function () { if (kmP && kmAt(kmP.e, kmP.x, kmP.y)) kmLong = Date.now(); }, 550); }, { passive: true });
+  list.addEventListener('touchmove', function (e) { var t = e.touches[0]; if (kmP && (Math.abs(t.clientX - kmP.x) > 10 || Math.abs(t.clientY - kmP.y) > 10)) { clearTimeout(kmT); kmP = null; } }, { passive: true });
+  list.addEventListener('touchend', function (e) { clearTimeout(kmT); kmP = null; if (Date.now() - kmLong < 400) e.preventDefault(); });
+  list.addEventListener('click', function (e) {
+    var q = e.target.closest && e.target.closest('.kq'); if (q) { kqGo(q); return; }
+    var r = e.target.closest && e.target.closest('[data-rp]'); if (r) { replyTo(r.closest('.m')); }
+  });
   function draw(x) {
     var jf = jmFold(x);
     if (jf) {
@@ -2606,9 +2744,11 @@
       qCount(qArm[0]); body = qBody(qArm, body); qArm = null; qDraw();
     }
     if (!body && !files.length) return;
+    if (qReply && !body) { toast('답장할 말을 써 주세요'); return; }
     busy = true; bGo.disabled = true;
-    api('send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body: body, files: files }) })
-      .then(function () { txt.value = ''; grow(); pending = []; shotN = 0; drawChips(); fast = Date.now() + 60000; localSeeing(); poll(); })
+    var sb = { body: body, files: files }; if (qReply) sb.q = qReply.id;
+    api('send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sb) })
+      .then(function (j) { txt.value = ''; grow(); pending = []; shotN = 0; drawChips(); if (qReply) { if (j && j.room) toast('「' + j.room + '」 채팅에도 보냈어요'); replyOff(); } fast = Date.now() + 60000; localSeeing(); poll(); })
       .catch(function (e) { if (e.message !== 'key') toast(e.message); })
       .then(function () { busy = false; bGo.disabled = false; });
   }
@@ -2734,7 +2874,8 @@
     var m = t.closest('.m'), ms = list.querySelectorAll('.m.pc'), body = t.dataset.ya;
     if (ms[ms.length - 1] !== m) { var q = ((m.querySelector('.jt') || m.querySelector('.b')).innerText || '').replace(/^(답 필요|허락)\s*/, '').replace(/\s+/g, ' ').replace(/\s*(예|올려)\s*아니오\s*$/, '').trim(); body += ' (「' + q.slice(0, 40) + (q.length > 40 ? '…' : '') + '」에 대한 답)'; }
     Array.prototype.forEach.call(m.querySelectorAll('[data-ya]'), function (b) { b.disabled = true; });
-    api('send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body: body, files: [] }) })
+    var yb = { body: body, files: [] }; if (/」에 대한 답\)$/.test(body) && /^m\d+$/.test(m.id || '')) yb.q = Number(m.id.slice(1));   /* v1.79 답장 번호도 */
+    api('send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(yb) })
       .then(function () { fast = Date.now() + 60000; poll(); })
       .catch(function (e2) { Array.prototype.forEach.call(m.querySelectorAll('[data-ya]'), function (b) { b.disabled = false; }); if (e2.message !== 'key') toast(e2.message); });
   });
