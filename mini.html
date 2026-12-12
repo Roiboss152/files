@@ -1168,7 +1168,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.65</span></h1>
+    <h1><b>집사</b><span class="ver">v1.66</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1772,6 +1772,7 @@
     if (CL) {   /* v1.48 캡처카드로 한 번에 찍은 것은 한 줄로 묶어 「+N」 — 마우스를 대거나 누르면 펼침 */
       var rows = [], g = null;
       CL.forEach(function (x) { if (/^card:/.test(x.src) && g && g.src === x.src) { g.items.push(x); return; } g = { src: x.src, items: [x] }; rows.push(g); });
+      var CLDG = matchMedia('(pointer:fine)').matches ? 'true' : 'false';   /* v1.66 휴대폰은 끌기 없음 — 꾹 누르기가 끌기로 잡혀 놓는 순간 채팅에 첨부되던 것 막음 */
       var who = function (x) { return x.src === 'phone' ? '<span class="clw clw-ph">📱</span>' : /^pc:/.test(x.src) ? '<span class="clw clw-pc">🖥</span>' : /^card:/.test(x.src) ? '<span class="clw clw-cd">📷</span>' : '<span class="clw clw-wb">🌐</span>'; };   /* v1.65 어디서 왔는지 색으로 — 폰 초록·PC 파랑·캡처카드 주황·웹 보라 */
       var tm = function (x) { return esc(String(x.at || '').slice(11, 16)); };
       var isPic = function (x) { return x.kind !== 'text' && /^image\//.test(String(x.type || '')); }, SN = {}, sn = 0;   /* v1.50 그림 번호 ㅅ1(가장 최근)… — 문지기 jibsa_clip과 같은 셈 */
@@ -1782,12 +1783,12 @@
         var body = x.kind === 'image' ? snb(x) + '<img class="clbig" src="' + esc(x.url) + '" data-big="' + esc(x.url) + '" alt="" loading="lazy" draggable="false"><span class="clnm"><span>' + esc(x.name || '그림') + '</span></span>'
           : x.kind === 'file' ? '<a class="clt clf" href="' + esc(x.url) + '?dl=1" title="받기">📄 ' + esc(x.name || '파일') + ' <span style="color:var(--dim)">' + clSize(x.size) + '</span></a>'
           : '<span class="clt">' + esc(String(x.text || '').replace(/\s+/g, ' ').slice(0, 140)) + '</span>';
-        return '<div class="clit' + (x.sec ? ' clsec' : '') + '" data-cid="' + x.id + '" draggable="true" title="오른쪽 클릭(폰은 길게 누르기): 복사·첨부·광·지우기 · 끌어다 놓기: 채팅 칸·바탕화면·폴더·다른 창" style="animation-delay:' + (Math.min(i, 12) * 0.03) + 's">' + body + '<small>' + who(x) + ' ' + tm(x) + '</small></div>';   /* v1.49 단추 없이 — 오른쪽 클릭(휴대폰은 길게 누르기) 메뉴 */
+        return '<div class="clit' + (x.sec ? ' clsec' : '') + '" data-cid="' + x.id + '" draggable="' + CLDG + '" title="오른쪽 클릭(폰은 길게 누르기): 복사·첨부·광·지우기 · 끌어다 놓기: 채팅 칸·바탕화면·폴더·다른 창" style="animation-delay:' + (Math.min(i, 12) * 0.03) + 's">' + body + '<small>' + who(x) + ' ' + tm(x) + '</small></div>';   /* v1.49 단추 없이 — 오른쪽 클릭(휴대폰은 길게 누르기) 메뉴 */
       };
       P.cl = '<div class="box"><h4>📋 클립 <a href="#" class="pmore clkey" title="PC 「집사 클립」 설치 때 쓰는 열쇠를 복사">PC 설치 열쇠</a></h4>' + rows.slice(0, 30).map(function (r, i) {
         if (r.items.length < 2) return one(r.items[0], i);
         var a = r.items, ids = a.map(function (x) { return x.id; }).join(',');
-        return '<div class="clgw" data-cids="' + ids + '" draggable="true" title="오른쪽 클릭: 모두 첨부 · 채팅 칸으로 끌어다 놓으면 모두 첨부" style="animation-delay:' + (Math.min(i, 12) * 0.03) + 's"><div class="clit">'
+        return '<div class="clgw" data-cids="' + ids + '" draggable="' + CLDG + '" title="오른쪽 클릭: 모두 첨부 · 채팅 칸으로 끌어다 놓으면 모두 첨부" style="animation-delay:' + (Math.min(i, 12) * 0.03) + 's"><div class="clit">'
           + '<span class="clstk" title="펼치기"><img src="' + esc(a[0].url) + '" data-pv="' + esc(a[0].url) + '" alt="" loading="lazy" draggable="false"><b>+' + (a.length - 1) + '</b></span>'
           + '<span class="clt" style="color:var(--dim)">' + (SN[a[0].id] ? SN[a[0].id] + '~' + SN[a[a.length - 1].id] + ' · ' : '') + '캡처카드 ' + a.length + '장</span><small><span class="clw clw-cd">📷</span> ' + tm(a[a.length - 1]) + '~' + tm(a[0]).slice(-5) + '</small></div>'
           + '<div class="clgx">' + a.map(function (x) { return '<img class="clbig" src="' + esc(x.url) + '" data-big="' + esc(x.url) + '" alt="" loading="lazy" draggable="false">'; }).join('') + '</div></div>';
@@ -1946,12 +1947,12 @@
   });
 
   var clDragN = 0, isClipDrag = function (e) { return e.dataTransfer && [].indexOf.call(e.dataTransfer.types || [], 'text/x-jibsa-clip') >= 0; };
-  document.addEventListener('dragenter', function (e) { if (!isClipDrag(e) || e.target.closest('#side')) return; clDragN++; $('drop').classList.add('show'); });
+  document.addEventListener('dragenter', function (e) { if (!isClipDrag(e) || e.target.closest('#side, #mClip, #sp_cl')) return; clDragN++; $('drop').classList.add('show'); });
   document.addEventListener('dragleave', function (e) { if (!isClipDrag(e)) return; clDragN = Math.max(0, clDragN - 1); if (!clDragN) $('drop').classList.remove('show'); });
-  document.addEventListener('dragover', function (e) { if (isClipDrag(e) && !e.target.closest('#side')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
+  document.addEventListener('dragover', function (e) { if (isClipDrag(e) && !e.target.closest('#side, #mClip, #sp_cl')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
   document.addEventListener('drop', function (e) {
     if (!isClipDrag(e)) return; e.preventDefault(); clDragN = 0; $('drop').classList.remove('show');
-    if (e.target.closest('#side')) return; clipAttach(String(e.dataTransfer.getData('text/x-jibsa-clip') || '').split(',').filter(Boolean)); txt.focus();
+    if (e.target.closest('#side, #mClip, #sp_cl')) return; clipAttach(String(e.dataTransfer.getData('text/x-jibsa-clip') || '').split(',').filter(Boolean)); txt.focus();
   }, true);
   document.addEventListener('dragend', function () { clDragN = 0; $('drop').classList.remove('show'); });
   if (matchMedia('(hover:hover)').matches) {   /* PC — 그림에 마우스를 대면 클립 칸 옆에 작게 */
@@ -2416,7 +2417,7 @@
   });
   list.addEventListener('click', function (e) { var t = e.target; if (t.tagName === 'IMG' && t.dataset.big) { $('lbImg').src = t.dataset.big; $('lbSave').href = t.dataset.big + '?dl=1'; $('lb').classList.add('show'); } });
   $('lbX').onclick = function () { $('lb').classList.remove('show'); };
-  $('lb').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('show'); });
+  $('lb').addEventListener('click', function (e) { if (!e.target.closest('.bar')) this.classList.remove('show'); });   /* v1.66 그림이나 바깥 어디를 눌러도 닫힘(저장·닫기 단추는 그대로) */
   /* v1.04 옆 칸(넓은 화면): 최근 파일 · 예약 */
   /* v1.14 찍은 화면·녹화는 바로 첨부하지 않고 「최근 파일」 맨 앞에 둔다 — 누르면 그때 첨부 칸으로(보내는 순서를 내가 정한다) */
   var CAPS = [];
