@@ -1155,7 +1155,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.63</span></h1>
+    <h1><b>집사</b><span class="ver">v1.64</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1769,7 +1769,7 @@
         var body = x.kind === 'image' ? snb(x) + '<img class="clbig" src="' + esc(x.url) + '" data-big="' + esc(x.url) + '" alt="" loading="lazy" draggable="false"><span class="clnm">' + esc(x.name || '그림') + '</span>'
           : x.kind === 'file' ? '<a class="clt clf" href="' + esc(x.url) + '?dl=1" title="받기">📄 ' + esc(x.name || '파일') + ' <span style="color:var(--dim)">' + clSize(x.size) + '</span></a>'
           : '<span class="clt">' + esc(String(x.text || '').replace(/\s+/g, ' ').slice(0, 140)) + '</span>';
-        return '<div class="clit' + (x.sec ? ' clsec' : '') + '" data-cid="' + x.id + '" draggable="true" title="오른쪽 클릭(폰은 길게 누르기): 복사·첨부·광·지우기 · 채팅 칸으로 끌어다 놓으면 첨부" style="animation-delay:' + (Math.min(i, 12) * 0.03) + 's">' + body + '<small>' + who(x) + ' ' + tm(x) + '</small></div>';   /* v1.49 단추 없이 — 오른쪽 클릭(휴대폰은 길게 누르기) 메뉴 */
+        return '<div class="clit' + (x.sec ? ' clsec' : '') + '" data-cid="' + x.id + '" draggable="true" title="오른쪽 클릭(폰은 길게 누르기): 복사·첨부·광·지우기 · 끌어다 놓기: 채팅 칸·바탕화면·폴더·다른 창" style="animation-delay:' + (Math.min(i, 12) * 0.03) + 's">' + body + '<small>' + who(x) + ' ' + tm(x) + '</small></div>';   /* v1.49 단추 없이 — 오른쪽 클릭(휴대폰은 길게 누르기) 메뉴 */
       };
       P.cl = '<div class="box"><h4>📋 클립 <a href="#" class="pmore clkey" title="PC 「집사 클립」 설치 때 쓰는 열쇠를 복사">PC 설치 열쇠</a></h4>' + rows.slice(0, 30).map(function (r, i) {
         if (r.items.length < 2) return one(r.items[0], i);
@@ -1814,6 +1814,7 @@
     PORDER.forEach(function (k) { var el = $('sp_' + k); if (!el) return; if (!portFirst) el.classList.add('calm'); if (el.dataset.sig !== (P[k] || '')) { el.innerHTML = P[k] || ''; el.dataset.sig = P[k] || ''; } });   /* v1.13 칸마다 따로 — 시계·달력과 섞어 순서대로 */
     if (!$('portOv').hidden) $('portM').innerHTML = portHtml();
     if ($('mClip') && $('mClip').dataset.sig !== (P.cl || '')) { $('mClip').innerHTML = P.cl || ''; $('mClip').dataset.sig = P.cl || ''; }   /* v1.46 휴대폰 메모 탭 맨 위 */
+    clPre();   /* v1.64 끌어다 놓기용 파일 미리 받기 */
     wxFx(); qFlash();
     if (!$('mToday').hidden) todayDraw();
     var bars = document.querySelectorAll('.pbar .pt i'); if (portFirst) setTimeout(function () { Array.prototype.forEach.call(bars, function (i) { i.style.width = i.dataset.w + '%'; }); }, 120); else Array.prototype.forEach.call(bars, function (i) { i.style.transition = 'none'; i.style.width = i.dataset.w + '%'; }); portFirst = false;
@@ -1899,10 +1900,30 @@
   }, { passive: true });
   document.addEventListener('touchmove', function () { if (clLp && clLp !== 'done') { clearTimeout(clLp); clLp = null; } }, { passive: true });
   document.addEventListener('touchend', function (e) { if (clLp === 'done') { e.preventDefault(); clLp = null; } else if (clLp) { clearTimeout(clLp); clLp = null; } });
+  /* v1.64 다른 창·바탕화면으로 끌기 — 끌기는 그 자리에서 파일이 있어야 해서 그림·작은 파일은 미리 받아 둔다(CLF) */
+  var CLF = {};
+  function clName(x) {
+    var n = String(x.name || '').replace(/[\\/:*?"<>|]+/g, '_').trim(), ext = /png/.test(x.type) ? '.png' : /jpe?g/.test(x.type) ? '.jpg' : /webp/.test(x.type) ? '.webp' : /gif/.test(x.type) ? '.gif' : '';
+    if (!n) n = '집사_' + String(x.at || '').slice(5, 16).replace(/[^0-9]/g, '') + (ext || '.png');
+    else if (!/\.[A-Za-z0-9]{2,5}$/.test(n) && ext) n += ext;
+    return n;
+  }
+  function clPre() {
+    if (!matchMedia('(hover:hover)').matches) return;
+    (CLIPS || (PORT && PORT.clips) || []).filter(function (x) { return x.url && (x.kind === 'image' || (x.kind === 'file' && (Number(x.size) || 0) < 10485760)); }).slice(0, 16).forEach(function (x) {
+      if (CLF[x.id]) return; CLF[x.id] = 1;
+      fetch(x.url).then(function (r) { return r.ok ? r.blob() : Promise.reject(); }).then(function (b) { CLF[x.id] = new File([b], clName(x), { type: b.type || x.type || 'application/octet-stream' }); }).catch(function () { delete CLF[x.id]; });
+    });
+  }
   document.addEventListener('dragstart', function (e) {
     if (!e.target.closest || !e.target.closest('#sp_cl, #mClip')) return; var ids = clIdsOf(e.target); if (!ids) return;
-    e.dataTransfer.setData('text/x-jibsa-clip', ids.join(',')); e.dataTransfer.effectAllowed = 'copy'; $('clPv').hidden = true;
+    var dt = e.dataTransfer, L = ids.map(clipBy).filter(Boolean);
+    dt.setData('text/x-jibsa-clip', ids.join(',')); dt.effectAllowed = 'copy'; $('clPv').hidden = true;
+    if (L.length === 1 && L[0].kind === 'text') dt.setData('text/plain', L[0].raw || L[0].text || '');
+    if (L.length === 1 && L[0].url && L[0].kind !== 'text') try { dt.setData('DownloadURL', (L[0].type || 'application/octet-stream') + ':' + clName(L[0]) + ':' + new URL(L[0].url, location.href).href); } catch (_) {}   /* 바탕화면·폴더 */
+    L.forEach(function (x) { if (CLF[x.id] instanceof File) try { dt.items.add(CLF[x.id]); } catch (_) {} });   /* 클로드 채팅창 같은 다른 탭 */
   });
+
   var clDragN = 0, isClipDrag = function (e) { return e.dataTransfer && [].indexOf.call(e.dataTransfer.types || [], 'text/x-jibsa-clip') >= 0; };
   document.addEventListener('dragenter', function (e) { if (!isClipDrag(e) || e.target.closest('#side')) return; clDragN++; $('drop').classList.add('show'); });
   document.addEventListener('dragleave', function (e) { if (!isClipDrag(e)) return; clDragN = Math.max(0, clDragN - 1); if (!clDragN) $('drop').classList.remove('show'); });
