@@ -1168,7 +1168,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.66</span></h1>
+    <h1><b>집사</b><span class="ver">v1.67</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1850,6 +1850,7 @@
     if (!x) return;
     if (x.kind === 'text') { navigator.clipboard.writeText(x.raw || x.text || '').then(function () { toast('복사했어요'); }, function () { toast('복사하지 못했어요'); }); return; }
     if (x.kind !== 'image') return;
+    if (window.JibsaApp && window.JibsaApp.copyFile) { try { window.JibsaApp.copyFile(new URL(x.url, location.href).href, clName(x), x.type || 'image/png'); toast('그림을 복사했어요'); return; } catch (_) {} }   /* v1.67 집사 앱 — 그림을 파일로 클립보드에 */
     var png = fetch(x.url).then(function (r) { return r.blob(); }).then(function (bl) { return createImageBitmap(bl); }).then(function (im) { var c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); return new Promise(function (ok) { c.toBlob(ok, 'image/png'); }); });
     navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]).then(function () { toast('그림을 복사했어요'); }, function () { toast('그림을 복사하지 못했어요'); });
   }
@@ -1869,10 +1870,34 @@
     if (L.length || T.length) toast(L.length ? (L.length > 1 ? L.length + '개를' : '') + ' 첨부 칸에 넣었어요' : '글을 입력 칸에 넣었어요');
     if (isMob() && TAB !== 'chat') tabSet('chat');
   }
+  /* v1.67 보내기 — 집사 앱은 앱의 공유 창(JibsaApp.share), 크롬은 브라우저 공유 창(navigator.share) */
+  function clApp() { return window.JibsaApp && window.JibsaApp.share ? window.JibsaApp : null; }
+  function clCanSend(x) {
+    if (!x) return false; if (clApp()) return x.kind === 'text' || !!x.url;
+    if (!navigator.share) return false; if (x.kind === 'text') return true;
+    try { return !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'a.png', { type: x.type || 'image/png' })] })); } catch (_) { return false; }
+  }
+  function clFetch(x) {   /* 메뉴가 뜰 때 미리 받아 둔다 — 누른 순간 바로 공유 창이 뜨게 */
+    if (!x || x.kind === 'text' || !x.url || clApp() || CLF[x.id] instanceof File || CLF[x.id] === 1) return; CLF[x.id] = 1;
+    fetch(x.url).then(function (r) { return r.ok ? r.blob() : Promise.reject(); }).then(function (b) { CLF[x.id] = new File([b], clName(x), { type: b.type || x.type || 'application/octet-stream' }); }).catch(function () { delete CLF[x.id]; });
+  }
+  function clipSend(x) {
+    if (!x) return; var a = clApp();
+    if (a) {
+      try { if (x.kind === 'text') { if (a.shareText) a.shareText(x.raw || x.text || ''); else a.share('', '', 'text/plain', x.raw || x.text || ''); } else a.share(new URL(x.url, location.href).href, clName(x), x.type || 'application/octet-stream', ''); }
+      catch (_) { toast('보내지 못했어요 — 앱을 업데이트해 주세요'); }
+      return;
+    }
+    if (x.kind === 'text') { navigator.share({ text: x.raw || x.text || '' }).catch(function () {}); return; }
+    var f = CLF[x.id];
+    if (f instanceof File) { navigator.share({ files: [f] }).catch(function (e) { if (e && e.name !== 'AbortError') toast('보내지 못했어요'); }); return; }
+    toast('그림을 받는 중이에요 — 한 번 더 눌러 주세요'); clFetch(x);
+  }
   function clMenuShow(x0, y0, ids) {
     var m = $('clMenu'), one = ids.length === 1 ? clipBy(ids[0]) : null, it = [];
     if (one) {
       if (one.kind !== 'file') it.push(['copy', '복사']);
+      if (clCanSend(one)) { it.push(['send', '보내기(카톡·문자 등)']); clFetch(one); }   /* v1.67 */
       it.push(['att', one.k ? '채팅에 첨부' : '입력 칸에 넣기']);
       if (one.kind === 'image') it.push(['big', '크게 보기']);
       if (one.k) { it.push(['box', '광으로(회사 노트북)']); it.push(['dl', '받기']); }
@@ -1886,6 +1911,7 @@
   $('clMenu').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return; var ids = String(this.dataset.ids || '').split(','), x = clipBy(ids[0]); clMenuHide();
     if (b.dataset.a === 'copy') clipCopy(x);
+    else if (b.dataset.a === 'send') clipSend(x);
     else if (b.dataset.a === 'att') clipAttach(ids);
     else if (b.dataset.a === 'big' && x) { $('lbImg').src = x.url; $('lbSave').href = x.url + '?dl=1'; $('lb').classList.add('show'); }
     else if (b.dataset.a === 'box' && x) capToBox({ k: x.k, name: x.name || (x.kind === 'image' ? '그림.png' : '파일'), type: x.type, size: x.size, url: x.url });
