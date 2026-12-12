@@ -211,13 +211,15 @@
   .pnone{color:var(--dim);font-size:12.5px}
   .pwx b{font-size:22px;margin-right:6px}.pwx span{font-size:12.5px;color:#dbe4ef}.pwx small{display:block;color:var(--mut);font-size:12px;margin-top:4px}
   .pq{margin-top:10px;display:grid;gap:2px}
-  .pq a{display:grid;grid-template-columns:minmax(0,1fr) 58px auto 58px;gap:8px;font-size:12.5px;align-items:center;color:inherit;text-decoration:none;padding:3px 4px;margin:0 -4px;border-radius:8px}
+  /* v1.74 사용자 「이름을 한 줄에」 — 이름은 짧게(QNM) 한 줄 고정, 작은 차트 58→48px */
+  .pq a{display:grid;grid-template-columns:minmax(0,1fr) 48px auto 54px;gap:7px;font-size:12.5px;align-items:center;color:inherit;text-decoration:none;padding:3px 4px;margin:0 -4px;border-radius:8px}
   .pq a:hover{background:rgba(255,255,255,.05)}
-  .pq svg{width:58px;height:20px;display:block;overflow:visible}
+  .pq svg{width:48px;height:20px;display:block;overflow:visible}
   .pq svg polyline{fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:200;stroke-dashoffset:200;animation:spk 1.2s ease-out forwards}
   .pq svg path{opacity:.16}
   @keyframes spk{to{stroke-dashoffset:0}}
   .psk a{color:var(--acc2)}.psk .kw{display:block;font-size:12px;color:var(--warn);margin-top:6px;line-height:1.5}.psk .kw small{display:block;color:var(--mut);font-size:11.5px}
+  .pq span{color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.pq span small{display:block;font-size:10px;line-height:1.15;opacity:.8}
   .pq span{color:var(--mut)}.pq b{font-variant-numeric:tabular-nums}.pq em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
   .pq em.up{color:#f87171}.pq em.dn{color:#60a5fa}
   .pq b{display:inline-block}
@@ -1186,7 +1188,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.73</span></h1>
+    <h1><b>집사</b><span class="ver">v1.74</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1820,7 +1822,7 @@
     if (w) { var whr = new Date().getHours(), wnt = whr < 6 || whr >= 19, wtx = (w.txt || '') + (w.ico || '');
       var wcond = /비|소나기|뇌우|이슬비|🌧|⛈|🌦/.test(wtx) ? 'rain' : /눈|진눈|🌨|❄/.test(wtx) ? 'snow' : /흐림|구름 ?많|안개|박무|연무|☁/.test(wtx) ? 'cloud' : (wnt || /🌙/.test(wtx)) ? 'night' : 'clear';   /* v1.27 날씨 꾸밈 — 상태·시간대 자동 판별 */
       P.wx = '<div class="box wxcard" data-wx="' + wcond + '"><span class="wxbg"></span><span class="fx"></span><span class="wcl"></span><span class="woc"></span><span class="wsc"></span><h4>🌤 날씨 <span class="pago">' + ago(w.at) + '</span><a class="pmore" href="' + 'https://search.naver.com/search.naver?query=' + encodeURIComponent((w && w.place ? w.place.split(' ').pop() : '구월동') + ' 주간날씨') + '" target="_blank" rel="noopener">네이버 주간날씨 ↗</a></h4><a class="pwxa" href="' + 'https://search.naver.com/search.naver?query=' + encodeURIComponent((w && w.place ? w.place.split(' ').pop() : '구월동') + ' 주간날씨') + '" target="_blank" rel="noopener" title="네이버 주간날씨 열기">' + '<div class="pwx"><b>' + w.ico + ' ' + w.t + '°</b><span>' + esc(w.place) + ' · ' + esc(w.txt) + ' · 체감 ' + w.feel + '°</span><small>오늘 ' + w.today.lo + '~' + w.today.hi + '° · 비 ' + (w.today.rain || 0) + '%　내일 ' + w.tomorrow.ico + ' ' + w.tomorrow.lo + '~' + w.tomorrow.hi + '°</small></div>' + '</a></div>'; }
-    if (q) P.q = '<div class="box"><h4>📈 주식 <span class="pago">' + ago(q.at) + '</span><button type="button" class="qref" title="시세 지금 받기" aria-label="시세 지금 받기">↻</button><a class="pmore" href="https://site.roi0925003.workers.dev/" target="_blank" rel="noopener" data-view="q" data-vt="실시간 시세판">시세판 ↗</a></h4>' + (j.qerr ? '<div class="qerr">⚠ 시세 못 받음 · ' + esc(j.qerr.msg) + '</div>' : '') + '<div class="pq">' + q.items.map(function (x) { var p = x.pct, ser = (j.qchart && j.qchart.s || {})[x.k], href = 'https://site.roi0925003.workers.dev/#' + x.k; return '<a href="' + href + '" target="_blank" rel="noopener" data-view="q" data-vt="' + esc(x.nm) + ' — 실시간 시세판" title="' + esc(x.nm) + ' — 실시간 시세판' + '" data-k="' + esc(x.k) + '" data-c="' + x.c + '"><span>' + esc(x.nm) + '</span>' + spark(ser, p) + '<b>' + fmtN(x.c) + '</b><em class="' + (p > 0 ? 'up' : p < 0 ? 'dn' : '') + '">' + (p == null ? '' : (p > 0 ? '+' : '') + Number(p).toFixed(2) + '%') + '</em></a>'; }).join('') + '</div>' + '</div>';
+    if (q) P.q = '<div class="box"><h4>📈 주식 <span class="pago">' + ago(q.at) + '</span><button type="button" class="qref" title="시세 지금 받기" aria-label="시세 지금 받기">↻</button><a class="pmore" href="https://site.roi0925003.workers.dev/" target="_blank" rel="noopener" data-view="q" data-vt="실시간 시세판">시세판 ↗</a></h4>' + (j.qerr ? '<div class="qerr">⚠ 시세 못 받음 · ' + esc(j.qerr.msg) + '</div>' : '') + '<div class="pq">' + q.items.map(function (x) { var p = x.pct, ser = (j.qchart && j.qchart.s || {})[x.k], href = 'https://site.roi0925003.workers.dev/#' + x.k; return '<a href="' + href + '" target="_blank" rel="noopener" data-view="q" data-vt="' + esc(x.nm) + ' — 실시간 시세판" title="' + esc(x.nm) + ' — 실시간 시세판' + '" data-k="' + esc(x.k) + '" data-c="' + x.c + '"><span>' + esc(QNM[x.k] || x.nm) + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</span>' + spark(ser, p) + '<b>' + fmtN(x.c) + '</b><em class="' + (p > 0 ? 'up' : p < 0 ? 'dn' : '') + '">' + (p == null ? '' : (p > 0 ? '+' : '') + Number(p).toFixed(2) + '%') + '</em></a>'; }).join('') + '</div>' + '</div>';
     /* v1.73 사용자 2026-12-12 「덧글 숫자가 높은 상위 3개는 다른 색」 — 댓글 많은 순 3개(같으면 위쪽 글) */
     var ivHot = j.inven ? (j.inven.items || []).map(function (x, i) { return { i: i, c: Number(x.cm) || 0 }; }).filter(function (x) { return x.c > 0; }).sort(function (a, b) { return b.c - a.c || a.i - b.i; }).slice(0, 3).map(function (x) { return x.i; }) : [];
     if (j.inven && (j.inven.items || []).length) P.iv = '<div class="box"><h4>🔥 오늘의 화제 <a class="pmore" href="https://m.inven.co.kr/board/webzine/2097/#open-issue-topic" target="_blank" rel="noopener" data-view="iv" data-vt="인벤 오픈 이슈 갤러리">인벤 ↗</a></h4>' + j.inven.items.map(function (x, i) { return '<div class="pit" style="animation-delay:' + (i * 0.04) + 's"><a href="' + esc(x.url) + '" target="_blank" rel="noopener" data-view="iv" data-vt="' + esc(x.title) + '"><i>' + x.n + '</i>' + esc(x.title) + (x.cm ? ' <span class="pcm' + (ivHot.indexOf(i) >= 0 ? ' hot' : '') + '">[' + x.cm + ']</span>' : '') + '</a>' + (x.sum ? '<small>' + esc(x.sum) + '</small>' : '') + '</div>'; }).join('') + '</div>';
@@ -1886,6 +1888,7 @@
       else if (s === 'night') { for (i = 0; i < 22; i++) { el = document.createElement('i'); el.className = 'ws'; el.style.left = R(2, 98) + '%'; el.style.top = R(4, 60) + '%'; el.style.animationDuration = R(2, 5) + 's'; el.style.animationDelay = (-R(0, 4)) + 's'; fx.appendChild(el); } }
     });
   }
+  var QNM = { kospi: '코스피', kfut: '코스피200 야간', ixic: '나스닥', nq: '나스닥100 선물', wti: 'WTI 원유', gold: '금', btc: '비트코인', vix: '공포지수 VIX' };   /* v1.74 한 줄 이름(전체 이름은 title) */
   var qPrev = {};   /* v1.28 주식 — 값이 바뀔 때만 또르르 넘기고 오름 빨강·내림 파랑 */
   function qFlash() {
     var els = document.querySelectorAll('.pq a[data-k]'), cur = {};
@@ -2965,7 +2968,7 @@
       return '<div class="pi c-' + esc(m.color) + (m.done ? ' done' : '') + '" style="--r:' + ROT[i % ROT.length] + 'deg"' + (big ? ' draggable="true" data-mid="' + m.id + '"' : '') + ' data-pid="' + m.id + '">' + (m.date ? '<span class="dchip">' + (+m.date.slice(5, 7)) + '.' + (+m.date.slice(8)) + '</span>' : '')
         + '<div class="tx" contenteditable="plaintext-only" spellcheck="false">' + esc(m.text) + '</div><div class="ft"><span class="dt">' + esc(m.src === '위젯' ? '📱' : m.src === '노션' ? 'N' : '') + '</span>'
         + ['노랑', '분홍', '파랑', '초록', '보라'].map(function (c) { return '<button type="button" class="cdot k-' + c + '" data-mc="' + c + '" title="' + c + '"></button>'; }).join('')
-        + '<button type="button" data-mdone="1" title="다 함">' + (m.done ? '↺' : '✓') + '</button><button type="button" data-mdel="1" title="지우기">✕</button></div></div>';
+        + '<button type="button" data-mmore="1" title="복사·보내기">⋯</button><button type="button" data-mdone="1" title="다 함">' + (m.done ? '↺' : '✓') + '</button><button type="button" data-mdel="1" title="지우기">✕</button></div></div>';
     }).join('');
     h += '</div>' + (L.length ? '' : '<div style="font-size:12px;color:#9aa0a8;padding:4px 2px">메모가 없어요</div>') + '<div class="mfoot">' + (big ? '' : '<a href="#" data-cal="big">달력에 붙이기 ›</a>') + '<a href="https://www.notion.so/42ef349f05078197a598e7e222168009" target="_blank" rel="noopener">노션에서 보기 ↗</a></div>';
     return h;
@@ -3012,6 +3015,16 @@
     m.dataset.mid = p.dataset.pid; m.dataset.ids = ''; m.hidden = false; setTimeout(function () { try { getSelection().removeAllRanges(); } catch (_) {} }, 120); var w = m.offsetWidth, h = m.offsetHeight;
     m.style.left = Math.max(6, Math.min(x0, innerWidth - w - 6)) + 'px'; m.style.top = Math.max(6, Math.min(y0, innerHeight - h - 6)) + 'px';
   }
+  /* v1.74 사용자 「메모 보내기는 모바일만 되나봐?」 — PC 오른쪽 단추는 누르는 순간 글자 칸에 커서가 들어가 「고치는 중」으로 보여 기본 메뉴가 떴다.
+     오른쪽 단추를 누르기 전에 고치는 중이 아니었으면 커서가 들어가지 않게 막고 메모 메뉴를 띄운다. 메모마다 ⋯ 단추도(누르면 같은 메뉴) */
+  document.addEventListener('mousedown', function (e) {
+    if (e.button !== 2) return; var p = e.target.closest && e.target.closest('.pi[data-pid]'); if (!p || e.target.closest('.ft') || memoEditing(p)) return;
+    e.preventDefault();
+  }, true);
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.pi [data-mmore]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+    var r = b.getBoundingClientRect(); memoMenu(r.left, r.bottom + 4, b.closest('.pi[data-pid]'));
+  }, true);
   document.addEventListener('contextmenu', function (e) {
     var p = e.target.closest && e.target.closest('.pi[data-pid]'); if (!p || e.target.closest('.ft') || memoEditing(p)) return;
     e.preventDefault(); if (piLp === 'done') return; memoMenu(e.clientX, e.clientY, p);
