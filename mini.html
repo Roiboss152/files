@@ -1267,6 +1267,12 @@
   .krp{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:7px 10px;border-radius:10px;background:var(--panel,rgba(255,255,255,.06));border-left:3px solid #fee500;font-size:12.5px}
   .krp .krpt{flex:1;min-width:0;display:flex;flex-direction:column}.krp .krpt b{font-size:12px}.krp .krpt span{color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .krp button{background:none;border:0;color:var(--dim);font-size:15px;cursor:pointer;padding:2px 6px}
+  .dbb{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:7px 10px;border-radius:10px;background:var(--panel,rgba(255,255,255,.06));border-left:3px solid #8ab4f8;font-size:12.5px}
+  .dbb .dbt{flex:1;min-width:0;display:flex;flex-direction:column}.dbb .dbt b{font-size:12px}.dbb .dbt span{color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dbb button{border:1px solid var(--line);background:none;color:inherit;border-radius:8px;padding:4px 8px;font-size:12px;cursor:pointer;white-space:nowrap}.dbb button.on{background:#8ab4f8;color:#111;border-color:#8ab4f8}
+  .m.pc.dbc .b{border-left:3px solid #8ab4f8}
+  .dba{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.dba button{border:1px solid var(--line);background:rgba(255,255,255,.05);color:inherit;border-radius:9px;padding:5px 10px;font-size:12.5px;cursor:pointer}.dba button.go{background:#8ab4f8;color:#111;border-color:#8ab4f8}.dba .dst{font-size:12px;color:var(--dim);align-self:center}
+  .dbl{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px}.dbl .t{margin:0 0 8px}.dbl .t b{display:block;font-size:11.5px;color:var(--dim);margin-bottom:2px}.dbl .t.gm b{color:#8ab4f8}.dbl .v{font-size:11.5px;color:var(--dim);margin:0 0 8px}
   #list .m.kk .kq{display:block;width:100%;text-align:left;margin:-2px 0 6px;padding:4px 8px;border:0;border-left:2px solid rgba(0,0,0,.35);border-radius:4px;background:rgba(0,0,0,.07);color:inherit;font:inherit;font-size:11.5px;line-height:1.4;cursor:pointer}
   #list .m.kk .kq b{display:block;font-size:11px;opacity:.8}#list .m.kk .kq span{display:block;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
   #list .m.kk .krb{align-self:flex-end;margin-left:4px;padding:3px 9px;border-radius:12px;border:1px solid var(--line,rgba(127,127,127,.4));background:transparent;color:var(--dim);font-size:11px;cursor:pointer;white-space:nowrap}
@@ -1291,7 +1297,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.92</span></h1>
+    <h1><b>집사</b><span class="ver">v1.93</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1322,11 +1328,12 @@
       <button type="button" data-p="wpc"><b>🏢</b>회사PC</button>
       <button type="button" data-p="box"><b>📥</b>광</button>
       <button type="button" data-p="gm"><b>✦</b>제미나이</button>
-      <button type="button" data-p="gb"><b>⇄</b>둘 다 물어봐</button>
+      <button type="button" data-p="gb"><b>⇄</b>둘이 토론</button>
       <button type="button" data-p="rb"><b>↯</b>반박해 봐</button>
     </div>
     <div class="recbar" id="recbar" hidden><i></i><span id="recT">녹음 중 0:00</span><button type="button" id="recEnd">끝내고 첨부</button><button type="button" id="recNo" class="no">취소</button></div>
     <div class="krp" id="krp" hidden><div class="krpt"><b id="krpN"></b><span id="krpS"></span></div><button type="button" id="krpX" aria-label="답장 취소">✕</button></div>
+    <div class="dbb" id="dbb" hidden><div class="dbt"><b id="dbbN"></b><span id="dbbS"></span></div><button type="button" id="dbbIn" title="다음에 보내는 말을 토론 조건으로 넣어요">토론에 넣기</button><button type="button" id="dbbX">멈춤</button></div>
     <div class="qmore" id="qmore" hidden></div>
     <div class="quick" id="quick"></div>
     <div class="chips" id="chips"></div>
@@ -1828,9 +1835,11 @@
       : '<div class="b">' + fmt(x.body) + filesHtml(x.files) + '</div>' + (x.who === 'sys' ? '' : '<div class="meta"><span>' + esc((x.at || '').slice(5)) + '</span>' + (x.who === 'me' ? '<span class="sti">' + stHtml(x.st) + '</span>' : '') + '</div>');
     var fm = x.who === 'pc' && /^\[효과 (미리보기|완성|못 입힘) #(\d+)/.exec(x.body || '');   /* v1.52 효과 결과 밑 단추 */
     if (fm) el.querySelector('.b').insertAdjacentHTML('beforeend', '<div class="fxa">' + (fm[1] === '미리보기' ? '<button type="button" class="go" data-fxgo="' + fm[2] + '">이걸로 전체 입히기</button>' : '') + '<button type="button" data-fxfrom="' + fm[2] + '">다른 효과</button></div>');
+    var dbm = x.who === 'pc' && /^dbc:(\d+)$/.exec(x.cmd || '');   /* v1.93 토론 결론 카드 */
+    if (dbm) { el.classList.add('dbc'); el.querySelector('.b').insertAdjacentHTML('beforeend', '<div class="dba" data-dbt="' + dbm[1] + '"><span class="dst">불러오는 중…</span></div><div class="dbl" hidden></div>'); dbtCard(dbm[1]); }
     var cm = x.who === 'pc' && /^\[통화 일정 후보 #(\d+)/.exec(x.body || '');   /* v1.63 통화 일정 후보 밑 넣기·고치기·버리기 */
     if (cm) { el.querySelector('.b').insertAdjacentHTML('beforeend', '<div class="callc" data-call="' + cm[1] + '"><div class="cr">후보 불러오는 중…</div></div>'); callLoad(cm[1]); }
-    if (x.who === 'pc') { var kd = kindOf(x.body); if (kd) { el.classList.add('k', 'k-' + kd[0]); el.dataset.mid = x.id; el.querySelector('.b').insertAdjacentHTML('afterbegin', '<span class="kb">' + kd[1] + '</span>'); if (!fm && !cm) { var yh = yaHtml(kd, x.body); if (yh) { el.dataset.kn = kd[1]; el.querySelector('.b').insertAdjacentHTML('beforeend', yh); } } } }
+    if (x.who === 'pc' && !dbm) { var kd = kindOf(x.body); if (kd) { el.classList.add('k', 'k-' + kd[0]); el.dataset.mid = x.id; el.querySelector('.b').insertAdjacentHTML('afterbegin', '<span class="kb">' + kd[1] + '</span>'); if (!fm && !cm) { var yh = yaHtml(kd, x.body); if (yh) { el.dataset.kn = kd[1]; el.querySelector('.b').insertAdjacentHTML('beforeend', yh); } } } }
     if (x.who === 'me' && !JMRX.test(x.body || '')) lastMe = Math.max(lastMe, x.id);
     if (firstLoad) el.style.animationDelay = '0s';
     kkPlace(el, x);
@@ -1853,6 +1862,7 @@
       });
       if (added) { markSeen(); cacheSave(); }
       partsDraw(j.parts, pcAdded && !firstLoad);   /* v1.71 */
+      dbtBar(j.dbt);   /* v1.93 */
       Object.keys(j.sts || {}).forEach(function (id) { var el = document.querySelector('#m' + id + ' .sti'); if (el) el.innerHTML = stHtml(j.sts[id]); });
       document.documentElement.classList.toggle('busy', Object.keys(j.sts || {}).some(function (id) { return j.sts[id] === 'wait' || j.sts[id] === 'run'; }));   /* v1.57 멈춤은 일이 있을 때만 */
       if (firstLoad && !list.children.length) list.innerHTML = '<div class="empty"><b>집사</b>에게 무엇이든 맡겨 보세요.<br>사진·파일도 보낼 수 있고, 다 되면 휴대폰 알림으로 알려 드립니다.<br><span style="font-size:12.5px;color:var(--dim)">/새 대화 — 앞 이야기를 잊고 새로 · /멈춤 — 하던 일 끊기</span></div>';
@@ -1862,7 +1872,7 @@
         else { list.scrollTop = list.scrollHeight; }
       }
       firstLoad = false;
-      var running = Object.keys(j.sts || {}).some(function (id) { return j.sts[id] === 'wait' || j.sts[id] === 'run'; });
+      var running = !!j.dbt || Object.keys(j.sts || {}).some(function (id) { return j.sts[id] === 'wait' || j.sts[id] === 'run'; });
       timer = setTimeout(poll, document.hidden ? 15000 : (fast > Date.now() || running) ? 2500 : 5000);
     }).catch(function (e) { if (e.message !== 'key') { $('pcT').textContent = '연결 끊김'; timer = setTimeout(poll, 8000); } });
   }
@@ -2766,7 +2776,7 @@
   function gmSave() { try { localStorage.setItem('mini.gm', gmOn ? '1' : gbOn ? '2' : '0'); } catch (_) {} }
   function gbSet(v) {
     gbOn = !!v; if (gbOn) { gmOn = false; qArm = null; } gmSave();
-    qDraw(); toast(gbOn ? '집사와 제미나이 둘 다에게 물어요 — 다시 누르면 집사만' : '다시 집사에게만 보내요'); txt.focus();
+    qDraw(); toast(gbOn ? '집사와 제미나이가 토론하고 결론을 내요 — 다시 누르면 집사만' : '다시 집사에게만 보내요'); txt.focus();
   }
   function rbGo() {
     if (busy) return;
@@ -2785,7 +2795,7 @@
   })();
   function qDraw() {
     $('quick').innerHTML = '<button type="button" class="gmb' + (gmOn ? ' on' : '') + '" data-q="__gm" title="켜 두면 제미나이에게 물어요">✦ 제미나이</button>'
-      + '<button type="button" class="gmb' + (gbOn ? ' on gbm' : '') + '" data-q="__gb" title="켜 두면 집사와 제미나이 둘 다에게 물어요">⇄ 둘 다</button>'
+      + '<button type="button" class="gmb' + (gbOn ? ' on gbm' : '') + '" data-q="__gb" title="켜 두면 집사와 제미나이가 토론하고 결론을 내요">⇄ 둘 다</button>'
       + '<button type="button" class="gmb" data-q="__rb" title="집사의 마지막 답에 제미나이가 한 번 반박해요">↯ 반박</button>' + QORD.slice(0, QMAIN).map(function (o) { return '<button type="button" data-q="' + esc(o.q[0]) + '"' + (qArm && qArm[0] === o.q[0] ? ' class="on"' : '') + '>' + esc(o.q[0]) + '</button>'; }).join('')
       + '<button type="button" class="mo" data-q="__more">더보기 ▾</button>';
     $('qmore').innerHTML = QORD.slice(QMAIN).map(function (o) { return '<button type="button" data-q="' + esc(o.q[0]) + '">' + esc(o.q[0]) + '</button>'; }).join('');
@@ -2820,6 +2830,62 @@
   document.addEventListener('click', function (e) { if (!$('qmore').hidden && !e.target.closest('#qmore') && !e.target.closest('[data-q="__more"]')) $('qmore').hidden = true; });
   qDraw();
 
+  /* v1.93 토론 — 「둘 다」로 보내면 집사(미니PC)와 제미나이가 번갈아 말하고 클로드가 바퀴마다 판정, 결론 카드로 끝난다 */
+  var DBT = null, dbIn = 0, DBNM = { pc: '집사', gm: '제미나이', judge: '판정' };
+  function dbtBar(d) {
+    DBT = d || null; var b = $('dbb'); if (!b) return;
+    if (!d) { b.hidden = true; dbIn = 0; return; }
+    b.hidden = false; $('dbbN').textContent = '🗣 토론 중 · ' + d.round + '/' + d.maxr + '바퀴 · 다음 ' + (DBNM[d.next] || '');
+    $('dbbS').textContent = d.topic || ''; $('dbbIn').classList.toggle('on', dbIn === d.id); $('dbbIn').textContent = dbIn === d.id ? '넣을 말 쓰는 중' : '토론에 넣기';
+  }
+  $('dbbIn').addEventListener('click', function () {
+    if (!DBT) return;
+    if (dbIn === DBT.id) { dbIn = 0; dbtBar(DBT); toast('토론에 넣기를 껐어요'); return; }
+    dbIn = DBT.id; dbtBar(DBT); toast('다음에 보내는 말이 토론 조건으로 들어가요'); txt.focus();
+    if (txt.value.trim()) send();
+  });
+  $('dbbX').addEventListener('click', function () {
+    if (!DBT || !confirm2('토론을 멈출까요? 지금까지 한 말은 남아요')) return;
+    api('debate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: DBT.id, act: 'stop' }) }).then(function () { toast('토론을 멈췄어요'); dbtBar(null); poll(); }).catch(function (e) { if (e.message !== 'key') toast(e.message); });
+  });
+  function dbtCard(id, again) {
+    var box = document.querySelector('.dba[data-dbt="' + id + '"]'); if (!box) { if (!again) setTimeout(function () { dbtCard(id, 1); }, 300); return; }
+    api('debate?id=' + id).then(function (d) {
+      box.dbt = d; var r = d.result || {}, h = '<button type="button" data-dbo>토론 펼치기 (' + (d.log || []).length + '차례)</button>';
+      if (d.st === 'done') {
+        (r.forks || []).forEach(function (f, i) { h += '<button type="button" data-dbp="' + i + '" title="' + esc(f) + '">' + (i + 1) + '번 고르기</button>'; });
+        if (!(r.forks || []).length) h += '<button type="button" class="go" data-dba>채택</button>';
+        h += '<button type="button" data-dbg>한 번 더</button>';
+      } else if (d.st === 'adopt') { h += '<span class="dst">✓ ' + (r.pick != null && r.forks && r.forks[r.pick] ? '고름 · ' + esc(r.forks[r.pick]) : '채택함') + '</span><button type="button" data-dbg>한 번 더</button>'; }
+      else if (d.st === 'run') h += '<span class="dst">토론 중</span>';
+      else h += '<button type="button" data-dbg>한 번 더</button>';
+      box.innerHTML = h;
+    }).catch(function (e) { if (e.message !== 'key') box.innerHTML = '<span class="dst">' + esc(e.message) + '</span>'; });
+  }
+  function dbtLog(box) {
+    var d = box.dbt, l = box.parentNode.querySelector('.dbl'); if (!d || !l) return;
+    if (!l.hidden) { l.hidden = true; return; }
+    var vs = {}; (d.verdicts || []).forEach(function (v) { vs[v.r] = v; });
+    var h = '', lr = 0;
+    (d.log || []).forEach(function (t, i, a) {
+      h += '<div class="t ' + t.who + '"><b>' + t.r + '바퀴 · ' + (DBNM[t.who] || t.who) + '</b>' + fmt(t.text) + '</div>';
+      var nx = a[i + 1]; if (vs[t.r] && (!nx || nx.r !== t.r)) h += '<div class="v">판정 · ' + (vs[t.r].agreed ? '합의' : vs[t.r].new_point ? '아직 · 새 논점 있음' : '아직 · 새 논점 없음') + (vs[t.r].why ? ' — ' + esc(vs[t.r].why) : '') + '</div>';
+    });
+    if ((d.conds || []).length) h += '<div class="v">덧붙인 조건 · ' + d.conds.map(esc).join(' / ') + '</div>';
+    l.innerHTML = h || '<div class="v">기록이 없어요</div>'; l.hidden = false;
+  }
+  list.addEventListener('click', function (e) {
+    var b = e.target.closest('.dba button'); if (!b) return;
+    var box = b.closest('.dba'), id = Number(box.dataset.dbt);
+    if (b.hasAttribute('data-dbo')) return dbtLog(box);
+    var act = b.hasAttribute('data-dba') ? 'adopt' : b.hasAttribute('data-dbg') ? 'again' : b.hasAttribute('data-dbp') ? 'pick' : '';
+    if (!act) return;
+    if (act === 'again' && !confirm2('같은 주제로 한 번 더 토론할까요? 지난 결론을 다시 따져 봐요')) return;
+    b.disabled = true;
+    api('debate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id, act: act, i: Number(b.dataset.dbp) }) })
+      .then(function () { toast(act === 'again' ? '다시 토론을 시작했어요' : act === 'pick' ? '골랐어요' : '채택했어요'); dbtCard(id); fast = Date.now() + 60000; poll(); })
+      .catch(function (e) { b.disabled = false; if (e.message !== 'key') toast(e.message); });
+  });
   function send() {
     var body = txt.value.trim();
     if (busy) return;
@@ -2836,6 +2902,7 @@
     if (qReply && !body) { toast('답장할 말을 써 주세요'); return; }
     busy = true; bGo.disabled = true;
     var sb = { body: body, files: files }; if (qReply) sb.q = qReply.id;
+    if (dbIn && DBT && DBT.id === dbIn && body && !/^[\[\/]/.test(body)) { sb = { body: body.replace(/^(둘 다 물어봐|@제미나이)\s*/, ''), files: files, dbt: dbIn }; dbIn = 0; dbtBar(DBT); }   /* v1.93 토론에 넣기 */
     api('send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sb) })
       .then(function (j) { txt.value = ''; grow(); pending = []; shotN = 0; drawChips(); if (qReply) { if (j && j.room) toast('「' + j.room + '」 채팅에도 보냈어요'); replyOff(); } fast = Date.now() + 60000; localSeeing(); poll(); })
       .catch(function (e) { if (e.message !== 'key') toast(e.message); })
@@ -3421,7 +3488,7 @@
   /* v1.90 달력 끌기 진단(사용자 2026-12-12 「달력 드래그앤드랍 여전히 안되네」 — PC 마우스) — 달력에서 누르고 끌고 놓은 차례를 관문 cal/diag에 남긴다(일정 제목은 안 보냄, 한 번 열 때 15번까지) */
   var ddLog = [], ddSent = 0, ddT = 0, ddOver = 0, ddLastO = '';
   function ddNote(x) { ddLog.push(Math.round(performance.now()) + ' ' + x); if (ddLog.length > 40) ddLog.shift(); }
-  function ddFlush(why) { clearTimeout(ddT); if (ddSent >= 15 || !ddLog.length || !key) return; ddSent++; var b = { v: 'v1.92', why: why, ua: navigator.userAgent.slice(0, 160), w: innerWidth, log: ddLog.splice(0) }; api('cal/diag', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).catch(function () {}); }
+  function ddFlush(why) { clearTimeout(ddT); if (ddSent >= 15 || !ddLog.length || !key) return; ddSent++; var b = { v: 'v1.93', why: why, ua: navigator.userAgent.slice(0, 160), w: innerWidth, log: ddLog.splice(0) }; api('cal/diag', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).catch(function () {}); }
   function ddWhat(t) { if (!t || !t.closest) return '?'; var e = t.closest('.ev'), c = t.closest('#bcGrid .cd,#sideCal .cd'); return (t.closest('#calv') ? 'big' : t.closest('#sideCal') ? 'side' : 'other') + ' ' + t.tagName.toLowerCase() + '.' + String(t.className || '').slice(0, 30) + (e ? ' ev[' + (e.getAttribute('draggable') || '-') + (e.dataset.eid ? ',eid' : '') + (e.dataset.mid ? ',mid' : '') + ']' : '') + (c ? ' cd=' + c.dataset.d : ''); }
   function ddIn(e) { return e.target && e.target.closest && e.target.closest('#calv,#sideCal'); }
   document.addEventListener('mousedown', function (e) { if (!ddIn(e)) return; ddOver = 0; ddLastO = ''; ddNote('down b' + e.button + ' ' + ddWhat(e.target) + (e.defaultPrevented ? ' PREVENTED' : '')); }, true);

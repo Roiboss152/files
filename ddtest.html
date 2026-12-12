@@ -1469,7 +1469,7 @@ try{localStorage.setItem('ddtest.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY1
 
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   /* v1.71 화면 휴대폰 저장: 마지막 대화 40개를 이 기기에 두었다가, 열자마자 먼저 그린다(첫 응답이 오면 새것으로 바꿔 그림) */
-  var CACHE_STORE = 'mini.cache', cacheMsgs = [];
+  var CACHE_STORE = 'ddtest.cache', cacheMsgs = [];
   function cacheLoad() { try { return JSON.parse(store(CACHE_STORE) || '[]') || []; } catch (e) { return []; } }
   function cacheSave() { if (!key) return; var a = cacheMsgs.slice(-40), t = JSON.stringify(a); while (t.length > 300000 && a.length > 5) { a = a.slice(5); t = JSON.stringify(a); } store(CACHE_STORE, t); }
   function cacheDraw() {
