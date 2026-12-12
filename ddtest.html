@@ -14,7 +14,7 @@ window.fetch=function(u,o){u=String(u);if(u.indexOf('kt-gate')<0)return of.apply
  else if(/^memo/.test(p))j={ok:true,memos:[],items:[]};
  return Promise.resolve(new Response(JSON.stringify(j),{status:200,headers:{'content-type':'application/json'}}));};
 ['dragstart','dragenter','dragover','drop','dragend','mousedown','mouseup','pointerdown'].forEach(function(t){document.addEventListener(t,function(e){var x=e.target;window.__log.push(t+' '+(x&&x.className||x&&x.tagName)+' dp='+e.defaultPrevented);if(window.__log.length>400)window.__log.splice(0,100);},true);});
-try{localStorage.setItem('mini.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY12');}catch(_){}
+try{localStorage.setItem('ddtest.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY12');}catch(_){}
 })();
 </script>
 <meta charset="utf-8">
@@ -1450,7 +1450,7 @@ try{localStorage.setItem('mini.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY12'
   setTimeout(function () { jiIntro(); setInterval(jiIdle, 3000); }, 1600);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(jiIntro, 300); });
   var GATE = 'https://kt-gate.roi0925003.workers.dev';
-  var KEY_STORE = 'mini.k';
+  var KEY_STORE = 'ddtest.k';
   var $ = function (id) { return document.getElementById(id); };
   var list = $('list'), txt = $('txt'), bGo = $('bGo'), chips = $('chips');
   var recent = [];
@@ -1458,7 +1458,7 @@ try{localStorage.setItem('mini.k','TESTKEYTESTKEYTESTKEYTESTKEYTESTKEYTESTKEY12'
 
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   /* v1.71 화면 휴대폰 저장: 마지막 대화 40개를 이 기기에 두었다가, 열자마자 먼저 그린다(첫 응답이 오면 새것으로 바꿔 그림) */
-  var CACHE_STORE = 'mini.cache', cacheMsgs = [];
+  var CACHE_STORE = 'ddtest.c', cacheMsgs = [];
   function cacheLoad() { try { return JSON.parse(store(CACHE_STORE) || '[]') || []; } catch (e) { return []; } }
   function cacheSave() { if (!key) return; var a = cacheMsgs.slice(-40), t = JSON.stringify(a); while (t.length > 300000 && a.length > 5) { a = a.slice(5); t = JSON.stringify(a); } store(CACHE_STORE, t); }
   function cacheDraw() {
