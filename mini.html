@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="집사">
 <title>집사</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script>/* v1.98 바탕화면 미니 창 안에 넣을 때(?emb=1) — 머리 줄·아래 탭 줄을 숨기고 미니 창 탭이 대신 고른다 */try{if(/[?&]emb=1/.test(location.search)&&window.parent!==window)document.documentElement.classList.add("emb")}catch(e){}</script>
 <script>try{var t=localStorage.getItem("mini.theme");if(t==="pastel"||t==="soft")t="sage";if(localStorage.getItem("mini.font")==="mg")document.documentElement.classList.add("f-mg");if(/^(lens|sage|forest|paper|notion)$/.test(t)){document.documentElement.classList.add("t-"+t,"lt");var F={sage:"Noto+Serif+KR:wght@400;500",forest:"Noto+Serif+KR:wght@500;600",paper:"Nanum+Pen+Script"}[t];if(F)document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family='+F+'&display=swap">')}}catch(e){}</script>
 <style>
   :root{--bg:#020204;--panel:rgba(15,19,26,.86);--line:rgba(255,255,255,.08);--acc:#4facfe;--acc2:#7cc4ff;--mut:#8b93a1;--dim:#5a6270;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;}
@@ -726,6 +727,15 @@
     header #bMore{display:block;order:1;margin-right:auto;font-size:16px!important;padding:3px 11px!important}
     header .mmenu,header .thmp{left:14px;right:auto}
   }
+
+  /* ── v1.98 미니 창 모드(html.emb) — 사용자 2026-12-13 「달력은 집사 페이지처럼 상세하게, 오늘·메모는 모바일과 똑같이, 채팅은 웹버전처럼」.
+     바탕화면 미니 창(jw.html)이 이 화면을 탭 안에 그대로 띄운다. 머리 줄과 아래 탭 줄은 미니 창 쪽에 있으니 여기선 숨긴다 ── */
+  html.emb header{display:none!important}
+  html.emb .mtabs{display:none!important}
+  html.emb .pstrip{display:none!important}
+  .pi .ft a.mfo{text-decoration:none;font-size:13px;margin-right:4px}
+  /* 달력 칸에 파일을 끌어 왔을 때 */
+  .wcal .cd.fdrop,#sideCal .cd.fdrop{background:rgba(255,196,77,.22)!important;box-shadow:inset 0 0 0 2px #ffc44d}
   .fhint{display:none!important}
   @media (pointer:coarse){.quick,.qmore{display:none!important}}
   .m .b.jm{padding:7px 12px;font-size:13.5px;line-height:1.5}
@@ -1304,7 +1314,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.97</span></h1>
+    <h1><b>집사</b><span class="ver">v1.98</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -3502,10 +3512,28 @@
     else if (e.ctrlKey || e.altKey) cvPaste({ id: g.id, cal: g.cal }, c.dataset.d);   /* v1.82 Ctrl 끌기 = 복사 */
     else cvMoveTo(g.id, g.cal, c.dataset.d);
   }, true);
+
+  /* v1.98 바탕화면·탐색기 파일을 달력 날짜 칸에 끌어 놓으면 → 파일을 올리고 그날 메모로 붙인다(사용자 2026-12-13 「끌어놓기 메모」) */
+  function fileDrag(e) { return !dragEv && e.dataTransfer && [].indexOf.call(e.dataTransfer.types || [], 'Files') >= 0 && [].indexOf.call(e.dataTransfer.types || [], 'text/x-jibsa-clip') < 0; }
+  function fdClear() { Array.prototype.forEach.call(document.querySelectorAll('.cd.fdrop'), function (x) { x.classList.remove('fdrop'); }); }
+  document.addEventListener('dragover', function (e) {
+    if (!key || !fileDrag(e)) return; var c = cvCellAt(e); fdClear(); if (!c) return;
+    e.preventDefault(); c.classList.add('fdrop'); $('drop').classList.remove('show'); try { e.dataTransfer.dropEffect = 'copy'; } catch (_) {}
+  }, true);
+  document.addEventListener('dragleave', function (e) { if (!e.relatedTarget) fdClear(); }, true);
+  document.addEventListener('drop', function (e) {
+    if (!key || !fileDrag(e) || !e.dataTransfer.files || !e.dataTransfer.files.length) return; var c = cvCellAt(e); fdClear(); if (!c) return;
+    e.preventDefault(); e.stopPropagation(); dragN = 0; $('drop').classList.remove('show');
+    var d = c.dataset.d, md = (+d.slice(5, 7)) + '.' + (+d.slice(8)), fs = [].slice.call(e.dataTransfer.files, 0, 5);
+    toast(md + '에 ' + fs.length + '개 올리는 중…');
+    Promise.all(fs.map(function (f) { return upload(f).then(function (j) { return '📎 ' + (f.name || 'file') + '\n' + GATE + '/mf/' + String(j.k).slice(2); }); })).then(function (L) {
+      return memoPost({ op: 'add', text: L.join('\n'), date: d }, md + ' 메모에 파일을 붙였어요');
+    }).catch(function (er) { toast('못 붙였어요 ' + (er && er.message || '')); });
+  }, true);
   /* v1.90 달력 끌기 진단(사용자 2026-12-12 「달력 드래그앤드랍 여전히 안되네」 — PC 마우스) — 달력에서 누르고 끌고 놓은 차례를 관문 cal/diag에 남긴다(일정 제목은 안 보냄, 한 번 열 때 15번까지) */
   var ddLog = [], ddSent = 0, ddT = 0, ddOver = 0, ddLastO = '';
   function ddNote(x) { ddLog.push(Math.round(performance.now()) + ' ' + x); if (ddLog.length > 40) ddLog.shift(); }
-  function ddFlush(why) { clearTimeout(ddT); if (ddSent >= 15 || !ddLog.length || !key) return; ddSent++; var b = { v: 'v1.97', why: why, ua: navigator.userAgent.slice(0, 160), w: innerWidth, log: ddLog.splice(0) }; api('cal/diag', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).catch(function () {}); }
+  function ddFlush(why) { clearTimeout(ddT); if (ddSent >= 15 || !ddLog.length || !key) return; ddSent++; var b = { v: 'v1.98', why: why, ua: navigator.userAgent.slice(0, 160), w: innerWidth, log: ddLog.splice(0) }; api('cal/diag', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).catch(function () {}); }
   function ddWhat(t) { if (!t || !t.closest) return '?'; var e = t.closest('.ev'), c = t.closest('#bcGrid .cd,#sideCal .cd'); return (t.closest('#calv') ? 'big' : t.closest('#sideCal') ? 'side' : 'other') + ' ' + t.tagName.toLowerCase() + '.' + String(t.className || '').slice(0, 30) + (e ? ' ev[' + (e.getAttribute('draggable') || '-') + (e.dataset.eid ? ',eid' : '') + (e.dataset.mid ? ',mid' : '') + ']' : '') + (c ? ' cd=' + c.dataset.d : ''); }
   function ddIn(e) { return e.target && e.target.closest && e.target.closest('#calv,#sideCal'); }
   document.addEventListener('mousedown', function (e) { if (!ddIn(e)) return; ddOver = 0; ddLastO = ''; ddNote('down b' + e.button + ' ' + ddWhat(e.target) + (e.defaultPrevented ? ' PREVENTED' : '')); }, true);
@@ -3650,6 +3678,7 @@
     h += L.map(function (m, i) {
       return '<div class="pi c-' + esc(m.color) + (m.done ? ' done' : '') + '" style="--r:' + ROT[i % ROT.length] + 'deg"' + (big ? ' draggable="true" data-mid="' + m.id + '"' : '') + ' data-pid="' + m.id + '">' + (m.date ? '<span class="dchip">' + (+m.date.slice(5, 7)) + '.' + (+m.date.slice(8)) + '</span>' : '')
         + '<div class="tx" contenteditable="plaintext-only" spellcheck="false">' + esc(m.text) + '</div><div class="ft"><span class="dt">' + esc(m.src === '위젯' ? '📱' : m.src === '노션' ? 'N' : '') + '</span>'
+        + ((String(m.text || '').match(/https:\/\/[^\s]+\/mf\/[A-Za-z0-9_-]+/g) || []).slice(0, 3).map(function (u) { return '<a class="mfo" href="' + esc(u) + '" target="_blank" rel="noopener" title="붙인 파일 열기">📎</a>'; }).join(''))
         + ['노랑', '분홍', '파랑', '초록', '보라'].map(function (c) { return '<button type="button" class="cdot k-' + c + '" data-mc="' + c + '" title="' + c + '"></button>'; }).join('')
         + '<button type="button" data-mmore="1" title="복사·보내기">⋯</button><button type="button" data-mdone="1" title="다 함">' + (m.done ? '↺' : '✓') + '</button><button type="button" data-mdel="1" title="지우기">✕</button></div></div>';
     }).join('');
@@ -3762,6 +3791,7 @@
   /* ── v1.16 휴대폰 — 아래 탭(채팅·달력·메모·오늘) · 머리줄 「⋯」 메뉴 ── */
   function isMob() { return !matchMedia('(min-width:700px)').matches; }
   var TAB = 'chat', HOME = 'today';   /* v1.68 아래 탭 오늘·달력·메모·채팅, 첫 화면 오늘 */
+  var EMB = document.documentElement.classList.contains('emb');
   function tabSet(t, fromCal) {
     TAB = t; Array.prototype.forEach.call(document.querySelectorAll('#mtabs button'), function (b) { b.classList.toggle('on', b.dataset.tab === t); });
     if (vOn) closeView(true);
@@ -3771,6 +3801,7 @@
     if (t === 'memo') { MEMO.sig = ''; memoLoad(); memoDraw(); }
     if (t === 'today') todayDraw();
     $('mMenu').hidden = true;
+    if (EMB) { try { parent.postMessage({ jibsa: 'tab', t: t }, location.origin); } catch (_) {} }   /* v1.98 미니 창 탭 불도 같이 옮긴다 */
   }
   $('mtabs').addEventListener('click', function (e) { var b = e.target.closest('button[data-tab]'); if (!b) return; var was = TAB; tabSet(b.dataset.tab); if (was === HOME && TAB !== HOME) { try { history.pushState({ t: 1 }, ''); } catch (_) {} } });
   window.addEventListener('popstate', function () { if (isMob() && TAB !== HOME && !vOn) tabSet(HOME); });   /* 휴대폰 뒤로 가기 = 첫 화면(오늘)으로 */
