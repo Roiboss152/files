@@ -1347,7 +1347,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.99</span></h1>
+    <h1><b>집사</b><span class="ver">v2.00</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -3161,13 +3161,18 @@
     }).catch(function (e) { toast('올리지 못했어요 — ' + e.message); });
   }
   /* v1.97 사용자 2026-12-13 「브라우저에서 … 우클릭을 해서 최근파일로 보내기」 — 클립 중 확장이 보낸 것(src ext)을 최근 파일 맨 앞에. 한 번 들인 것은 다시 들이지 않는다 */
+  var EXT_FIRST = false; try { EXT_FIRST = localStorage.getItem('mini.extSeen') === null; } catch (_) {}
   var EXT_SEEN = []; try { EXT_SEEN = JSON.parse(localStorage.getItem('mini.extSeen') || '[]') || []; } catch (_) { EXT_SEEN = []; }
   function extMerge(list) {
     var add = (list || []).filter(function (x) { return x && x.src === 'ext' && x.k && x.url && EXT_SEEN.indexOf(x.k) < 0; });
     if (!add.length) return;
+    /* v2.00 사용자 2026-12-13 — 미니 창을 새로 열 때 예전에 보낸 파일까지 「들어왔어요」 알림이 뜸(새 창은 본 기록이 비어 있음).
+       처음 여는 화면은 조용히 기록만 하고, 알림은 10분 안에 보낸 것만 */
+    var first = EXT_FIRST; EXT_FIRST = false;
+    var news = first ? [] : add.filter(function (x) { var t = Date.parse(String(x.at || '')); return isFinite(t) && Date.now() - t < 10 * 6e4; });
     add.slice().reverse().forEach(function (x) { EXT_SEEN.push(x.k); if (!CAPS.some(function (c) { return c.k === x.k; })) CAPS.unshift({ k: x.k, name: x.name, type: x.type, size: x.size, url: x.url, at: Date.now(), used: false, ext: 1 }); });
     EXT_SEEN = EXT_SEEN.slice(-80); try { localStorage.setItem('mini.extSeen', JSON.stringify(EXT_SEEN)); } catch (_) {}
-    capKeep(); sideFiles(); if (!document.hidden && typeof toast === 'function') toast(add.length > 1 ? '크롬에서 보낸 파일 ' + add.length + '개가 최근 파일에 들어왔어요' : '크롬에서 보낸 「' + (add[0].name || '파일') + '」이 최근 파일에 들어왔어요');
+    capKeep(); sideFiles(); if (news.length && !document.hidden && typeof toast === 'function') toast(news.length > 1 ? '크롬에서 보낸 파일 ' + news.length + '개가 최근 파일에 들어왔어요' : '크롬에서 보낸 「' + (news[0].name || '파일') + '」이 최근 파일에 들어왔어요');
   }
   function sideFiles() {
     var C = CAPS.slice(0, 9), L = recent.slice(0, 12 - Math.min(6, C.length)); if (!L.length && !C.length) return;
