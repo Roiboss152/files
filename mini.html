@@ -1365,7 +1365,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v2.03</span></h1>
+    <h1><b>집사</b><span class="ver">v2.04</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -2466,8 +2466,9 @@
   function clMenuShow(x0, y0, ids) {
     var m = $('clMenu'), one = ids.length === 1 ? clipBy(ids[0]) : null, it = [];
     if (one) {
+      if (clCanSend(one) && isMob()) { it.push(['send', '보내기(클로드·카톡 등)']); clFetch(one); }   /* v2.04 휴대폰은 보내기를 맨 위로 — 공유 창에서 클로드 앱 */
       if (one.kind !== 'file') it.push(['copy', '복사']);
-      if (clCanSend(one)) { it.push(['send', '보내기(카톡·문자 등)']); clFetch(one); }   /* v1.67 */
+      if (clCanSend(one) && !isMob()) { it.push(['send', '보내기(카톡·문자 등)']); clFetch(one); }   /* v1.67 */
       it.push(['att', one.k ? '채팅에 첨부' : '입력 칸에 넣기']);
       if (one.kind === 'image') it.push(['big', '크게 보기']);
       if (one.k) { it.push(['box', '광으로(회사 노트북)']); it.push(['dl', '받기']); }
@@ -2541,10 +2542,14 @@
   if (window.ResizeObserver) { var clRo = new ResizeObserver(function () { clMq(); }); ['sp_cl', 'mClip'].forEach(function (k) { if ($(k)) clRo.observe($(k)); }); }   /* 휴대폰 탭을 열어 칸이 보일 때도 다시 잰다 */
   function clPre() {
     if (!matchMedia('(hover:hover)').matches) return;
-    (CLIPS || (PORT && PORT.clips) || []).filter(function (x) { return x.url && (x.kind === 'image' || (x.kind === 'file' && (Number(x.size) || 0) < 10485760)); }).slice(0, 16).forEach(function (x) {
-      if (CLF[x.id]) return; CLF[x.id] = 1;
-      fetch(x.url).then(function (r) { return r.ok ? r.blob() : Promise.reject(); }).then(function (b) { CLF[x.id] = new File([b], clName(x), { type: b.type || x.type || 'application/octet-stream' }); }).catch(function () { delete CLF[x.id]; });
-    });
+    /* v2.04 크롬은 웹 페이지에서 끌어낸 파일을 다른 탭·앱으로 넘기지 않는다 — 파일 미리 받기는 빼고, 그림만 PNG로 바꿔 둔다(끄는 순간 클립보드에 넣으려고) */
+    (CLIPS || (PORT && PORT.clips) || []).filter(function (x) { return x.url && x.kind === 'image'; }).slice(0, 16).forEach(function (x) { clPng(x); });
+  }
+  var CLPNG = {};
+  function clPng(x) {   /* 그림 → PNG 조각(약속). 클립보드는 PNG만 받는다 */
+    if (CLPNG[x.id]) return CLPNG[x.id];
+    var p = fetch(x.url).then(function (r) { return r.ok ? r.blob() : Promise.reject(); }).then(function (bl) { if (/png/.test(bl.type)) return bl; return createImageBitmap(bl).then(function (im) { var c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); return new Promise(function (ok, no) { c.toBlob(function (b) { b ? ok(b) : no(); }, 'image/png'); }); }); });
+    p.catch(function () { delete CLPNG[x.id]; }); CLPNG[x.id] = p; return p;
   }
   document.addEventListener('dragstart', function (e) {
     if (!e.target.closest || !e.target.closest('#sp_cl, #mClip')) return; var ids = clIdsOf(e.target); if (!ids) return;
@@ -2552,18 +2557,27 @@
     dt.setData('text/x-jibsa-clip', ids.join(',')); dt.effectAllowed = 'copy'; $('clPv').hidden = true;
     if (L.length === 1 && L[0].kind === 'text') dt.setData('text/plain', L[0].raw || L[0].text || '');
     if (L.length === 1 && L[0].url && L[0].kind !== 'text') try { dt.setData('DownloadURL', (L[0].type || 'application/octet-stream') + ':' + clName(L[0]) + ':' + new URL(L[0].url, location.href).href); } catch (_) {}   /* 바탕화면·폴더 */
-    L.forEach(function (x) { if (CLF[x.id] instanceof File) try { dt.items.add(CLF[x.id]); } catch (_) {} });   /* 클로드 채팅창 같은 다른 탭 */
+    /* v2.04 클로드 채팅창 같은 다른 탭 — 파일은 못 넘기니 첫 그림을 클립보드에 넣어 두고, 밖에 놓으면 Ctrl+V 안내 */
+    var pic = L.filter(function (x) { return x.kind === 'image' && x.url; })[0]; clDrag = { pic: !!pic, p: null, n: L.length, file: L.some(function (x) { return x.kind === 'file'; }), inside: false };
+    if (pic && navigator.clipboard && window.ClipboardItem) try { clDrag.p = navigator.clipboard.write([new ClipboardItem({ 'image/png': clPng(pic) })]); clDrag.p.catch(function () {}); } catch (_) {}
   });
+  var clDrag = null;
 
   var clDragN = 0, isClipDrag = function (e) { return e.dataTransfer && [].indexOf.call(e.dataTransfer.types || [], 'text/x-jibsa-clip') >= 0; };
   document.addEventListener('dragenter', function (e) { if (!isClipDrag(e) || e.target.closest('#side, #mClip, #sp_cl')) return; clDragN++; $('drop').classList.add('show'); });
   document.addEventListener('dragleave', function (e) { if (!isClipDrag(e)) return; clDragN = Math.max(0, clDragN - 1); if (!clDragN) $('drop').classList.remove('show'); });
   document.addEventListener('dragover', function (e) { if (isClipDrag(e) && !e.target.closest('#side, #mClip, #sp_cl')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
   document.addEventListener('drop', function (e) {
-    if (!isClipDrag(e)) return; e.preventDefault(); clDragN = 0; $('drop').classList.remove('show');
+    if (!isClipDrag(e)) return; e.preventDefault(); clDragN = 0; $('drop').classList.remove('show'); if (clDrag) clDrag.inside = true;
     if (e.target.closest('#side, #mClip, #sp_cl')) return; clipAttach(String(e.dataTransfer.getData('text/x-jibsa-clip') || '').split(',').filter(Boolean)); txt.focus();
   }, true);
-  document.addEventListener('dragend', function () { clDragN = 0; $('drop').classList.remove('show'); });
+  document.addEventListener('dragend', function (e) {
+    clDragN = 0; $('drop').classList.remove('show'); var d = clDrag; clDrag = null;
+    if (!d || d.inside) return;   /* 집사 화면 안에 놓았으면 안내 없음 */
+    var bad = function () { toast('그림을 복사하지 못했어요 — 오른쪽 클릭 「복사」를 눌러 주세요'); };
+    if (d.pic) { if (d.p) d.p.then(function () { toast((d.n > 1 ? '첫 그림을' : '그림을') + ' 복사해 뒀어요 — 클로드 창에서 Ctrl+V'); }, bad); else bad(); }   /* 쓰기가 끝난 뒤 알림 */
+    else if (d.file) toast('파일은 오른쪽 클릭 「받기」 뒤, 크롬 다운로드 창에서 끌어 주세요');
+  });
   if (matchMedia('(hover:hover)').matches) {   /* PC — 그림에 마우스를 대면 클립 칸 옆에 작게 */
     document.addEventListener('mouseover', function (e) {
       var im = e.target.closest && e.target.closest('#sp_cl img.clbig, #sp_cl img[data-pv]'); var pv = $('clPv');
