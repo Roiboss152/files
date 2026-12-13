@@ -1304,7 +1304,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.96</span></h1>
+    <h1><b>집사</b><span class="ver">v1.97</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -2129,6 +2129,7 @@
     if (j.inven && (j.inven.items || []).length) P.iv = '<div class="box"><h4>🔥 오늘의 화제 <a class="pmore" href="https://m.inven.co.kr/board/webzine/2097/#open-issue-topic" target="_blank" rel="noopener" data-view="iv" data-vt="인벤 오픈 이슈 갤러리">인벤 ↗</a></h4>' + j.inven.items.map(function (x, i) { return '<div class="pit" style="animation-delay:' + (i * 0.04) + 's"><a href="' + esc(x.url) + '" target="_blank" rel="noopener" data-view="iv" data-vt="' + esc(x.title) + '"><i>' + x.n + '</i>' + esc(x.title) + (x.cm ? ' <span class="pcm' + (ivHot.indexOf(i) >= 0 ? ' hot' : '') + '">[' + x.cm + ']</span>' : '') + '</a>' + (x.sum ? '<small>' + esc(x.sum) + '</small>' : '') + '</div>'; }).join('') + '</div>';
     /* v1.44 클립 — 폰·PC에서 복사한 것(24시간). 누르면 이 기기 클립보드로 */
     var CL = CLIPS || j.clips;
+    extMerge(CL);   /* v1.97 크롬 확장 「집사로 보내기」가 보낸 파일 → 최근 파일 */
     if (CL) {   /* v1.48 캡처카드로 한 번에 찍은 것은 한 줄로 묶어 「+N」 — 마우스를 대거나 누르면 펼침 */
       var rows = [], g = null;
       CL.forEach(function (x) { if (/^card:/.test(x.src) && g && g.src === x.src) { g.items.push(x); return; } g = { src: x.src, items: [x] }; rows.push(g); });
@@ -3114,6 +3115,15 @@
       if (onDone) try { onDone(entry); } catch (_) {}
     }).catch(function (e) { toast('올리지 못했어요 — ' + e.message); });
   }
+  /* v1.97 사용자 2026-12-13 「브라우저에서 … 우클릭을 해서 최근파일로 보내기」 — 클립 중 확장이 보낸 것(src ext)을 최근 파일 맨 앞에. 한 번 들인 것은 다시 들이지 않는다 */
+  var EXT_SEEN = []; try { EXT_SEEN = JSON.parse(localStorage.getItem('mini.extSeen') || '[]') || []; } catch (_) { EXT_SEEN = []; }
+  function extMerge(list) {
+    var add = (list || []).filter(function (x) { return x && x.src === 'ext' && x.k && x.url && EXT_SEEN.indexOf(x.k) < 0; });
+    if (!add.length) return;
+    add.slice().reverse().forEach(function (x) { EXT_SEEN.push(x.k); if (!CAPS.some(function (c) { return c.k === x.k; })) CAPS.unshift({ k: x.k, name: x.name, type: x.type, size: x.size, url: x.url, at: Date.now(), used: false, ext: 1 }); });
+    EXT_SEEN = EXT_SEEN.slice(-80); try { localStorage.setItem('mini.extSeen', JSON.stringify(EXT_SEEN)); } catch (_) {}
+    capKeep(); sideFiles(); if (!document.hidden && typeof toast === 'function') toast(add.length > 1 ? '크롬에서 보낸 파일 ' + add.length + '개가 최근 파일에 들어왔어요' : '크롬에서 보낸 「' + (add[0].name || '파일') + '」이 최근 파일에 들어왔어요');
+  }
   function sideFiles() {
     var C = CAPS.slice(0, 9), L = recent.slice(0, 12 - Math.min(6, C.length)); if (!L.length && !C.length) return;
     var sf = $('sideFiles'), n0 = C.length + L.length, k0 = C[0] && C[0].k, fl = sideFiles._k !== undefined && k0 && k0 !== sideFiles._k; sideFiles._k = k0 || '';
@@ -3495,7 +3505,7 @@
   /* v1.90 달력 끌기 진단(사용자 2026-12-12 「달력 드래그앤드랍 여전히 안되네」 — PC 마우스) — 달력에서 누르고 끌고 놓은 차례를 관문 cal/diag에 남긴다(일정 제목은 안 보냄, 한 번 열 때 15번까지) */
   var ddLog = [], ddSent = 0, ddT = 0, ddOver = 0, ddLastO = '';
   function ddNote(x) { ddLog.push(Math.round(performance.now()) + ' ' + x); if (ddLog.length > 40) ddLog.shift(); }
-  function ddFlush(why) { clearTimeout(ddT); if (ddSent >= 15 || !ddLog.length || !key) return; ddSent++; var b = { v: 'v1.96', why: why, ua: navigator.userAgent.slice(0, 160), w: innerWidth, log: ddLog.splice(0) }; api('cal/diag', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).catch(function () {}); }
+  function ddFlush(why) { clearTimeout(ddT); if (ddSent >= 15 || !ddLog.length || !key) return; ddSent++; var b = { v: 'v1.97', why: why, ua: navigator.userAgent.slice(0, 160), w: innerWidth, log: ddLog.splice(0) }; api('cal/diag', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).catch(function () {}); }
   function ddWhat(t) { if (!t || !t.closest) return '?'; var e = t.closest('.ev'), c = t.closest('#bcGrid .cd,#sideCal .cd'); return (t.closest('#calv') ? 'big' : t.closest('#sideCal') ? 'side' : 'other') + ' ' + t.tagName.toLowerCase() + '.' + String(t.className || '').slice(0, 30) + (e ? ' ev[' + (e.getAttribute('draggable') || '-') + (e.dataset.eid ? ',eid' : '') + (e.dataset.mid ? ',mid' : '') + ']' : '') + (c ? ' cd=' + c.dataset.d : ''); }
   function ddIn(e) { return e.target && e.target.closest && e.target.closest('#calv,#sideCal'); }
   document.addEventListener('mousedown', function (e) { if (!ddIn(e)) return; ddOver = 0; ddLastO = ''; ddNote('down b' + e.button + ' ' + ddWhat(e.target) + (e.defaultPrevented ? ' PREVENTED' : '')); }, true);
