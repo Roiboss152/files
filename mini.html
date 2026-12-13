@@ -600,6 +600,11 @@
   .bigcal .wcal .cd .wxc.past{opacity:.72}.bigcal .wcal .cd .wxc.past i{filter:grayscale(.35)}
   .bigcal .wcal .cd.out .wxc{opacity:.45}
   @media (max-width:699px){.bigcal .wcal .cd .wxc{top:3px;right:2px}.bigcal .wcal .cd .wxc span{display:none}}
+  /* v2.02 사용자 2026-12-13 「pc는 2배 모바일은 1.25배로」 — 큰 달력 날짜 글자 15px→30px(휴대폰 19px), 오늘 칸 빨간 상자도 같이 키움, 날씨는 날짜 높이에 맞춰 조금 내림 */
+  .bigcal .wcal .cd .n{font-size:30px;line-height:36px;letter-spacing:-.5px;padding-left:5px}
+  .bigcal .wcal .cd.today .n span{min-width:42px;height:38px;line-height:38px;border-radius:10px;padding:0 4px;text-align:center}
+  .bigcal .wcal .cd .wxc{top:13px}
+  @media (max-width:699px){.bigcal .wcal .cd .n{font-size:19px;line-height:24px;letter-spacing:0;padding-left:3px}.bigcal .wcal .cd.today .n span{min-width:27px;height:26px;line-height:26px;border-radius:8px;padding:0 3px}.bigcal .wcal .cd .wxc{top:5px}}
   .dayp h5 .dwx{margin-left:auto;font-size:12px;font-weight:600;color:#4b5563}
   /* v2.01 사용자 「회색글씨가 안보여」 — 밝은 스킨(html.lt·t-paper)의 h4·.pwx span 규칙이 날씨 카드 글씨를 회색으로 덮던 것: 날씨 카드 안 글씨는 늘 밝게 */
   .box.wxcard>h4,.box.wxcard>h4 .pago,.box.wxcard .pwx b,.box.wxcard .pwx span,.box.wxcard .pwx small{color:#f4f8fd!important;text-shadow:0 1px 3px rgba(0,0,0,.45)!important}
@@ -1358,7 +1363,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v2.01</span></h1>
+    <h1><b>집사</b><span class="ver">v2.02</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
