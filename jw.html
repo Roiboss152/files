@@ -9,6 +9,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 /* 집사 미니 창 — 회사PC·집PC 바탕화면 구석에 늘 떠 있는 가벼운 집사 화면(시안 A 유리 띠, 2026-12-13 사용자 고름)
+   v1.07(2026-12-13): 「드라이브」 갈래 맨 위에 마지막으로 드라이브를 확인한 시각(「드라이브 확인 18:01」, 확인하는 동안은 「드라이브 확인 중」) — 집사 상주 1.09부터 보냄.
+     1.09는 최근 파일을 열 때 마지막 확인이 1분 넘었으면 드라이브를 다시 확인한다(다른 채팅이 클라우드로 올린 파일이 20분씩 늦게 보이던 문제)
    v1.06(2026-12-13): 최근 파일의 집사 상주 새 판(JibsaDesk_v….zip) 단추를 「설치」에서 「업데이트」로 — 누르면 집사 상주가 풀고 바로 바꿔 깐다(1.07부터). 1.06 이하는 이번 한 번만 install.cmd를 누르라고 알려 준다.
      지금 깔린 판과 같거나 옛 zip은 목록에서 숨기고(맨 위로 보낸 것은 「깔림」으로 남김), 더 새 판이 생기면 「최근 파일」 칸에 작은 점을 띄운다
    v1.05(2026-12-13): 톱니 옆에 「작게」 단추 — 누르면 미니 창이 숨고 화면 오른쪽 아래에 작은 「다시 크게」 단추가 뜬다(집사 상주 1.08부터 보임, 그 전 판에서는 단추를 숨김)
@@ -102,6 +104,7 @@ body.ask .g::after{animation:edge 1.8s ease-in-out infinite}
 .pn.on{display:block;animation:pnIn .35s var(--ease)}
 @keyframes pnIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .pad{display:block;padding:10px 18px}
+.dk{display:block;padding:2px 18px 6px;font-size:11px;color:var(--dim)}
 /* 최근 파일 */
 .ff{display:flex;gap:13px;padding:8px 18px 6px;overflow-x:auto;scrollbar-width:none}
 .ff::-webkit-scrollbar{display:none}
@@ -146,7 +149,7 @@ body.drag .drop{display:flex}
   </div>
   <div class="drop" id="drop" aria-hidden="true"><span>여기 놓으면 집사에게 보내요</span><small id="dropS"></small></div>
   <form class="inp" id="f" autocomplete="off"><input id="txt" placeholder="집사에게 한 줄" maxlength="2000" spellcheck="false"><button id="go" type="submit" aria-label="보내기">↵</button></form>
-  <div class="foot"><button type="button" id="big">크게 열기</button><button type="button" id="rf">새로 고침</button><span class="ver" style="margin-left:auto">v1.06</span></div>
+  <div class="foot"><button type="button" id="big">크게 열기</button><button type="button" id="rf">새로 고침</button><span class="ver" style="margin-left:auto">v1.07</span></div>
 </main>
 <div class="toast" id="toast"></div>
 <script>
@@ -364,7 +367,9 @@ body.drag .drop{display:flex}
   function pkgOld(f) { var v = pkgVer(f.name), h = hostV(); return v > 0 && h > 0 && v <= h; }
   function pkgNew() { var h = hostV(), top = 0; (FILES || []).forEach(function (f) { var v = pkgVer(f.name); if (v > top) top = v; }); return h > 0 && top > h ? top : 0; }
   function pkgDot() { var v = pkgNew(); if (v && v > (parseFloat(store('jw.pkgSeen') || '0') || 0) && TAB !== 'file') { tabEl('file').classList.add('dot'); playTab('file'); } }
-  var PKGWAIT = '';
+  var PKGWAIT = '', DRVAT = 0, DRVBUSY = false;
+  /* v1.07 드라이브를 마지막으로 확인한 시각(집사 상주 1.09부터) */
+  function drvLine() { if (FK !== 'drive' || !DRV || (!DRVAT && !DRVBUSY)) return ''; if (DRVBUSY) return '<span class="dk">드라이브 확인 중</span>'; var k = new Date(DRVAT + 9 * 3600e3); return '<span class="dk">드라이브 확인 ' + p2(k.getUTCHours()) + ':' + p2(k.getUTCMinutes()) + '</span>'; }
   function filesAll() { return EXT.concat((FILES || []).filter(function (f) { return f.pin || !pkgOld(f); })).sort(function (a, b) { return (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || b.mt - a.mt; }); }
   function fileById(id) { return filesAll().filter(function (x) { return x.id === id; })[0]; }
   function filesAsk() {
@@ -379,11 +384,11 @@ body.drag .drop{display:flex}
   function filesDraw() {
     if (!FILES) return;
     var L = filesAll().filter(function (f) { return FK === 'all' || f.kind === FK; });
-    $('flist').innerHTML = !L.length ? '<span class="pad none">' + (FK === 'all' ? '최근 7일 동안 생긴 파일이 없어요' : FK === 'pin' ? '탐색기에서 오른쪽 단추 → 「집사 최근 파일로 보내기」로 올린 파일이 여기 보여요' : FK === 'drive' && !DRV ? '이 PC에서 구글 드라이브(G:) 폴더를 못 찾았어요' : FNAME[FK] + ' 파일이 최근 7일 동안 없어요') + '</span>' : L.map(function (f) {
+    $('flist').innerHTML = drvLine() + (!L.length ? '<span class="pad none">' + (FK === 'all' ? '최근 7일 동안 생긴 파일이 없어요' : FK === 'pin' ? '탐색기에서 오른쪽 단추 → 「집사 최근 파일로 보내기」로 올린 파일이 여기 보여요' : FK === 'drive' && !DRV ? '이 PC에서 구글 드라이브(G:) 폴더를 못 찾았어요' : FNAME[FK] + ' 파일이 최근 7일 동안 없어요') + '</span>' : L.map(function (f) {
       var th = f.img ? '<img alt="" loading="lazy" draggable="false" src="' + (f.xt ? esc(f.url) : '/__jd/t/' + encodeURIComponent(f.id)) + '">' : esc(String(f.ext || '파일').toUpperCase().slice(0, 4));
       if (f.xt) return '<div class="fr" draggable="false" data-id="' + esc(f.id) + '" title="누르면 브라우저로 열기 · ' + TIP + '"><span class="th">' + th + '</span><span class="fi"><span class="fn">' + esc(f.name) + '</span><span class="fm"><b>보낸 것</b> · 크롬 · ' + ago(f.mt) + ' · ' + sz(f.size) + '</span></span><button type="button" class="fx" data-unpin="1" title="최근 파일에서 빼기">빼기</button><button type="button" class="fs" data-send="1">보내기</button></div>';
       return '<div class="fr" draggable="false" data-id="' + esc(f.id) + '" title="누르면 열기 · 「폴더」나 오른쪽 단추로 그 자리 열기 · ' + TIP + '"><span class="th">' + th + '</span><span class="fi"><span class="fn">' + esc(f.name) + '</span><span class="fm">' + (f.pin ? '<b>보낸 것</b>' : (FNAME[f.kind] || '')) + ' · ' + ago(f.mt) + ' · ' + sz(f.size) + '</span></span>' + (f.pin ? '<button type="button" class="fx" data-unpin="1" title="최근 파일 맨 위에서 빼기">빼기</button>' : '') + (pkgVer(f.name) ? (pkgOld(f) ? '<button type="button" class="fs" disabled title="이 판은 이미 깔려 있어요">깔림</button>' : '<button type="button" class="fs" data-inst="1" data-upd="1" title="집사 상주를 이 판으로 바꿔요. 미니 창이 잠깐 꺼졌다 켜져요">업데이트</button>') : INST[f.ext] ? '<button type="button" class="fs" data-inst="1" title="' + (f.ext === 'zip' ? '압축을 풀고 그 폴더를 열어요' : '한 번 더 누르면 실행해요') + '">설치</button>' : '') + '<button type="button" class="fs" data-rev="1" title="탐색기에서 이 파일 자리 열기">폴더</button><button type="button" class="fs" data-send="1">보내기</button></div>';
-    }).join('');
+    }).join(''));
   }
   $('ff').addEventListener('wheel', function (e) { if (e.deltaY) { e.preventDefault(); $('ff').scrollLeft += e.deltaY; } }, { passive: false });
   $('ff').addEventListener('click', function (e) {
@@ -435,7 +440,7 @@ body.drag .drop{display:flex}
   $('flist').addEventListener('contextmenu', function (e) { var r = e.target.closest('.fr'); if (!r) return; e.preventDefault(); if (r.dataset.id.charAt(0) !== 'x') host('jd:reveal:' + r.dataset.id); });
   if (HOST) chrome.webview.addEventListener('message', function (e) {
     var d = e.data; if (!d || typeof d !== 'object') return;
-    if (d.t === 'files') { FILES = d.list || []; DRV = d.drive !== false; extLoad(); if (TAB === 'file') { filesDraw(); var nv = pkgNew(); if (nv) store('jw.pkgSeen', String(nv)); } else pkgDot(); }
+    if (d.t === 'files') { FILES = d.list || []; DRV = d.drive !== false; DRVAT = +d.drvAt || 0; DRVBUSY = !!d.drvBusy; extLoad(); if (TAB === 'file') { filesDraw(); var nv = pkgNew(); if (nv) store('jw.pkgSeen', String(nv)); } else pkgDot(); }
     else if (d.t === 'inst') {
       var im = String(d.m || '');
       /* 집사 상주 1.06 이하는 새 판을 풀고 폴더만 연다: 이번 한 번만 손으로 깔게 알려 준다 */
