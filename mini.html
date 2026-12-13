@@ -13,6 +13,7 @@
 <title>집사</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script>/* v1.98 바탕화면 미니 창 안에 넣을 때(?emb=1) — 머리 줄·아래 탭 줄을 숨기고 미니 창 탭이 대신 고른다 */try{if(/[?&]emb=1/.test(location.search)&&window.parent!==window)document.documentElement.classList.add("emb")}catch(e){}</script>
+<script>/* v1.99 겨울 배경 — 2027-01-06(한국 시각)까지만 */try{if(Date.now()<Date.parse("2027-01-07T00:00:00+09:00"))document.documentElement.classList.add("winter")}catch(e){}</script>
 <script>try{var t=localStorage.getItem("mini.theme");if(t==="pastel"||t==="soft")t="sage";if(localStorage.getItem("mini.font")==="mg")document.documentElement.classList.add("f-mg");if(/^(lens|sage|forest|paper|notion)$/.test(t)){document.documentElement.classList.add("t-"+t,"lt");var F={sage:"Noto+Serif+KR:wght@400;500",forest:"Noto+Serif+KR:wght@500;600",paper:"Nanum+Pen+Script"}[t];if(F)document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family='+F+'&display=swap">')}}catch(e){}</script>
 <style>
   :root{--bg:#020204;--panel:rgba(15,19,26,.86);--line:rgba(255,255,255,.08);--acc:#4facfe;--acc2:#7cc4ff;--mut:#8b93a1;--dim:#5a6270;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;}
@@ -1308,13 +1309,45 @@
   .avp .avt{margin-top:8px;font-size:11px;color:#8b93a1}
   @media (hover:none){#list .m.kk .b{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}}
   @media (max-width:700px){#list .m.kk{max-width:92%}#list .m.kk .kav{width:34px;height:34px;border-radius:12px}#list .m.kk.sp-cl,#list .m.kk.sp-js{padding-left:41px}}
+
+  /* ── v1.99 겨울 배경·크리스마스 말풍선(사용자 2026-12-13 「이걸 집사 채팅창의 배경으로 바꿔줘. 크리스마스 기분나는 말풍선도」) — 사진 4장 30분마다 천천히 바뀜, 어두운 막, 가벼운 눈, 내 말풍선 와인+금테, 집사 말풍선 반투명 흰색+눈 쌓임. 2027-01-06 지나면 저절로 원래대로 ── */
+  .wint{display:none}
+  html.winter .wint{display:block;position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#0b1018}
+  html.winter .wint .wi{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity 4s ease}
+  html.winter .wint .wi.on{opacity:1}
+  html.winter .wint .wd{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,22,.5),rgba(6,10,22,.38) 45%,rgba(6,10,22,.58))}
+  /* 눈은 글 위에 얹는다 — 글 밑에서 움직이면 크롬이 채팅 글을 따로 그려 글씨가 뿌옇게 됨(v1.34와 같은 까닭) */
+  .wsn{display:none}
+  html.winter .wsn{display:block;position:absolute;left:0;top:0;width:100%;height:0;z-index:2;pointer-events:none}
+  html.winter #list{position:relative;z-index:1;background:transparent}
+  html.winter #list .meta,html.winter #list .m.kk .krow .meta,html.winter #list .knm,html.winter #list .m.sys .b{color:rgba(242,246,252,.9)!important;text-shadow:0 1px 3px rgba(0,0,0,.75)}
+  html.winter #list .knm{font-weight:600}
+  html.winter #list .kday span{background:rgba(8,12,24,.55);color:#eef2f8}
+  html.winter #list .m.job .b{background:rgba(8,12,24,.55)!important;color:#e8eefa!important;border-color:rgba(255,255,255,.28)!important}
+  html.winter #list .empty{color:#eef2f8;text-shadow:0 1px 3px rgba(0,0,0,.75)}
+  html.winter #list .m.kk .krb{color:#eef2f8;border-color:rgba(255,255,255,.4);background:rgba(8,12,24,.35)}
+  /* 내 말풍선 — 짙은 와인색 + 금빛 테 */
+  html.winter #list .m.me .b,html.winter #list .m.kk.sp-me .b{background:linear-gradient(180deg,#741a33,#4f0f22)!important;color:#fff5ea!important;border:1px solid #d9b45a!important;box-shadow:0 0 0 1px rgba(217,180,90,.18),0 6px 16px rgba(0,0,0,.35)!important}
+  html.winter #list .m.me .b a,html.winter #list .m.me .b b{color:#ffe3a3}
+  html.winter #list .m.kk.sp-me .kq{background:rgba(255,255,255,.1);border-left-color:#d9b45a}
+  /* 집사 말풍선 — 반투명 흰색 + 위에 눈 조금 */
+  html.winter #list .m.kk.sp-js .b,html.winter #list .m.pc:not(.kk):not(.sp-cl):not(.sp-gm) .b{--tx:#1c222c;--dim:#5b6472;--mut:#4d5563;--line:rgba(20,30,50,.14);position:relative;background:rgba(255,255,255,.86)!important;color:#1c222c!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 6px 18px rgba(0,0,0,.28)!important;margin-top:4px}
+  html.winter #list .m.kk.sp-js .b::before,html.winter #list .m.pc:not(.kk):not(.sp-cl):not(.sp-gm) .b::before{content:'';position:absolute;left:6px;right:10px;top:-6px;height:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 12' preserveAspectRatio='none'%3E%3Cpath d='M0 12C0 7 3 5 7 6C10 2 16 2 19 5C23 1 30 1 33 5C37 2 43 3 46 5C50 1 57 1 60 5C64 2 70 2 73 5C77 1 84 2 87 5C91 2 97 3 100 7L100 12Z' fill='%23fff'/%3E%3C/svg%3E") center/100% 100% no-repeat;filter:drop-shadow(0 1px 1px rgba(80,100,130,.35));pointer-events:none}
+  html.winter #list .m.kk.sp-js .b b,html.winter #list .m.kk.sp-js .b strong,html.winter #list .m.pc:not(.kk) .b b{color:#11151d}
+  html.winter #list .m.kk.sp-js .b a{color:#1d5fbf}
+  html.winter #list .m.kk.sp-js .b .mh{color:#11151d}
+  html.winter #list .m.kk.sp-js .b code{background:rgba(20,30,50,.08);color:#7a1d33}
+  html.winter #list .m.kk.sp-js .b pre{background:rgba(20,30,50,.06);border-color:rgba(20,30,50,.12)}
+  html.winter #list .m.kk.sp-js .fxa button:not(.go){background:rgba(20,30,50,.06);color:#1c222c}
+  /* 클로드·제미나이 말풍선은 제 색 그대로, 그림자만 */
+  html.winter #list .m.kk.sp-cl .b,html.winter #list .m.kk.sp-gm .b{box-shadow:0 6px 16px rgba(0,0,0,.3)}
 </style>
 </head>
 <body>
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.98</span></h1>
+    <h1><b>집사</b><span class="ver">v1.99</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1331,7 +1364,9 @@
     <div class="alarm" id="alarm" hidden><div class="ring">⏰</div><div class="ar1">일정 시간이에요</div><div class="ar2" id="alT">--:--</div><div class="ar3" id="alN"></div><div class="ar4" id="alL"></div><div class="ab"><button type="button" id="alOk">확인</button><button type="button" class="s" id="alSn">10분 뒤 다시</button></div></div>
     <div class="mpane" id="mMemo" hidden><div id="mClip"></div><div class="box memo" id="mMemoIn"></div></div>
     <div class="mpane" id="mToday" hidden></div>
+  <div class="wint" id="wint" aria-hidden="true"><div class="wi"></div><div class="wi"></div><div class="wd"></div></div>
   <div id="list" aria-live="polite"></div>
+  <canvas class="wsn" id="wsn" aria-hidden="true"></canvas>
   <footer id="foot">
     <div class="pmenu" id="plus" hidden>
       <button type="button" data-p="cam" class="mob"><b>📷</b>카메라</button>
@@ -3943,6 +3978,33 @@
     navigator.serviceWorker.register('/mini-sw.js', { scope: '/' }).catch(function () {});
     if (fromSw) setTimeout(check, 4000);
   }
+})();
+</script>
+<script>/* v1.99 겨울 배경 — 사진 4장을 30분마다 천천히 바꾸고(모든 기기 같은 사진), 가벼운 눈을 내린다. 2027-01-07 0시(한국)가 되면 저절로 끔 */
+(function () {
+  var END = Date.parse('2027-01-07T00:00:00+09:00'), H = document.documentElement, box = document.getElementById('wint');
+  if (!box || !H.classList.contains('winter')) return;
+  var L = box.querySelectorAll('.wi'), cv = document.getElementById('wsn'), lst = document.getElementById('list'), cx = cv.getContext && cv.getContext('2d'), cur = -1, top = 0, raf = 0, fl = [], W = 0, Hh = 0;
+  var IMG = ['img/winter/w1.webp', 'img/winter/w2.webp', 'img/winter/w3.webp', 'img/winter/w4.webp'];
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function off() { H.classList.remove('winter'); cancelAnimationFrame(raf); raf = 0; }
+  function pick() {
+    if (Date.now() >= END) return off();
+    var i = Math.floor(Date.now() / 1800000) % IMG.length; if (i === cur) return;
+    var im = new Image(); im.onload = function () { var nx = L[1 - top]; nx.style.backgroundImage = 'url("' + IMG[i] + '")'; nx.classList.add('on'); L[top].classList.remove('on'); top = 1 - top; cur = i; }; im.src = IMG[i];
+  }
+  function size() { var d = Math.min(2, window.devicePixelRatio || 1); W = lst.clientWidth; Hh = lst.clientHeight; cv.style.top = lst.offsetTop + 'px'; cv.style.width = W + 'px'; cv.style.height = Hh + 'px'; cv.width = Math.round(W * d); cv.height = Math.round(Hh * d); if (cx) cx.setTransform(d, 0, 0, d, 0, 0); var n = Math.round(Math.min(70, Math.max(24, W * Hh / 16000))); while (fl.length < n) fl.push(mk(true)); fl.length = n; }
+  function mk(any) { return { x: Math.random() * W, y: any ? Math.random() * Hh : -6, r: .8 + Math.random() * 2.2, v: .25 + Math.random() * .6, s: Math.random() * 6.28, a: .45 + Math.random() * .45 }; }
+  function step() {
+    raf = 0; if (document.hidden || !cx) return;
+    cx.clearRect(0, 0, W, Hh);
+    for (var k = 0; k < fl.length; k++) { var f = fl[k]; f.y += f.v; f.s += .012; f.x += Math.sin(f.s) * .35; if (f.y > Hh + 6) fl[k] = f = mk(false); cx.globalAlpha = f.a; cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fillStyle = '#fff'; cx.fill(); }
+    raf = requestAnimationFrame(step);
+  }
+  function go() { if (!raf && !still && !document.hidden && H.classList.contains('winter')) raf = requestAnimationFrame(step); }
+  pick(); setInterval(pick, 60000);
+  size(); if (window.ResizeObserver) new ResizeObserver(size).observe(lst); else addEventListener('resize', size);
+  document.addEventListener('visibilitychange', go); go();
 })();
 </script>
 </body>
