@@ -719,6 +719,13 @@
   header #bNew,header #bThm{display:none!important}
   header #bStop{display:none!important}
   html.busy header #bStop{display:inline-flex!important;align-items:center}
+  /* v1.95 PC(넓은 화면)에도 ⋯ 메뉴 — 사용자 2026-12-13 「집사 상태 옆에 붙여줘. 스킨이나 설정같은건」. v1.57 뒤로 PC에서 스킨 고를 길이 없던 것 고침 */
+  @media (min-width:700px){
+    header>*{order:2}header>h1,header>.pcs{order:0}
+    header .pcs,.app>header .pcs{margin-right:0}
+    header #bMore{display:block;order:1;margin-right:auto;font-size:16px!important;padding:3px 11px!important}
+    header .mmenu,header .thmp{left:14px;right:auto}
+  }
   .fhint{display:none!important}
   @media (pointer:coarse){.quick,.qmore{display:none!important}}
   .m .b.jm{padding:7px 12px;font-size:13.5px;line-height:1.5}
@@ -1297,7 +1304,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v1.94</span></h1>
+    <h1><b>집사</b><span class="ver">v1.95</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -3488,7 +3495,7 @@
   /* v1.90 달력 끌기 진단(사용자 2026-12-12 「달력 드래그앤드랍 여전히 안되네」 — PC 마우스) — 달력에서 누르고 끌고 놓은 차례를 관문 cal/diag에 남긴다(일정 제목은 안 보냄, 한 번 열 때 15번까지) */
   var ddLog = [], ddSent = 0, ddT = 0, ddOver = 0, ddLastO = '';
   function ddNote(x) { ddLog.push(Math.round(performance.now()) + ' ' + x); if (ddLog.length > 40) ddLog.shift(); }
-  function ddFlush(why) { clearTimeout(ddT); if (ddSent >= 15 || !ddLog.length || !key) return; ddSent++; var b = { v: 'v1.94', why: why, ua: navigator.userAgent.slice(0, 160), w: innerWidth, log: ddLog.splice(0) }; api('cal/diag', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).catch(function () {}); }
+  function ddFlush(why) { clearTimeout(ddT); if (ddSent >= 15 || !ddLog.length || !key) return; ddSent++; var b = { v: 'v1.95', why: why, ua: navigator.userAgent.slice(0, 160), w: innerWidth, log: ddLog.splice(0) }; api('cal/diag', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).catch(function () {}); }
   function ddWhat(t) { if (!t || !t.closest) return '?'; var e = t.closest('.ev'), c = t.closest('#bcGrid .cd,#sideCal .cd'); return (t.closest('#calv') ? 'big' : t.closest('#sideCal') ? 'side' : 'other') + ' ' + t.tagName.toLowerCase() + '.' + String(t.className || '').slice(0, 30) + (e ? ' ev[' + (e.getAttribute('draggable') || '-') + (e.dataset.eid ? ',eid' : '') + (e.dataset.mid ? ',mid' : '') + ']' : '') + (c ? ' cd=' + c.dataset.d : ''); }
   function ddIn(e) { return e.target && e.target.closest && e.target.closest('#calv,#sideCal'); }
   document.addEventListener('mousedown', function (e) { if (!ddIn(e)) return; ddOver = 0; ddLastO = ''; ddNote('down b' + e.button + ' ' + ddWhat(e.target) + (e.defaultPrevented ? ' PREVENTED' : '')); }, true);
@@ -3770,14 +3777,14 @@
   function menuDraw() {
     var app = !!(window.JibsaApp && window.JibsaApp.settings), sp = $('speak') && $('speak').checked;
     $('mMenu').innerHTML = '<button type="button" data-m="new">🆕 새 대화</button><button type="button" data-m="stop" class="stop">⏹ 멈춤 — 하던 일 끊기</button><hr>'
-      + '<button type="button" data-m="thm">🎨 테마<span class="tg">' + THN[thmCur()] + '</span></button><button type="button" data-m="speak">🔊 답 읽어 주기<span class="tg">' + (sp ? '켜짐' : '꺼짐') + '</span></button><button type="button" data-m="jobs">⏰ 예약 고치기</button><button type="button" data-m="mpc">🖥 미니PC 원격</button><button type="button" data-m="mpcset">🖥 미니PC 주소 정하기</button><button type="button" data-m="hpc">🏠 집PC 원격</button><button type="button" data-m="hpcset">🏠 집PC 주소 정하기</button><button type="button" data-m="wpc">🏢 회사PC 원격</button><button type="button" data-m="wpcset">🏢 회사PC 주소 정하기</button>'
+      + '<button type="button" data-m="thm">🎨 스킨·글꼴<span class="tg">' + THN[thmCur()] + '</span></button><button type="button" data-m="speak">🔊 답 읽어 주기<span class="tg">' + (sp ? '켜짐' : '꺼짐') + '</span></button><button type="button" data-m="jobs">⏰ 예약 고치기</button><button type="button" data-m="mpc">🖥 미니PC 원격</button><button type="button" data-m="mpcset">🖥 미니PC 주소 정하기</button><button type="button" data-m="hpc">🏠 집PC 원격</button><button type="button" data-m="hpcset">🏠 집PC 주소 정하기</button><button type="button" data-m="wpc">🏢 회사PC 원격</button><button type="button" data-m="wpcset">🏢 회사PC 주소 정하기</button>'
       + (app ? '<hr><button type="button" data-m="shot">📱 방금 찍은 화면 보내기</button><button type="button" data-m="set">⚙ 앱 설정</button>' : '')
       + '<button type="button" data-m="reload">↻ 새로 고침</button>';
   }
   $('bMore').onclick = function (e) { e.stopPropagation(); var m = $('mMenu'); if (m.hidden) { menuDraw(); m.hidden = false; } else m.hidden = true; };
   $('mMenu').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-m]'); if (!b) return; var a = b.dataset.m;
-    if (a === 'thm') { var TH = Object.keys(THN); thmGo(TH[(TH.indexOf(thmCur()) + 1) % TH.length]); menuDraw(); return; }
+    if (a === 'thm') { e.stopPropagation(); $('mMenu').hidden = true; thmDraw(); $('thmP').hidden = false; return; }   /* v1.95 스킨 고르는 창을 연다(전에는 다음 스킨으로 넘기기만) */
     if (a === 'speak') { $('speak').checked = !$('speak').checked; $('speak').dispatchEvent(new Event('change')); menuDraw(); return; }
     $('mMenu').hidden = true;
     if (a === 'new') { tabSet('chat'); newChat(); } else if (a === 'stop') { if (confirm2('하던 일을 끊을까요?')) stop(); } else if (a === 'jobs') jobs(); else if (a === 'mpc') mpcOpen(); else if (a === 'mpcset') mpcSet(); else if (a === 'hpc') hpcOpen(); else if (a === 'hpcset') hpcSet(); else if (a === 'wpc') wpcOpen(); else if (a === 'wpcset') wpcSet();
