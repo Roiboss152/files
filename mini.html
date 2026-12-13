@@ -593,6 +593,17 @@
   .bigcal .wcal .cd .ev{font-size:11.5px;line-height:17px;margin-top:2px;padding:0 4px}
   .bigcal .wcal .cd .ev[draggable=true]{cursor:grab}
   .bigcal .wcal .cd.today .n span{min-width:24px;height:24px;line-height:24px}
+  /* v2.01 사용자 2026-12-13 「미팅날 날씨도」「과거 실제 날씨 정보도」 — 큰 달력 날짜 칸 오른쪽 위 날씨·최고/최저(지난 날은 실제 — 재분석) */
+  .bigcal .wcal .cd .wxc{position:absolute;top:5px;right:5px;font-size:10.5px;line-height:14px;color:#6b7280;white-space:nowrap;pointer-events:auto}
+  .bigcal .wcal .cd .wxc i{font-style:normal;font-size:12px;margin-right:2px}
+  .bigcal .wcal .cd .wxc b{font-weight:600;color:#d9480f}.bigcal .wcal .cd .wxc u{text-decoration:none;color:#2563eb}
+  .bigcal .wcal .cd .wxc.past{opacity:.72}.bigcal .wcal .cd .wxc.past i{filter:grayscale(.35)}
+  .bigcal .wcal .cd.out .wxc{opacity:.45}
+  @media (max-width:699px){.bigcal .wcal .cd .wxc{top:3px;right:2px}.bigcal .wcal .cd .wxc span{display:none}}
+  .dayp h5 .dwx{margin-left:auto;font-size:12px;font-weight:600;color:#4b5563}
+  /* v2.01 사용자 「회색글씨가 안보여」 — 밝은 스킨(html.lt·t-paper)의 h4·.pwx span 규칙이 날씨 카드 글씨를 회색으로 덮던 것: 날씨 카드 안 글씨는 늘 밝게 */
+  .box.wxcard>h4,.box.wxcard>h4 .pago,.box.wxcard .pwx b,.box.wxcard .pwx span,.box.wxcard .pwx small{color:#f4f8fd!important;text-shadow:0 1px 3px rgba(0,0,0,.45)!important}
+  .box.wxcard>h4 .pmore{color:#dbeafe!important;text-shadow:0 1px 3px rgba(0,0,0,.45)!important}
   .dayp{width:320px;flex-shrink:0;display:flex;flex-direction:column;gap:12px;color:#1d1d1f}
   .dayp .pc{background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 4px 18px rgba(0,0,0,.06)}
   .dayp h5{margin:0 0 8px;font-size:15px;font-weight:800;display:flex;align-items:baseline;gap:6px}
@@ -1347,7 +1358,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v2.00</span></h1>
+    <h1><b>집사</b><span class="ver">v2.01</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -2167,7 +2178,7 @@
     P.use = useBox(u, j.money);   /* v1.80 구독 결제일·남은 크레딧까지 */
     if (w) { var whr = new Date().getHours(), wnt = whr < 6 || whr >= 19, wtx = (w.txt || '') + (w.ico || '');
       var wcond = /비|소나기|뇌우|이슬비|🌧|⛈|🌦/.test(wtx) ? 'rain' : /눈|진눈|🌨|❄/.test(wtx) ? 'snow' : /흐림|구름 ?많|안개|박무|연무|☁/.test(wtx) ? 'cloud' : (wnt || /🌙/.test(wtx)) ? 'night' : 'clear';   /* v1.27 날씨 꾸밈 — 상태·시간대 자동 판별 */
-      P.wx = '<div class="box wxcard" data-wx="' + wcond + '"><span class="wxbg"></span><span class="fx"></span><span class="wcl"></span><span class="woc"></span><span class="wsc"></span><h4>🌤 날씨 <span class="pago">' + ago(w.at) + '</span><a class="pmore" href="' + 'https://search.naver.com/search.naver?query=' + encodeURIComponent((w && w.place ? w.place.split(' ').pop() : '구월동') + ' 주간날씨') + '" target="_blank" rel="noopener">네이버 주간날씨 ↗</a></h4><a class="pwxa" href="' + 'https://search.naver.com/search.naver?query=' + encodeURIComponent((w && w.place ? w.place.split(' ').pop() : '구월동') + ' 주간날씨') + '" target="_blank" rel="noopener" title="네이버 주간날씨 열기">' + '<div class="pwx"><b>' + w.ico + ' ' + w.t + '°</b><span>' + esc(w.place) + ' · ' + esc(w.txt) + ' · 체감 ' + w.feel + '°</span><small>오늘 ' + w.today.lo + '~' + w.today.hi + '° · 비 ' + (w.today.rain || 0) + '%　내일 ' + w.tomorrow.ico + ' ' + w.tomorrow.lo + '~' + w.tomorrow.hi + '°</small></div>' + '</a></div>'; }
+      P.wx = '<div class="box wxcard" data-wx="' + wcond + '"><span class="wxbg"></span><span class="fx"></span><span class="wcl"></span><span class="woc"></span><span class="wsc"></span><h4>🌤 날씨 <span class="pago">' + ago(w.at) + '</span><a class="pmore" href="' + 'https://search.naver.com/search.naver?query=' + encodeURIComponent((w && w.place ? w.place.split(' ').pop() : '구월동') + ' 주간날씨') + '" target="_blank" rel="noopener">네이버 주간날씨 ↗</a></h4><a class="pwxa" href="' + 'https://search.naver.com/search.naver?query=' + encodeURIComponent((w && w.place ? w.place.split(' ').pop() : '구월동') + ' 주간날씨') + '" target="_blank" rel="noopener" title="네이버 주간날씨 열기">' + '<div class="pwx"><b>' + w.ico + ' ' + w.t + '°</b><span>' + (w.phone ? '📍' : '') + esc(w.place) + ' · ' + esc(w.txt) + ' · 체감 ' + w.feel + '°</span><small>오늘 ' + w.today.lo + '~' + w.today.hi + '° · 비 ' + (w.today.rain || 0) + '%　내일 ' + w.tomorrow.ico + ' ' + w.tomorrow.lo + '~' + w.tomorrow.hi + '°</small></div>' + '</a></div>'; }
     if (q) P.q = '<div class="box"><h4>📈 주식 <span class="pago">' + ago(q.at) + '</span><button type="button" class="qref" title="시세 지금 받기" aria-label="시세 지금 받기">↻</button><a class="pmore" href="https://site.roi0925003.workers.dev/" target="_blank" rel="noopener" data-view="q" data-vt="실시간 시세판">시세판 ↗</a></h4>' + (j.qerr ? '<div class="qerr">⚠ 시세 못 받음 · ' + esc(j.qerr.msg) + '</div>' : '') + '<div class="pq">' + q.items.map(function (x) { var p = x.pct, ser = (j.qchart && j.qchart.s || {})[x.k], href = 'https://site.roi0925003.workers.dev/#' + x.k; return '<a href="' + href + '" target="_blank" rel="noopener" data-view="q" data-vt="' + esc(x.nm) + ' — 실시간 시세판" title="' + esc(x.nm) + ' — 실시간 시세판' + '" data-k="' + esc(x.k) + '" data-c="' + x.c + '"><span>' + esc(QNM[x.k] || x.nm) + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</span>' + spark(ser, p) + '<b>' + fmtN(x.c) + '</b><em class="' + (p > 0 ? 'up' : p < 0 ? 'dn' : '') + '">' + (p == null ? '' : (p > 0 ? '+' : '') + Number(p).toFixed(2) + '%') + '</em></a>'; }).join('') + '</div>' + '</div>';
     /* v1.73 사용자 2026-12-12 「덧글 숫자가 높은 상위 3개는 다른 색」 — 댓글 많은 순 3개(같으면 위쪽 글) */
     var ivHot = j.inven ? (j.inven.items || []).map(function (x, i) { return { i: i, c: Number(x.cm) || 0 }; }).filter(function (x) { return x.c > 0; }).sort(function (a, b) { return b.c - a.c || a.i - b.i; }).slice(0, 3).map(function (x) { return x.i; }) : [];
@@ -3346,7 +3357,7 @@
     calDraw();
   }
   function dayInfo(d, D) {   /* 그날 보일 것 모두 */
-    var y = +d.slice(0, 4), H = holidays(y)[d] || [], S = smallDays(y)[d] || [], lu = lunarOf(d), out = { d: d, hol: H.slice(), small: S.slice(), kt: RULE.red[d.slice(5)] || '', lu: lu, ev: [], bd: [], memo: [], jobs: [], vac: false };
+    var y = +d.slice(0, 4), H = holidays(y)[d] || [], S = smallDays(y)[d] || [], lu = lunarOf(d), out = { d: d, hol: H.slice(), small: S.slice(), kt: RULE.red[d.slice(5)] || '', lu: lu, ev: [], bd: [], memo: [], jobs: [], vac: false, wx: D && D.wx ? D.wx[d] || null : null };
     if (D) {
       (D.events || []).forEach(function (e) {
         var s = e.s.slice(0, 10), en = e.allDay ? addD(e.e, -1) : e.e.slice(0, 10);
@@ -3371,6 +3382,7 @@
     var dr = (!e.ro ? ' draggable="true" data-eid="' + esc(e.id) + '" data-cal="' + esc(e.cal) + '"' : '') + (e.ro ? '' : ' data-e="' + esc(e.id) + '"');
     return '<span class="ev ' + (vac ? 'vac' : e.allDay ? 'ad' : 'tm') + '" style="--c:' + esc(c) + ';--b:' + hexA(c, .28) + '"' + dr + '>' + esc(vac && !/■/.test(t) ? '■' + t : t) + '</span>';
   }
+  function wxTip(w) { return (w.src === 'fc' ? '예보' : w.src === 'est' ? '지난 날(예보 모델 추정)' : '지난 날 실제' + (w.src === 'asos' ? '(기상청 관측)' : '(재분석)')) + ' · 구월동 · ' + w.txt + ' ' + w.lo + '~' + w.hi + '°' + (w.src === 'fc' && w.pp != null ? ' · 비 ' + w.pp + '%' : '') + (w.src !== 'fc' && w.rain > 0 ? ' · ' + w.rain + 'mm' : ''); }
   function cellHtml(I, g, big, mon) {
     var cls = ['cd'], dw = dow(I.d), lim = big ? 6 : 3, rows = [], n = 0;
     if (dw === 0) cls.push('sun'); if (dw === 6) cls.push('sat'); if (I.red) cls.push('red');
@@ -3384,7 +3396,8 @@
     I.jobs.forEach(function (j) { push('<span class="ev jb">⏰' + esc(big ? j.t + ' ' + j.name : j.name) + '</span>'); });
     var lu = dw === 0 && I.lu ? '<span class="lu">' + I.lu.m + '.' + I.lu.d + '</span>' : (I.lu && (I.lu.d === 1 || I.lu.d === 15) ? '<span class="lu">' + (I.lu.leap ? '윤' : '') + I.lu.m + '.' + I.lu.d + '</span>' : '');
     var ob = I.small.length ? '<span class="ob">' + esc(I.small.join(' · ')) + '</span>' : '';
-    return '<div class="' + cls.join(' ') + '" data-d="' + I.d + '"><span class="n"><span>' + (+I.d.slice(8)) + '</span></span>' + lu + ob + rows.join('') + (n > lim ? '<span class="more">+' + (n - lim) + '</span>' : '') + '</div>';
+    var wx = big && I.wx ? '<span class="wxc' + (I.wx.src !== 'fc' ? ' past' : '') + '" title="' + esc(wxTip(I.wx)) + '"><i>' + I.wx.ico + '</i><span><b>' + I.wx.hi + '°</b>/<u>' + I.wx.lo + '°</u></span></span>' : '';   /* v2.01 */
+    return '<div class="' + cls.join(' ') + '" data-d="' + I.d + '"><span class="n"><span>' + (+I.d.slice(8)) + '</span></span>' + wx + lu + ob + rows.join('') + (n > lim ? '<span class="more">+' + (n - lim) + '</span>' : '') + '</div>';
   }
   function calHtml(big) {
     var y = CAL.y, m = CAL.m, g = gridOf(y, m), D = CAL.data[calKey(y, m)], cells = [];
@@ -3482,7 +3495,7 @@
   var dayEdit = '';
   function dayDraw() {
     var d = CAL.sel || todayK(), D = CAL.data[calKey(CAL.y, CAL.m)], I = dayInfo(d, D), w = '일월화수목금토'[dow(d)];
-    var h = '<div class="pc"><h5>' + (+d.slice(5, 7)) + '월 ' + (+d.slice(8)) + '일 ' + w + '요일' + (I.lu ? '<small>음 ' + I.lu.m + '.' + I.lu.d + '</small>' : '') + '</h5>';
+    var h = '<div class="pc"><h5>' + (+d.slice(5, 7)) + '월 ' + (+d.slice(8)) + '일 ' + w + '요일' + (I.lu ? '<small>음 ' + I.lu.m + '.' + I.lu.d + '</small>' : '') + (I.wx ? '<span class="dwx" title="' + esc(wxTip(I.wx)) + '">' + I.wx.ico + ' ' + esc(I.wx.txt) + ' ' + I.wx.lo + '~' + I.wx.hi + '°' + (I.wx.src === 'fc' ? (I.wx.pp != null ? ' · 비 ' + I.wx.pp + '%' : '') : I.wx.src === 'est' ? ' · 추정' : ' · 실제') + '</span>' : '') + '</h5>';
     var tg = ''; if (I.kt) tg += '<span class="tag red">' + esc(I.kt) + '</span>'; I.hol.forEach(function (x) { tg += '<span class="tag red">' + esc(x) + '</span>'; }); I.bd.forEach(function (x) { tg += '<span class="tag bd">🎂 ' + esc(x) + '</span>'; }); I.small.forEach(function (x) { tg += '<span class="tag gray">' + esc(x) + '</span>'; });
     h += tg ? '<div>' + tg + '</div>' : '';
     if (!I.ev.length && !I.memo.length && !I.jobs.length) h += '<div class="empty">일정이 없어요</div>';
