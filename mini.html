@@ -253,6 +253,19 @@
   .pq svg path{opacity:.16}
   /* v1.75 사용자 「차트에 마우스 올리면 크게」「등락률에 올리면 오늘 최고·최저」 — 큰 차트·오늘 시세 창(PC는 마우스, 폰은 누르기) */
   .pq svg,.pq em{cursor:zoom-in}
+  /* v2.11 줄 아래로 펼치는 일봉 칸 */
+  .pq a.qon{background:rgba(255,255,255,.07)}
+  .pq .qxp{margin:0 -4px 5px;padding:7px 7px 6px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.035);font-size:11.5px;color:var(--mut);animation:qbIn .15s ease-out}
+  .pq .qxp i{font-style:normal}
+  .pq .qxp svg{width:100%;height:auto;display:block;overflow:visible;cursor:crosshair;touch-action:pan-y;color:var(--mut);margin-top:4px}
+  .pq .qxp svg text{fill:var(--mut);font-size:9.5px;font-variant-numeric:tabular-nums}.pq .qxp svg text.qcv{fill:#fff;font-weight:700}.pq .qxp svg text.qth{fill:#ef5350}.pq .qxp svg text.qtl{fill:#5b9cf0}
+  .pq .qxp .qxh{display:flex;justify-content:space-between;align-items:center;gap:6px}.pq .qxp .qxh b{color:inherit;font-weight:600}
+  .pq .qxp .qxs{font-size:10.5px;padding:1px 7px;border-radius:9px;background:rgba(255,255,255,.08);white-space:nowrap}.pq .qxp .qxs.live{color:#4ade80}.pq .qxp .qxs.dl{color:#fbbf24}.pq .qxp .qxs.cl{color:var(--dim)}
+  .pq .qxp .qxg{display:grid;grid-template-columns:auto 1fr auto 1fr auto 1fr auto 1fr;gap:1px 4px;margin-top:4px;font-size:11px}.pq .qxp .qxg b{text-align:right;font-weight:600;color:inherit}
+  .pq .qxp .qxt,.pq .qxp .qxf{margin-top:4px;line-height:1.45}.pq .qxp .up{color:#f87171}.pq .qxp .dn{color:#60a5fa}
+  .pq .qxp .qxw{padding:14px 0;text-align:center;color:var(--dim)}.pq .qxp .qxw small{display:block;font-size:10.5px;margin-top:2px;opacity:.8}
+  .pq .qxp .qxf{display:flex;justify-content:space-between;align-items:center;gap:6px}.pq .qxp .qxtip{font-size:10.5px;color:var(--dim);min-width:0}
+  .pq .qxp button{flex:none;font:inherit;font-size:11px;padding:3px 9px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;cursor:pointer}
   .qbig{position:fixed;z-index:9999;width:310px;max-width:calc(100vw - 16px);padding:9px 11px 8px;background:rgba(13,17,24,.97);border:1px solid rgba(255,255,255,.14);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:12px;color:#e6e9ef;pointer-events:none;animation:qbIn .12s ease-out}
   .qbig.tch{pointer-events:auto}
   @keyframes qbIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -1412,7 +1425,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v2.10</span></h1>
+    <h1><b>집사</b><span class="ver">v2.11</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1761,12 +1774,26 @@
   }
   function markSeen() { Array.prototype.forEach.call(list.querySelectorAll('.m.pc.k'), function (e) { if (+e.dataset.mid < lastMe) e.classList.add('ks'); }); ywUpd(); }
   /* v1.62 위 띠 — 아직 답하지 않은 허락·답 필요 말이 있으면 「허락 기다림 N」, 누르면 가장 먼저 기다린 말로 */
+  /* v2.11 사용자 2026-12-15 「답장 없이는 못 없애는거야?」 — 「답 기다림」 띠를 길게 누르면(PC는 오른쪽 단추도) 지금 기다리는 말을 모두 지운다. 지운 말 번호는 이 기기에 남겨 새로 그려도 다시 안 뜬다 */
+  var YWD = (function () { try { var a = JSON.parse(localStorage.getItem('jibsa.ywd') || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } })();
+  function ywOn(e) { return !e.classList.contains('ks') && (YWD || []).indexOf(+e.dataset.mid) < 0; }
+  function ywClear() {
+    var w = Array.prototype.filter.call(list.querySelectorAll('.m.pc.k[data-kn]'), ywOn); if (!w.length) return;
+    w.forEach(function (e) { YWD.push(+e.dataset.mid); e.classList.add('ks'); }); YWD = YWD.slice(-300);
+    try { localStorage.setItem('jibsa.ywd', JSON.stringify(YWD)); } catch (_) {}
+    ywUpd(); if (typeof toast === 'function') toast('답 기다림을 지웠어요');
+  }
   function ywUpd() {
-    var w = Array.prototype.filter.call(list.querySelectorAll('.m.pc.k[data-kn]'), function (e) { return !e.classList.contains('ks'); }), b = document.getElementById('ywBar');
+    var w = Array.prototype.filter.call(list.querySelectorAll('.m.pc.k[data-kn]'), ywOn), b = document.getElementById('ywBar');
     if (!w.length) { if (b) b.hidden = true; return; }
-    if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'ywBar'; document.body.appendChild(b);
-      b.onclick = function () { if (isMob() && TAB !== 'chat') tabSet('chat');   /* v1.68 어느 탭에서 눌러도 채팅으로 */
-        var t = Array.prototype.filter.call(list.querySelectorAll('.m.pc.k[data-kn]'), function (e) { return !e.classList.contains('ks'); })[0]; if (!t) return; t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.classList.remove('ywf'); void t.offsetWidth; t.classList.add('ywf'); }; }
+    if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'ywBar'; b.title = '누르면 그 말로 · 길게 누르면 지우기'; document.body.appendChild(b);
+      var lp = 0, lpDone = false;
+      b.addEventListener('pointerdown', function () { lpDone = false; clearTimeout(lp); lp = setTimeout(function () { lpDone = true; if (navigator.vibrate) try { navigator.vibrate(20); } catch (_) {} ywClear(); }, 600); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, function () { clearTimeout(lp); }); });
+      b.addEventListener('contextmenu', function (e) { e.preventDefault(); clearTimeout(lp); if (!lpDone) ywClear(); lpDone = true; });
+      b.style.webkitUserSelect = b.style.userSelect = 'none'; b.style.webkitTouchCallout = 'none';
+      b.onclick = function (e) { if (lpDone) { lpDone = false; e.preventDefault(); return; } if (isMob() && TAB !== 'chat') tabSet('chat');   /* v1.68 어느 탭에서 눌러도 채팅으로 */
+        var t = Array.prototype.filter.call(list.querySelectorAll('.m.pc.k[data-kn]'), ywOn)[0]; if (!t) return; t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.classList.remove('ywf'); void t.offsetWidth; t.classList.add('ywf'); }; }
     var allOk = w.every(function (e) { return e.dataset.kn === '허락'; });
     b.textContent = (allOk ? '허락 기다림 ' : '답 기다림 ') + w.length; b.hidden = false;
   }
@@ -2273,7 +2300,7 @@
     if (w) { var whr = new Date().getHours(), wnt = whr < 6 || whr >= 19, wtx = (w.txt || '') + (w.ico || '');
       var wcond = /비|소나기|뇌우|이슬비|🌧|⛈|🌦/.test(wtx) ? 'rain' : /눈|진눈|🌨|❄/.test(wtx) ? 'snow' : /흐림|구름 ?많|안개|박무|연무|☁/.test(wtx) ? 'cloud' : (wnt || /🌙/.test(wtx)) ? 'night' : 'clear';   /* v1.27 날씨 꾸밈 — 상태·시간대 자동 판별 */
       P.wx = '<div class="box wxcard" data-wx="' + wcond + '"><span class="wxbg"></span><span class="fx"></span><span class="wcl"></span><span class="woc"></span><span class="wsc"></span><h4>🌤 날씨 <span class="pago">' + ago(w.at) + '</span><a class="pmore" href="' + 'https://search.naver.com/search.naver?query=' + encodeURIComponent((w && w.place ? w.place.split(' ').pop() : '구월동') + ' 주간날씨') + '" target="_blank" rel="noopener">네이버 주간날씨 ↗</a></h4><a class="pwxa" href="' + 'https://search.naver.com/search.naver?query=' + encodeURIComponent((w && w.place ? w.place.split(' ').pop() : '구월동') + ' 주간날씨') + '" target="_blank" rel="noopener" title="네이버 주간날씨 열기">' + '<div class="wxn"><span class="wi">' + w.ico + '</span><span class="wt">' + w.t + '<sup>°</sup></span><span class="wm"><b>' + esc(w.txt) + '</b><span>' + (w.phone ? '📍' : '') + esc(w.place) + ' · 체감 ' + w.feel + '°</span><small>오늘 ' + w.today.lo + '° / ' + w.today.hi + '° · 비 ' + (w.today.rain || 0) + '%</small></span></div></a>' + wxfHtml() + '</div>'; wxfLoad(); }
-    if (q) P.q = '<div class="box"><h4>📈 주식 <span class="pago">' + ago(q.at) + '</span><button type="button" class="qref" title="시세 지금 받기" aria-label="시세 지금 받기">↻</button><button type="button" class="qref" data-qe="on" title="종목 편집" aria-label="종목 편집">✎</button><a class="pmore" href="https://site.roi0925003.workers.dev/" target="_blank" rel="noopener" data-view="q" data-vt="실시간 시세판">시세판 ↗</a></h4>' + (j.qerr ? '<div class="qerr">⚠ 시세 못 받음 · ' + esc(j.qerr.msg) + '</div>' : '') + '<div class="pq">' + q.items.map(function (x) { var p = x.pct, ser = (j.qchart && j.qchart.s || {})[x.k], href = 'https://site.roi0925003.workers.dev/#' + x.k; return '<a href="' + href + '" target="_blank" rel="noopener" data-view="q" data-vt="' + esc(x.nm) + ' — 실시간 시세판" title="' + esc(x.nm) + ' — 실시간 시세판' + '" data-k="' + esc(x.k) + '" data-c="' + x.c + '"><span>' + esc(QNM[x.k] || x.nm) + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</span>' + spark(ser, p) + '<b>' + fmtN(x.c) + '</b><em class="' + (p > 0 ? 'up' : p < 0 ? 'dn' : '') + '">' + (p == null ? '' : (p > 0 ? '+' : '') + Number(p).toFixed(2) + '%') + '</em></a>'; }).join('') + '</div>' + '</div>';
+    if (q) P.q = '<div class="box"><h4>📈 주식 <span class="pago">' + ago(q.at) + '</span><button type="button" class="qref" title="시세 지금 받기" aria-label="시세 지금 받기">↻</button><button type="button" class="qref" data-qe="on" title="종목 편집" aria-label="종목 편집">✎</button></h4>' + (j.qerr ? '<div class="qerr">⚠ 시세 못 받음 · ' + esc(j.qerr.msg) + '</div>' : '') + '<div class="pq">' + q.items.map(function (x) { var p = x.pct, ser = (j.qchart && j.qchart.s || {})[x.k]; return '<a href="#" role="button" aria-expanded="' + (QX === x.k) + '"' + (QX === x.k ? ' class="qon"' : '') + ' title="' + esc(x.nm) + ' — 누르면 아래에 일봉이 펼쳐져요" data-k="' + esc(x.k) + '" data-c="' + x.c + '"><span>' + esc(QNM[x.k] || x.nm) + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</span>' + spark(ser, p) + '<b>' + fmtN(x.c) + '</b><em class="' + (p > 0 ? 'up' : p < 0 ? 'dn' : '') + '">' + (p == null ? '' : (p > 0 ? '+' : '') + Number(p).toFixed(2) + '%') + '</em></a>' + (QX === x.k ? qxHtml(x.k) : ''); }).join('') + '</div>' + '</div>';
     if (q && QEDIT) P.q = qEditBox(q); else if (q && j.ytch) P.q = P.q.replace(/<\/div>$/, ytCards(j.ytch) + '</div>');   /* v2.07 */
     /* v1.73 사용자 2026-12-12 「덧글 숫자가 높은 상위 3개는 다른 색」 — 댓글 많은 순 3개(같으면 위쪽 글) */
     var ivHot = j.inven ? (j.inven.items || []).map(function (x, i) { return { i: i, c: Number(x.cm) || 0 }; }).filter(function (x) { return x.c > 0; }).sort(function (a, b) { return b.c - a.c || a.i - b.i; }).slice(0, 3).map(function (x) { return x.i; }) : [];
@@ -2381,6 +2408,82 @@
       else if (s === 'night') { for (i = 0; i < 22; i++) { el = document.createElement('i'); el.className = 'ws'; el.style.left = R(2, 98) + '%'; el.style.top = R(4, 60) + '%'; el.style.animationDuration = R(2, 5) + 's'; el.style.animationDelay = (-R(0, 4)) + 's'; fx.appendChild(el); } }
     });
   }
+  /* v2.11 사용자 2026-12-15 「시세판은 없애고 새 판을 짜줘」 — 옛 시세판 창 대신 주식 줄을 누르면 그 아래에 일봉(약 3달)이 펼쳐진다.
+     종목은 미니 목록(편집한 순서·추가한 종목) 그대로. 일봉 캔들 + 3달 최고·최저(지금 값과 차이 %) + 오늘 고가·저가 가는 선 + 지금 값 꼬리표,
+     상태(실시간·야간 실시간·○분 늦음·장 마감), 「크게 · 오늘 5분봉」(15:20 선 포함). 자료가 없으면 「자료 없음」. 일봉은 문지기 /mini/qday(v3.61), 10분 기억 */
+  var QX = '', QD = {}, QDL = {};
+  function qxItem(k) { var q = (typeof PORT !== 'undefined' && PORT || {}).quote; return q && (q.items || []).filter(function (x) { return x.k === k; })[0]; }
+  function qxPc(a, b) { return b ? (a / b - 1) * 100 : 0; }
+  function qxSg(v) { return (v >= 0 ? '+' : '') + v.toFixed(2) + '%'; }
+  function qxSt(x, D) {
+    if (x && x.sub) return ['live', x.sub];
+    if (!x || !x.open) return ['cl', '장 마감'];
+    var dl = D && D.delay; return dl > 0 ? ['dl', dl + '분 늦음'] : dl === 0 ? ['live', '실시간'] : ['live', '장중'];
+  }
+  function qxLoad(k) {
+    if (QDL[k]) return; QDL[k] = 1;
+    api('qday?k=' + encodeURIComponent(k)).then(function (r) { QD[k] = { rows: r.rows || [], delay: r.delay == null ? null : Number(r.delay), why: r.why || '', got: Date.now() }; })
+      .catch(function (e) { if (e && e.message === 'key') return; QD[k] = { rows: (QD[k] || {}).rows || [], delay: (QD[k] || {}).delay, why: (e && e.message) || '못 받았어요', got: Date.now() - 540000 }; })
+      .then(function () { QDL[k] = 0; qxPaint(k); });
+  }
+  function qxSvg(x, D) {
+    var R = D.rows.slice(-65), n = R.length, W = 290, PW = 238, PH = 118, cur = x && x.c != null ? Number(x.c) : R[n - 1].c;
+    var hi = -Infinity, lo = Infinity, hiI = 0, loI = 0; R.forEach(function (r, i) { if (r.h > hi) { hi = r.h; hiI = i; } if (r.l < lo) { lo = r.l; loI = i; } });
+    var th = x && x.h != null ? Number(x.h) : null, tl = x && x.l != null ? Number(x.l) : null, ylo = Math.min(lo, cur), yhi = Math.max(hi, cur);
+    if (th != null && th > lo * 0.5 && th < hi * 2) yhi = Math.max(yhi, th); else th = null;
+    if (tl != null && tl > lo * 0.5 && tl < hi * 2) ylo = Math.min(ylo, tl); else tl = null;
+    var pad = (yhi - ylo || yhi * 0.01 || 1) * 0.07; ylo -= pad; yhi += pad;
+    var Y = function (v) { return 4 + (yhi - v) / (yhi - ylo) * (PH - 8); }, slot = PW / n, X = function (i) { return slot * (i + 0.5); }, cw = Math.max(1, Math.min(5, slot * 0.68)), s = '';
+    var step = Math.pow(10, Math.floor(Math.log10((yhi - ylo) / 3))), mul = [1, 2, 2.5, 5, 10].filter(function (m) { return (yhi - ylo) / (step * m) <= 4; })[0] || 10; step *= mul;
+    for (var v = Math.ceil(ylo / step) * step; v <= yhi; v += step) s += '<line x1="0" x2="' + PW + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="currentColor" opacity=".13"/><text x="' + (PW + 4) + '" y="' + (Y(v) + 3).toFixed(1) + '">' + fmtN(v) + '</text>';
+    for (var i = 1; i < n; i++) if (R[i].d.slice(5, 7) !== R[i - 1].d.slice(5, 7)) s += '<line x1="' + (slot * i).toFixed(1) + '" x2="' + (slot * i).toFixed(1) + '" y1="0" y2="' + PH + '" stroke="currentColor" opacity=".28" stroke-dasharray="2 3"/><text x="' + (slot * i + 3).toFixed(1) + '" y="' + (PH + 11) + '">' + (+R[i].d.slice(5, 7)) + '월</text>';
+    R.forEach(function (r, i) { var up = r.c >= r.o, c = up ? '#ef5350' : '#5b9cf0', x0 = X(i), yo = Y(r.o), yc = Y(r.c); s += '<line x1="' + x0.toFixed(1) + '" x2="' + x0.toFixed(1) + '" y1="' + Y(r.h).toFixed(1) + '" y2="' + Y(r.l).toFixed(1) + '" stroke="' + c + '"/><rect x="' + (x0 - cw / 2).toFixed(1) + '" y="' + Math.min(yo, yc).toFixed(1) + '" width="' + cw.toFixed(1) + '" height="' + Math.max(1, Math.abs(yc - yo)).toFixed(1) + '" fill="' + c + '"/>'; });
+    /* 3달 최고·최저 표시 */
+    s += '<polygon points="' + X(hiI).toFixed(1) + ',' + (Y(hi) - 2).toFixed(1) + ' ' + (X(hiI) - 3.5).toFixed(1) + ',' + (Y(hi) - 7).toFixed(1) + ' ' + (X(hiI) + 3.5).toFixed(1) + ',' + (Y(hi) - 7).toFixed(1) + '" fill="#ef5350"/>';
+    s += '<polygon points="' + X(loI).toFixed(1) + ',' + (Y(lo) + 2).toFixed(1) + ' ' + (X(loI) - 3.5).toFixed(1) + ',' + (Y(lo) + 7).toFixed(1) + ' ' + (X(loI) + 3.5).toFixed(1) + ',' + (Y(lo) + 7).toFixed(1) + '" fill="#5b9cf0"/>';
+    /* 오늘 고가·저가 가는 선 */
+    if (th != null) s += '<line x1="0" x2="' + PW + '" y1="' + Y(th).toFixed(1) + '" y2="' + Y(th).toFixed(1) + '" stroke="#ef5350" stroke-width=".8" stroke-dasharray="4 2" opacity=".85"/><text x="2" y="' + (Y(th) - 2).toFixed(1) + '" class="qth">오늘 고 ' + fmtN(th) + '</text>';
+    if (tl != null && tl !== th) s += '<line x1="0" x2="' + PW + '" y1="' + Y(tl).toFixed(1) + '" y2="' + Y(tl).toFixed(1) + '" stroke="#5b9cf0" stroke-width=".8" stroke-dasharray="4 2" opacity=".85"/><text x="2" y="' + (Y(tl) + 9).toFixed(1) + '" class="qtl">오늘 저 ' + fmtN(tl) + '</text>';
+    /* 지금 값 꼬리표 */
+    var cp = x && x.pct != null ? Number(x.pct) : null, cc = cp == null || cp >= 0 ? '#ef5350' : '#5b9cf0', yc2 = Math.max(7, Math.min(PH - 7, Y(cur)));
+    s += '<line x1="0" x2="' + PW + '" y1="' + Y(cur).toFixed(1) + '" y2="' + Y(cur).toFixed(1) + '" stroke="' + cc + '" stroke-dasharray="1.5 2" opacity=".7"/><rect x="' + (PW + 1) + '" y="' + (yc2 - 7).toFixed(1) + '" width="' + (W - PW - 1) + '" height="14" rx="3" fill="' + cc + '"/><text x="' + ((W + PW) / 2).toFixed(1) + '" y="' + (yc2 + 3.5).toFixed(1) + '" text-anchor="middle" class="qcv">' + fmtN(cur) + '</text>';
+    s += '<line class="qxl" y1="0" y2="' + PH + '" stroke="currentColor" opacity="0"/>';
+    return { svg: '<svg viewBox="0 0 ' + W + ' ' + (PH + 14) + '" data-n="' + n + '" data-pw="' + PW + '" data-w="' + W + '">' + s + '</svg>', hi: hi, lo: lo, hiD: R[hiI].d, loD: R[loI].d, cur: cur };
+  }
+  function qxInner(k) {
+    var x = qxItem(k), D = QD[k];
+    if (!D || Date.now() - D.got > 600000) qxLoad(k);
+    var st = qxSt(x, D), f = function (lb, v) { return '<i>' + lb + '</i><b>' + (v == null ? '—' : fmtN(v)) + '</b>'; };
+    var h = '<div class="qxh"><b>' + esc((x && x.nm) || QNM[k] || k) + '</b><i class="qxs ' + st[0] + '">' + esc(st[1]) + '</i></div>';
+    if (x) h += '<div class="qxg">' + f('시가', x.o) + f('고가', x.h) + f('저가', x.l) + f('전일', x.prev) + '</div>';
+    if (!D) h += '<div class="qxw">일봉 불러오는 중…</div>';
+    else if (!D.rows.length) h += '<div class="qxw">자료 없음' + (D.why ? '<small>' + esc(D.why) + '</small>' : '') + '</div>';
+    else {
+      var g = qxSvg(x, D), md = function (d) { return (+d.slice(5, 7)) + '.' + (+d.slice(8, 10)); };
+      h += g.svg + '<div class="qxt">3달 최고 <b class="up">' + fmtN(g.hi) + '</b>(' + md(g.hiD) + ') 지금 ' + qxSg(qxPc(g.cur, g.hi)) + ' · 최저 <b class="dn">' + fmtN(g.lo) + '</b>(' + md(g.loD) + ') 지금 ' + qxSg(qxPc(g.cur, g.lo)) + '</div>';
+    }
+    return h + '<div class="qxf"><i class="qxtip">' + (D && D.rows.length ? '차트를 누르거나 마우스를 대면 그날 값이 보여요' : '') + '</i><button type="button" data-qbig="1" data-k="' + esc(k) + '">크게 · 오늘 5분봉</button></div>';
+  }
+  function qxHtml(k) { return '<div class="qxp" data-qx="' + esc(k) + '">' + qxInner(k) + '</div>'; }
+  function qxPaint(k) { Array.prototype.forEach.call(document.querySelectorAll('.qxp[data-qx="' + k + '"]'), function (el) { el.innerHTML = qxInner(k); }); }
+  function qxSync() {
+    Array.prototype.forEach.call(document.querySelectorAll('.pq .qxp'), function (el) { el.remove(); });
+    Array.prototype.forEach.call(document.querySelectorAll('.pq a[data-k]'), function (a) { var on = a.getAttribute('data-k') === QX; a.classList.toggle('qon', on); a.setAttribute('aria-expanded', on); if (on) a.insertAdjacentHTML('afterend', qxHtml(QX)); });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-qbig]'); if (b) { e.preventDefault(); if (window.qBig) window.qBig(b); return; }
+    var a = e.target.closest && e.target.closest('.pq a[data-k]'); if (!a) return;
+    if (e.ctrlKey || e.metaKey) return;
+    e.preventDefault(); var k = a.getAttribute('data-k'); QX = QX === k ? '' : k; qxSync();
+  });
+  function qxAt(e) {
+    var sv = e.target.closest && e.target.closest('.qxp svg'); if (!sv) return; var box = sv.closest('.qxp'), D = QD[box.getAttribute('data-qx')]; if (!D || !D.rows.length) return;
+    var R = D.rows.slice(-65), n = R.length, r = sv.getBoundingClientRect(), pw = r.width * (+sv.getAttribute('data-pw')) / (+sv.getAttribute('data-w')), i = Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left) / (pw || 1) * n))), d = R[i], pv = i > 0 ? R[i - 1].c : null;
+    var l = sv.querySelector('.qxl'), xx = (+sv.getAttribute('data-pw')) / n * (i + 0.5); if (l) { l.setAttribute('x1', xx); l.setAttribute('x2', xx); l.setAttribute('opacity', '.5'); }
+    var tp = box.querySelector('.qxtip'); if (tp) tp.innerHTML = '<b>' + d.d.slice(2).replace(/-/g, '.') + '</b> 시 ' + fmtN(d.o) + ' 고 ' + fmtN(d.h) + ' 저 ' + fmtN(d.l) + ' 종 ' + fmtN(d.c) + (pv ? ' <b class="' + (d.c >= pv ? 'up' : 'dn') + '">' + qxSg(qxPc(d.c, pv)) + '</b>' : '');
+  }
+  document.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') qxAt(e); });
+  document.addEventListener('pointerdown', qxAt);
   var QNM = { kospi: '코스피', kfut: '코스피 야간', ixic: '나스닥', nq: '나스닥100 선물', wti: 'WTI 원유', gold: '금', btc: '비트코인', vix: '공포지수 VIX' };   /* v1.74 한 줄 이름(전체 이름은 title) */
   /* v1.75 사용자 「차트에 마우스 올리면 크게 보이게」「등락률에 올리면 오늘 최대·최저 같은 정보도」 — PC는 마우스를 올리면, 폰은 누르면 창이 뜬다(다시 누르거나 다른 곳을 누르면 닫힘).
      v1.78 사용자 「시간정보랑 등락율 시세판처럼 5분봉으로」 — 큰 차트는 시세판처럼 5분봉 캔들(빨강 오름·파랑 내림), 아래 한국 시각, 오른쪽 가격, 최고·최저(값·전일 대비·시각), 전일 종가 점선,
@@ -2468,7 +2571,7 @@
         a.querySelector('em') || a);
       mode = 'i'; curA = a; return true;
     }
-    function hit(e) { var t = e.target, a = t.closest && t.closest('.pq a[data-k]'); if (!a) return null; if (t.closest('svg')) return { a: a, w: 'c' }; if (t.closest('em')) return { a: a, w: 'i' }; return null; }
+    function hit(e) { var t = e.target, a = t.closest && t.closest('.pq a[data-k]'); if (!a || touch) return null;   /* v2.11 폰은 줄을 누르면 펼치기 */ if (t.closest('svg')) return { a: a, w: 'c' }; if (t.closest('em')) return { a: a, w: 'i' }; return null; }
     if (!touch) {
       document.addEventListener('mouseover', function (e) { var h = hit(e); if (!h) return; if (curA === h.a && mode === h.w) return; (h.w === 'c' ? chart : info)(h.a); });
       document.addEventListener('mousemove', function (e) { if (mode !== 'c' || !curA || !pop || !pop._B) return; var s = e.target.closest && e.target.closest('.pq a[data-k] svg'); if (s && s.closest('a') === curA) at(idxFrom(e, s)); });
@@ -2481,6 +2584,7 @@
       if (h && touch) { e.preventDefault(); e.stopPropagation(); if (curA === h.a && mode === h.w) close(); else (h.w === 'c' ? chart : info)(h.a); return; }
       if (pop && mode && !(e.target.closest && e.target.closest('.qbig'))) close();
     }, true);
+    window.qBig = function (el) { chart(el); };   /* v2.11 펼친 칸의 「크게 · 오늘 5분봉」 */
     function drag(e) { if (mode !== 'c' || !pop || !pop._B) return; var s = pop.querySelector('svg.qc'); if (s && e.target.closest && e.target.closest('.qbig')) { at(idxFrom(e, s, true)); e.preventDefault(); } }
     document.addEventListener('touchstart', drag, { passive: false }); document.addEventListener('touchmove', drag, { passive: false });
   })();
