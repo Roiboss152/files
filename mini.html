@@ -311,6 +311,21 @@
   .wxcard[data-wx="night"] .wxbg{background:radial-gradient(circle at 80% 18%,rgba(196,210,255,.3),transparent 42%),linear-gradient(165deg,#141c3a,#060a16)}
   @keyframes wcloud{0%,100%{transform:translate(0,0)}50%{transform:translate(-7px,-5px)}}
   @keyframes woc{0%,100%{transform:translateX(-9px)}50%{transform:translateX(9px)}}
+  /* v2.07 사용자 2026-12-15 「날씨도 개편」「현재날씨와 앞으로 날씨도 아이콘과 기온이」 — 날씨 카드: 큰 아이콘+지금 기온, 시간별(3시간) 줄, 앞으로 3일 줄(아이콘·최고/최저·비 확률) */
+  .wxcard .wxn{display:flex;align-items:center;gap:12px;padding:2px 0 6px}
+  .wxcard .wxn .wi{font-size:50px;line-height:1;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+  .wxcard .wxn .wt{font-size:44px;font-weight:700;line-height:1;letter-spacing:-1px}.wxcard .wxn .wt sup{font-size:22px;font-weight:600;vertical-align:top;margin-left:1px}
+  .wxcard .wxn .wm{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:12.5px}.wxcard .wxn .wm b{font-size:15px;font-weight:600}
+  .wxcard .wxn .wm span,.wxcard .wxn .wm b,.wxcard .wxn .wm small{color:#f4f8fd!important;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+  .wxcard .wxn .wm small{opacity:.88;font-size:12px}
+  .wxcard .wxh,.wxcard .wxd{position:relative;z-index:2;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-top:6px;padding:6px 2px;border-top:1px solid rgba(255,255,255,.16)}
+  .wxcard .wxh::-webkit-scrollbar,.wxcard .wxd::-webkit-scrollbar{display:none}
+  .wxcard .wxh>div,.wxcard .wxd>div{flex:1 0 auto;min-width:46px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;color:#f4f8fd;text-shadow:0 1px 4px rgba(0,0,0,.5);font-size:12px}
+  .wxcard .wxh i,.wxcard .wxd i{font-style:normal;font-size:23px;line-height:26px}
+  .wxcard .wxh em,.wxcard .wxd em{font-style:normal;opacity:.85;font-size:11.5px}
+  .wxcard .wxh b,.wxcard .wxd b{font-size:14px;font-weight:700}
+  .wxcard .wxd u{text-decoration:none;opacity:.78;font-size:12px}.wxcard .wxd s{text-decoration:none;font-size:11px;color:#9fd0ff}
+  .wxcard .wxh .now em,.wxcard .wxd .now em{opacity:1;font-weight:700}
   .wxcard .wd{position:absolute;top:-18px;width:1.6px;border-radius:2px;background:linear-gradient(transparent,rgba(190,214,245,.85));transform:rotate(14deg);animation:wfall linear infinite}
   @keyframes wfall{from{transform:translateY(-18px) rotate(14deg)}to{transform:translateY(240px) rotate(14deg)}}
   .wxcard .wf{position:absolute;top:-10px;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(255,255,255,.5);animation:wdrift linear infinite}
@@ -1384,7 +1399,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v2.06</span></h1>
+    <h1><b>집사</b><span class="ver">v2.08</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -2202,12 +2217,30 @@
     return '<div class="box"><h4>📊 사용량 <span class="pago">' + (u ? ago(u.at) : '') + '</span></h4>' + h + '</div>';
   }
   function pask(u, t) { return '<button type="button" class="pask" data-u="' + esc(u) + '" data-t="' + esc(t) + '">집사에게 물어보기</button>'; }
+  /* v2.07 날씨 카드 앞으로 날씨 — 오픈메테오에서 시간별·일별 예보를 직접 받아(20분 캐시) 카드에 그림 */
+  var WXF = null, WXFat = 0, WXFbusy = false, WXI = { 0: '☀️', 1: '🌤', 2: '⛅', 3: '☁️', 45: '🌫', 48: '🌫', 51: '🌦', 53: '🌦', 55: '🌦', 56: '🌧', 57: '🌧', 61: '🌧', 63: '🌧', 65: '🌧', 66: '🌧', 67: '🌧', 71: '🌨', 73: '🌨', 75: '❄️', 77: '🌨', 80: '🌦', 81: '🌦', 82: '⛈', 85: '🌨', 86: '🌨', 95: '⛈', 96: '⛈', 99: '⛈' };
+  function wxIc(c, day) { return (c === 0 || c === 1) && day === 0 ? '🌙' : (c === 2 && day === 0 ? '☁️' : (WXI[c] || '🌡')); }
+  function wxfLoad() {
+    if (WXFbusy || (WXF && Date.now() - WXFat < 20 * 60e3)) return; WXFbusy = true;
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=37.4486&longitude=126.7052&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=4&timezone=Asia%2FSeoul')
+      .then(function (r) { return r.json(); }).then(function (j) { if (j && j.hourly && j.daily) { WXF = j; WXFat = Date.now(); portSig = ''; portDraw(); } }).catch(function () {}).then(function () { WXFbusy = false; });
+  }
+  function wxfHtml() {
+    if (!WXF) return '';
+    var H = WXF.hourly, D = WXF.daily, k = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 13), i0 = H.time.findIndex(function (t) { return t.slice(0, 13) === k; }), h = '', d = '', i, n, t;
+    if (i0 < 0) i0 = 0;
+    for (n = 0; n < 8; n++) { i = i0 + n * 3; if (i >= H.time.length) break; t = H.time[i];
+      h += '<div' + (n ? '' : ' class="now"') + '><em>' + (n ? (+t.slice(11, 13)) + '시' : '지금') + '</em><i>' + wxIc(H.weather_code[i], H.is_day[i]) + '</i><b>' + Math.round(H.temperature_2m[i]) + '°</b>' + (H.precipitation_probability[i] >= 30 ? '<s>' + H.precipitation_probability[i] + '%</s>' : '') + '</div>'; }
+    for (n = 0; n < D.time.length && n < 4; n++) { t = D.time[n]; var wd = '일월화수목금토'[new Date(t + 'T00:00:00Z').getUTCDay()], pp = D.precipitation_probability_max[n];
+      d += '<div' + (n ? '' : ' class="now"') + '><em>' + (n === 0 ? '오늘' : n === 1 ? '내일' : wd) + '</em><i>' + wxIc(D.weather_code[n], 1) + '</i><b>' + Math.round(D.temperature_2m_max[n]) + '°</b><u>' + Math.round(D.temperature_2m_min[n]) + '°</u>' + (pp >= 30 ? '<s>' + pp + '%</s>' : '') + '</div>'; }
+    return '<div class="wxh" title="3시간마다">' + h + '</div><div class="wxd" title="오늘부터 3일 뒤까지">' + d + '</div>';
+  }
   function portParts() {
     var j = PORT || {}, P = {}, u = j.usage, w = j.wx, q = j.quote;
     P.use = useBox(u, j.money);   /* v1.80 구독 결제일·남은 크레딧까지 */
     if (w) { var whr = new Date().getHours(), wnt = whr < 6 || whr >= 19, wtx = (w.txt || '') + (w.ico || '');
       var wcond = /비|소나기|뇌우|이슬비|🌧|⛈|🌦/.test(wtx) ? 'rain' : /눈|진눈|🌨|❄/.test(wtx) ? 'snow' : /흐림|구름 ?많|안개|박무|연무|☁/.test(wtx) ? 'cloud' : (wnt || /🌙/.test(wtx)) ? 'night' : 'clear';   /* v1.27 날씨 꾸밈 — 상태·시간대 자동 판별 */
-      P.wx = '<div class="box wxcard" data-wx="' + wcond + '"><span class="wxbg"></span><span class="fx"></span><span class="wcl"></span><span class="woc"></span><span class="wsc"></span><h4>🌤 날씨 <span class="pago">' + ago(w.at) + '</span><a class="pmore" href="' + 'https://search.naver.com/search.naver?query=' + encodeURIComponent((w && w.place ? w.place.split(' ').pop() : '구월동') + ' 주간날씨') + '" target="_blank" rel="noopener">네이버 주간날씨 ↗</a></h4><a class="pwxa" href="' + 'https://search.naver.com/search.naver?query=' + encodeURIComponent((w && w.place ? w.place.split(' ').pop() : '구월동') + ' 주간날씨') + '" target="_blank" rel="noopener" title="네이버 주간날씨 열기">' + '<div class="pwx"><b>' + w.ico + ' ' + w.t + '°</b><span>' + (w.phone ? '📍' : '') + esc(w.place) + ' · ' + esc(w.txt) + ' · 체감 ' + w.feel + '°</span><small>오늘 ' + w.today.lo + '~' + w.today.hi + '° · 비 ' + (w.today.rain || 0) + '%　내일 ' + w.tomorrow.ico + ' ' + w.tomorrow.lo + '~' + w.tomorrow.hi + '°</small></div>' + '</a></div>'; }
+      P.wx = '<div class="box wxcard" data-wx="' + wcond + '"><span class="wxbg"></span><span class="fx"></span><span class="wcl"></span><span class="woc"></span><span class="wsc"></span><h4>🌤 날씨 <span class="pago">' + ago(w.at) + '</span><a class="pmore" href="' + 'https://search.naver.com/search.naver?query=' + encodeURIComponent((w && w.place ? w.place.split(' ').pop() : '구월동') + ' 주간날씨') + '" target="_blank" rel="noopener">네이버 주간날씨 ↗</a></h4><a class="pwxa" href="' + 'https://search.naver.com/search.naver?query=' + encodeURIComponent((w && w.place ? w.place.split(' ').pop() : '구월동') + ' 주간날씨') + '" target="_blank" rel="noopener" title="네이버 주간날씨 열기">' + '<div class="wxn"><span class="wi">' + w.ico + '</span><span class="wt">' + w.t + '<sup>°</sup></span><span class="wm"><b>' + esc(w.txt) + '</b><span>' + (w.phone ? '📍' : '') + esc(w.place) + ' · 체감 ' + w.feel + '°</span><small>오늘 ' + w.today.lo + '° / ' + w.today.hi + '° · 비 ' + (w.today.rain || 0) + '%</small></span></div></a>' + wxfHtml() + '</div>'; wxfLoad(); }
     if (q) P.q = '<div class="box"><h4>📈 주식 <span class="pago">' + ago(q.at) + '</span><button type="button" class="qref" title="시세 지금 받기" aria-label="시세 지금 받기">↻</button><a class="pmore" href="https://site.roi0925003.workers.dev/" target="_blank" rel="noopener" data-view="q" data-vt="실시간 시세판">시세판 ↗</a></h4>' + (j.qerr ? '<div class="qerr">⚠ 시세 못 받음 · ' + esc(j.qerr.msg) + '</div>' : '') + '<div class="pq">' + q.items.map(function (x) { var p = x.pct, ser = (j.qchart && j.qchart.s || {})[x.k], href = 'https://site.roi0925003.workers.dev/#' + x.k; return '<a href="' + href + '" target="_blank" rel="noopener" data-view="q" data-vt="' + esc(x.nm) + ' — 실시간 시세판" title="' + esc(x.nm) + ' — 실시간 시세판' + '" data-k="' + esc(x.k) + '" data-c="' + x.c + '"><span>' + esc(QNM[x.k] || x.nm) + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</span>' + spark(ser, p) + '<b>' + fmtN(x.c) + '</b><em class="' + (p > 0 ? 'up' : p < 0 ? 'dn' : '') + '">' + (p == null ? '' : (p > 0 ? '+' : '') + Number(p).toFixed(2) + '%') + '</em></a>'; }).join('') + '</div>' + '</div>';
     /* v1.73 사용자 2026-12-12 「덧글 숫자가 높은 상위 3개는 다른 색」 — 댓글 많은 순 3개(같으면 위쪽 글) */
     var ivHot = j.inven ? (j.inven.items || []).map(function (x, i) { return { i: i, c: Number(x.cm) || 0 }; }).filter(function (x) { return x.c > 0; }).sort(function (a, b) { return b.c - a.c || a.i - b.i; }).slice(0, 3).map(function (x) { return x.i; }) : [];
