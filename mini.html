@@ -270,9 +270,14 @@
   .qvl span{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;border-radius:7px;padding:2px 3px 2px 8px;border:1px solid rgba(199,206,217,.35);color:#c7ced9}.qvl span.nl{border-style:dashed}.qvl span.al{border-color:rgba(245,185,66,.6);color:#f5b942}.qvl span.hit{background:rgba(245,185,66,.12)}
   .qvl button{border:0;background:none;color:inherit;opacity:.7;cursor:pointer;font-size:11px;padding:0 4px}
   .qvi{padding:6px 10px 2px;font-size:12px;line-height:1.5;color:#cfd6e2;min-height:22px}.qvi b{font-weight:600}.qvi em{font-style:normal}
-  .qvc{flex:1;min-height:180px;position:relative;margin:2px 4px 0}.qvc canvas{position:absolute;inset:0;display:block;touch-action:none;cursor:crosshair}
+  .qvc{flex:0 0 auto;aspect-ratio:16/9;max-height:calc(100% - 150px);min-height:200px;position:relative;margin:2px 4px 0}@media (max-width:699px){.qvc{aspect-ratio:4/3}}.qvc canvas{position:absolute;inset:0;display:block;touch-action:none;cursor:crosshair}
   .qvf{padding:4px 10px 8px;font-size:11px;color:#6f7886}
   @media (max-width:699px){#qv{z-index:95}}
+  /* v2.15 밝은 스킨에서 흐린 글씨 진하게 */
+  html.lt .qv .qvs{color:var(--tx)}html.lt .qv .qvs i{color:var(--tx2);border-color:var(--line)}
+  html.lt .qvbar button{background:var(--sf);color:var(--tx);border-color:var(--line);font-weight:600}html.lt .qvbar button.on{background:#f5b942;border-color:#d98b00;color:#1b1508}html.lt .qvbar #qvHint{color:#b45309;font-weight:600}
+  .qvl span{font-size:12.5px;font-weight:700;padding:3px 3px 3px 9px}html.lt .qvl span{color:#374151;border-color:#9ca3af;background:var(--sf)}html.lt .qvl span.al{color:#b45309;border-color:#d98b00}html.lt .qvl span.hit{background:rgba(245,185,66,.25)}
+  html.lt .qvi{color:var(--tx)}html.lt .qvf{color:var(--tx2)}html.lt .qvv{color:var(--tx);background:rgba(245,185,66,.12)}html.lt .qvv input[type=datetime-local]{background:var(--sf);color:var(--tx);color-scheme:light}html.lt .qvv button.s{background:var(--sf2);color:var(--tx)}
   /* v2.11 줄 아래로 펼치는 일봉 칸 */
   .pq a.qon{background:rgba(255,255,255,.07)}
   .pq .qxp{margin:0 -4px 5px;padding:7px 7px 6px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.035);font-size:11.5px;color:var(--mut);animation:qbIn .15s ease-out}
@@ -1445,7 +1450,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v2.14</span></h1>
+    <h1><b>집사</b><span class="ver">v2.15</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -2243,6 +2248,7 @@
   /* ── v1.09 포털 — 문지기가 모아 둔 정보(사용량·날씨·시세·오늘의 화제·깃허브 AI·유튜브·밑그림) ── */
   var PORT = null, portFirst = true;
   var CLIPS = null;   /* v1.47 클립 칸(3초마다 받는 12개) */
+  /* v2.15 사용자 2026-12-15 「확대 차트가 세로로 너무 길어 비율조정… 가로세로선 폰트가 잘 안보여… 과거 차트가 안나와」 — 차트 16:9(폰 4:3), 밝은 스킨 색, 선 이름표 굵게·바탕(과거 일봉은 문지기 v3.64) */
   /* v2.14 사용자 2026-12-15 「클립 5개로 줄이고 펼치기 버튼… pc와 모바일 연동… 마지막 설정으로 유지」 — 문지기 v3.63 uipref(서버가 아직이면 이 기기에만 기억) */
   var CLOPEN = null, CLAT = 0;
   function clOpen() { if (CLOPEN === null) { try { CLOPEN = localStorage.getItem('mini.clOpen') === '1'; } catch (_) { CLOPEN = false; } } return CLOPEN; }
@@ -2508,9 +2514,10 @@
     var r = box.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, W = Math.max(200, r.width), H = Math.max(160, r.height);
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
     var g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    var LT = document.documentElement.classList.contains('lt'), PL = LT ? { grid: 'rgba(0,0,0,.09)', ax: '#4b5563', dt: '#111827', sep: 'rgba(0,0,0,.28)', nl: '#4b5563', al: '#d98b00', cr: 'rgba(13,148,136,.75)', pb: 'rgba(255,255,255,.9)' } : { grid: 'rgba(255,255,255,.07)', ax: '#8b93a1', dt: '#cfd6e2', sep: 'rgba(255,255,255,.28)', nl: '#c7ced9', al: '#f5b942', cr: 'rgba(127,211,199,.7)', pb: 'rgba(11,15,21,.82)' };   /* v2.15 밝은 스킨 색 */
     var AX = W < 480 ? 58 : 70, PW = W - AX, PH = H - 24; QG.W = W; QG.H = H; QG.PW = PW; QG.PH = PH;
-    g.font = '11px ui-monospace,Consolas,monospace'; g.textBaseline = 'middle';
-    if (!D || !D.A.length) { g.fillStyle = '#8b93a1'; g.textAlign = 'center'; g.fillText(QV.ld || !D ? '불러오는 중…' : '자료 없음' + (D && D.why ? ' · ' + D.why : ''), W / 2, H / 2); $('qvI').innerHTML = ''; return; }
+    g.font = '11.5px ui-monospace,Consolas,monospace'; g.textBaseline = 'middle'; var F0 = g.font, FB = '700 12.5px system-ui,-apple-system,"Segoe UI",sans-serif';
+    if (!D || !D.A.length) { g.fillStyle = PL.ax; g.textAlign = 'center'; g.fillText(QV.ld || !D ? '불러오는 중…' : '자료 없음' + (D && D.why ? ' · ' + D.why : ''), W / 2, H / 2); $('qvI').innerHTML = ''; return; }
     var A = D.A, L = A.length, n = QV.n, i0 = QV.i0, slot = PW / n; QG.slot = slot;
     var a = Math.max(0, Math.floor(i0)), b = Math.min(L - 1, Math.ceil(i0 + n)), lo = Infinity, hi = -Infinity;
     for (var i = a; i <= b; i++) { if (A[i].h > hi) hi = A[i].h; if (A[i].l < lo) lo = A[i].l; }
@@ -2522,13 +2529,13 @@
     /* 가격 눈금 */
     var stp = Math.pow(10, Math.floor(Math.log10((yhi - ylo) / 5))), mul = [1, 2, 2.5, 5, 10].filter(function (m) { return (yhi - ylo) / (stp * m) <= 6; })[0] || 10; stp *= mul;
     g.textAlign = 'left';
-    for (var v = Math.ceil(ylo / stp) * stp; v <= yhi; v += stp) { var yy = Math.round(Y(v)) + 0.5; g.strokeStyle = 'rgba(255,255,255,.07)'; g.beginPath(); g.moveTo(0, yy); g.lineTo(PW, yy); g.stroke(); g.fillStyle = '#8b93a1'; g.fillText(fmtN(v), PW + 6, yy); }
+    for (var v = Math.ceil(ylo / stp) * stp; v <= yhi; v += stp) { var yy = Math.round(Y(v)) + 0.5; g.strokeStyle = PL.grid; g.beginPath(); g.moveTo(0, yy); g.lineTo(PW, yy); g.stroke(); g.fillStyle = PL.ax; g.fillText(fmtN(v), PW + 6, yy); }
     /* 시각·날짜 눈금 */
     g.textAlign = 'center'; var lastX = -99;
     for (i = a; i <= b; i++) {
       var nd = i > 0 && (QV.tf === '5' ? qvDay(A[i].t) !== qvDay(A[i - 1].t) : qvK(A[i].t).getUTCMonth() !== qvK(A[i - 1].t).getUTCMonth()), xx = X(i);
-      if (nd) { g.strokeStyle = 'rgba(255,255,255,.28)'; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(Math.round(xx - slot / 2) + 0.5, 0); g.lineTo(Math.round(xx - slot / 2) + 0.5, PH); g.stroke(); g.setLineDash([]); }
-      if (xx - lastX > 64 && xx > 18 && xx < PW - 18 && (nd || QV.tf === '5' ? qvK(A[i].t).getUTCMinutes() % 30 === 0 || nd : true)) { g.fillStyle = nd ? '#cfd6e2' : '#8b93a1'; g.fillText(QV.tf === '5' ? (nd ? qvMd(A[i].t) : qvHm(A[i].t)) : (nd ? (qvK(A[i].t).getUTCMonth() + 1) + '월' : qvMd(A[i].t)), xx, PH + 12); lastX = xx; }
+      if (nd) { g.strokeStyle = PL.sep; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(Math.round(xx - slot / 2) + 0.5, 0); g.lineTo(Math.round(xx - slot / 2) + 0.5, PH); g.stroke(); g.setLineDash([]); }
+      if (xx - lastX > 64 && xx > 18 && xx < PW - 18 && (nd || QV.tf === '5' ? qvK(A[i].t).getUTCMinutes() % 30 === 0 || nd : true)) { g.fillStyle = nd ? PL.dt : PL.ax; g.fillText(QV.tf === '5' ? (nd ? qvMd(A[i].t) : qvHm(A[i].t)) : (nd ? (qvK(A[i].t).getUTCMonth() + 1) + '월' : qvMd(A[i].t)), xx, PH + 12); lastX = xx; }
     }
     /* 15:20 장마감(5분봉) · 전일 종가 */
     if (QV.tf === '5') for (i = a; i <= b; i++) { var kd = qvK(A[i].t); if (kd.getUTCHours() * 60 + kd.getUTCMinutes() === 920) { g.strokeStyle = 'rgba(245,185,66,.8)'; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(Math.round(X(i) - slot / 2) + 0.5, 0); g.lineTo(Math.round(X(i) - slot / 2) + 0.5, PH); g.stroke(); g.setLineDash([]); g.fillStyle = '#f5b942'; g.textAlign = 'left'; g.fillText('15:20', X(i) - slot / 2 + 4, 10); } }
@@ -2551,20 +2558,21 @@
     var LS = QL[QV.k] || []; QG.hits = [];
     LS.forEach(function (l) {
       var left = Math.max(0, Math.ceil(30 - (Date.now() - l.at) / 864e5));
-      var lc = l.al ? '#f5b942' : '#c7ced9';   /* 알림선: 주황 실선 + 🔔 · 일반선: 회색 점선 */
+      var lc = l.al ? PL.al : PL.nl;   /* 알림선: 주황 실선 + 🔔 · 일반선: 회색 점선 */
       g.lineWidth = l.al ? 1.6 : 1.2; g.strokeStyle = lc; g.setLineDash(l.al ? [] : [6, 4]);
-      if (l.t === 'h') { var yl = Y(l.v); if (yl < 0 || yl > PH) { g.setLineDash([]); g.lineWidth = 1; return; } g.beginPath(); g.moveTo(0, Math.round(yl) + 0.5); g.lineTo(PW, Math.round(yl) + 0.5); g.stroke(); g.setLineDash([]); qvTag(g, PW, yl, (l.al ? '🔔' : '') + fmtN(l.v), lc, '#1b1508'); g.fillStyle = l.al ? 'rgba(245,185,66,.8)' : 'rgba(199,206,217,.7)'; g.textAlign = 'left'; g.fillText((l.al ? (l.hit ? '알림선 · 닿음 ' + qvMd(l.hit) + ' ' + qvHm(l.hit) : '알림선') : '일반선') + ' · ' + left + '일 남음', 6, yl - 8); QG.hits.push({ l: l, y: yl }); }
-      else { var ix = qvTIdx(l.v); if (ix == null) { g.setLineDash([]); g.lineWidth = 1; return; } var xl = X(ix) - (QV.tf === 'd' ? 0 : slot / 2); if (xl < 0 || xl > PW) { g.setLineDash([]); g.lineWidth = 1; return; } g.beginPath(); g.moveTo(Math.round(xl) + 0.5, 0); g.lineTo(Math.round(xl) + 0.5, PH); g.stroke(); g.setLineDash([]); g.fillStyle = lc; g.textAlign = xl > PW - 110 ? 'right' : 'left'; g.fillText((l.al ? '🔔 ' : '') + qvMd(l.v) + ' ' + qvHm(l.v) + ' · ' + left + '일', xl + (xl > PW - 110 ? -4 : 4), 22); QG.hits.push({ l: l, x: xl }); }
+      if (l.t === 'h') { var yl = Y(l.v); if (yl < 0 || yl > PH) { g.setLineDash([]); g.lineWidth = 1; return; } g.beginPath(); g.moveTo(0, Math.round(yl) + 0.5); g.lineTo(PW, Math.round(yl) + 0.5); g.stroke(); g.setLineDash([]); qvTag(g, PW, yl, (l.al ? '🔔' : '') + fmtN(l.v), lc, LT ? '#fff' : '#1b1508'); g.font = FB; qvPill(g, 6, yl - 12, (l.al ? (l.hit ? '알림선 · 닿음 ' + qvMd(l.hit) + ' ' + qvHm(l.hit) : '알림선') : '일반선') + ' · ' + left + '일 남음', lc, PL.pb, 'left'); g.font = F0; QG.hits.push({ l: l, y: yl }); }
+      else { var ix = qvTIdx(l.v); if (ix == null) { g.setLineDash([]); g.lineWidth = 1; return; } var xl = X(ix) - (QV.tf === 'd' ? 0 : slot / 2); if (xl < 0 || xl > PW) { g.setLineDash([]); g.lineWidth = 1; return; } g.beginPath(); g.moveTo(Math.round(xl) + 0.5, 0); g.lineTo(Math.round(xl) + 0.5, PH); g.stroke(); g.setLineDash([]); g.font = FB; qvPill(g, xl + (xl > PW - 130 ? -5 : 5), 22, (l.al ? '🔔 ' : '') + qvMd(l.v) + ' ' + qvHm(l.v) + ' · ' + left + '일', lc, PL.pb, xl > PW - 130 ? 'right' : 'left'); g.font = F0; QG.hits.push({ l: l, x: xl }); }
       g.lineWidth = 1;
     });
     qvTag(g, PW, Math.max(10, Math.min(PH - 10, Y(cur))), fmtN(cur), cc, '#fff');
     /* 가리키는 봉 */
     var ci = QV.cross, I;
-    if (ci >= 0 && ci < L) { var xc = Math.round(X(ci)) + 0.5; g.strokeStyle = 'rgba(127,211,199,.7)'; g.beginPath(); g.moveTo(xc, 0); g.lineTo(xc, PH); g.stroke(); var e = A[ci], pv = ci > 0 ? A[ci - 1].c : prev;
+    if (ci >= 0 && ci < L) { var xc = Math.round(X(ci)) + 0.5; g.strokeStyle = PL.cr; g.beginPath(); g.moveTo(xc, 0); g.lineTo(xc, PH); g.stroke(); var e = A[ci], pv = ci > 0 ? A[ci - 1].c : prev;
       I = '<b>' + (QV.tf === '5' ? qvMd(e.t) + ' ' + qvHm(e.t) + '~' + qvHm(e.t + 300000) : e.d.replace(/-/g, '.')) + '</b> 시 ' + fmtN(e.o) + ' · 고 ' + fmtN(e.h) + ' · 저 ' + fmtN(e.l) + ' · 종 ' + fmtN(e.c) + (pv ? ' <em class="' + (e.c >= pv ? 'up' : 'dn') + '">' + qvSg((e.c / pv - 1) * 100) + '</em>' : '') + ' · 지금 값은 이 종가보다 <em class="' + (cur >= e.c ? 'up' : 'dn') + '">' + qvSg((cur / e.c - 1) * 100) + '</em>'; }
     else I = '시가 <b>' + fmtN(x.o) + '</b> · 고가 <b>' + fmtN(x.h) + '</b> · 저가 <b>' + fmtN(x.l) + '</b> · 전일 <b>' + fmtN(x.prev) + '</b>' + (QV.tf === 'd' && L > 1 ? ' · 일봉 ' + qvMd(A[0].t) + '~' + qvMd(A[L - 1].t) : '');
     $('qvI').innerHTML = I;
   }
+  function qvPill(g, x, y, t, fg, bg, al) { var w = g.measureText(t).width + 12, x0 = al === 'right' ? x - w : x; g.fillStyle = bg; g.beginPath(); if (g.roundRect) g.roundRect(x0, y - 10, w, 20, 6); else g.rect(x0, y - 10, w, 20); g.fill(); g.fillStyle = fg; g.textAlign = 'left'; g.fillText(t, x0 + 6, y + 0.5); }   /* v2.15 선 이름표: 굵게 + 바탕 */
   function qvTag(g, PW, y, t, bg, fg) { var w = Math.max(56, g.measureText(t).width + 12); g.fillStyle = bg; g.beginPath(); if (g.roundRect) g.roundRect(PW + 2, y - 9, w, 18, 4); else g.rect(PW + 2, y - 9, w, 18); g.fill(); g.fillStyle = fg; g.textAlign = 'center'; g.fillText(t, PW + 2 + w / 2, y + 0.5); }
   /* 손가락·마우스 */
   (function () {
