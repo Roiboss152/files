@@ -1464,7 +1464,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v2.17</span></h1>
+    <h1><b>집사</b><span class="ver">v2.18</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -4054,6 +4054,23 @@
     if (!m) return;
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
     setTimeout(function () { window.jibsaOpenDate(m[1]); }, 300);
+  })();
+  /* v2.18 사용자 「위젯 주식차트 누르면 빈 브라우저… 위젯도 유튜버 요약」 — 앱 v0.33 위젯이 부른다: jibsaOpenQuote('kospi') = 그 종목 큰 차트, jibsaPlayYt('영상id','제목') = 집사 안에서 재생. 주소 끝 #q=… #yt=… 도 같다 */
+  window.jibsaOpenQuote = function (k) {
+    k = String(k || ''); if (!/^[\w.\-^=]{1,24}$/.test(k)) return false;
+    var t = 0; (function go() { if ((PORT && PORT.quote) || ++t > 40) qvOpen(k); else setTimeout(go, 250); })();
+    return true;
+  };
+  window.jibsaPlayYt = function (id, title) {
+    id = String(id || ''); if (!/^[\w-]{11}$/.test(id)) return false;
+    var po = $('portOv'); if (po) po.hidden = true;
+    ytStart(id, String(title || '유튜브'), 'https://www.youtube.com/watch?v=' + id); return true;
+  };
+  (function () {
+    var h = location.hash || '', q = /(?:^|[#&])q=([\w.\-^=]{1,24})/.exec(h), y = /(?:^|[#&])yt=([\w-]{11})/.exec(h);
+    if (!q && !y) return;
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    setTimeout(function () { if (q) window.jibsaOpenQuote(q[1]); else window.jibsaPlayYt(y[1]); }, 400);
   })();
   function closeCal(fromPop) { if (!calOn) return; calOn = false; $('calv').hidden = true; balHide(); if (!fromPop) { try { if (history.state && history.state.c) history.back(); } catch (_) {} } }
   $('calX').onclick = function () { closeCal(); };
