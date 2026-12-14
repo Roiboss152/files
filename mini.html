@@ -1444,7 +1444,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v2.12</span></h1>
+    <h1><b>집사</b><span class="ver">v2.13</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -2309,7 +2309,9 @@
   function ytCards(y) {
     if (!y || !y.items || !y.items.length) return '';
     return '<div class="ytc"><div class="ytch">▶ 경제 유튜버 새 영상</div>' + y.items.map(function (x) {
-      return '<a class="yti" href="' + esc(x.url) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + esc(x.thumb) + '" alt=""><div><b>' + esc(x.ch) + ' <em>' + sinceT(x.pub) + ' 업로드</em></b><span class="ytt">' + esc(x.title) + '</span><span class="yts">' + esc(ytClean(x.sum)) + '</span></div></a>';
+      /* v2.13 사용자 2026-12-15 「채팅창 재생 넣어」 — 누르면 유튜브로 나가지 않고 오른쪽 보기 창에서 공식 플레이어로 재생 */
+      var vid = x.id || (String(x.url || '').match(/(?:[?&]v=|youtu\.be\/|\/shorts\/|\/embed\/)([\w-]{11})/) || [])[1] || '';
+      return '<a class="yti" href="' + esc(x.url) + '" target="_blank" rel="noopener"' + (vid ? ' data-view="yt" data-yt="' + esc(vid) + '" data-vt="' + esc(x.title) + '"' : '') + ' title="누르면 오른쪽에서 재생 · Ctrl+클릭은 유튜브 새 창"><img loading="lazy" src="' + esc(x.thumb) + '" alt=""><div><b>' + esc(x.ch) + ' <em>' + sinceT(x.pub) + ' 업로드</em></b><span class="ytt">' + esc(x.title) + '</span><span class="yts">' + esc(ytClean(x.sum)) + '</span></div></a>';
     }).join('') + '</div>';
   }
   /* v2.07 종목 편집 — ✎ 누르면 추가·빼기·순서. 문지기 qcfg·qsearch */
@@ -3055,6 +3057,12 @@
     e.preventDefault(); openView(a);
   });
   $('vX').onclick = function () { closeView(); };
+  (function () {   /* v2.13 보기 창 위 띠를 아래로 밀면 닫기 (큰 차트와 같게) */
+    var h = $('viewer').querySelector('.vh'), y0 = null;
+    h.addEventListener('pointerdown', function (e) { y0 = e.target.closest('input,button,a,form,.wbm') ? null : e.clientY; });
+    h.addEventListener('pointerup', function (e) { if (y0 != null && e.clientY - y0 > 70) closeView(); y0 = null; });
+    h.addEventListener('pointercancel', function () { y0 = null; });
+  })();
   window.addEventListener('popstate', function () { if (vOn) closeView(true); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && vOn) closeView(); });
 
