@@ -189,6 +189,7 @@
   .clit .cln{flex:0 0 auto;font-style:normal;font-size:10.5px;font-weight:700;color:#4facfe;min-width:22px}
   .clit small{color:var(--dim);font-size:10.5px;white-space:nowrap}
   #sp_cl .box{max-height:680px;overflow:auto}
+  .clmore{display:block;width:100%;margin-top:6px;border:1px dashed var(--line);background:none;color:var(--dim);border-radius:8px;padding:6px 8px;font:inherit;font-size:12.5px;cursor:pointer}.clmore:hover{color:var(--ink,#fff);border-style:solid}
   .clgw{border-top:1px solid var(--line);animation:rise .25s both}.clgw .clit{border-top:0}
   .clstk{position:relative;flex:0 0 auto;cursor:pointer}.clstk img{width:48px;height:26px;object-fit:cover;border-radius:6px;display:block;box-shadow:4px -4px 0 -1px rgba(127,127,127,.35),8px -8px 0 -2px rgba(127,127,127,.2)}
   .clstk b{position:absolute;right:-6px;bottom:-6px;background:#4facfe;color:#fff;font-size:11px;border-radius:9px;padding:1px 6px}
@@ -1444,7 +1445,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v2.13</span></h1>
+    <h1><b>집사</b><span class="ver">v2.14</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -2242,7 +2243,12 @@
   /* ── v1.09 포털 — 문지기가 모아 둔 정보(사용량·날씨·시세·오늘의 화제·깃허브 AI·유튜브·밑그림) ── */
   var PORT = null, portFirst = true;
   var CLIPS = null;   /* v1.47 클립 칸(3초마다 받는 12개) */
-  function portLoad() { if (!key) return; return api('portal').then(function (j) { PORT = j; portDraw(); }).catch(function () {}); }
+  /* v2.14 사용자 2026-12-15 「클립 5개로 줄이고 펼치기 버튼… pc와 모바일 연동… 마지막 설정으로 유지」 — 문지기 v3.63 uipref(서버가 아직이면 이 기기에만 기억) */
+  var CLOPEN = null, CLAT = 0;
+  function clOpen() { if (CLOPEN === null) { try { CLOPEN = localStorage.getItem('mini.clOpen') === '1'; } catch (_) { CLOPEN = false; } } return CLOPEN; }
+  function clSet(v) { CLOPEN = !!v; try { localStorage.setItem('mini.clOpen', CLOPEN ? '1' : '0'); } catch (_) {} }
+  function clUi(ui) { if (!ui || ui.clipOpen === undefined || (ui.at || 0) < CLAT - 30000) return false;   /* 기기 시계가 조금 달라도 */ if (!!ui.clipOpen === clOpen()) return false; clSet(ui.clipOpen); return true; }
+  function portLoad() { if (!key) return; return api('portal').then(function (j) { PORT = j; clUi(j.ui); portDraw(); }).catch(function () {}); }
   function ago(at) { if (!at) return ''; var m = Math.round((Date.now() - at) / 60000); return m < 1 ? '방금' : m < 60 ? m + '분 전' : Math.round(m / 60) + '시간 전'; }
   function fmtN(v) { v = Number(v); if (!isFinite(v)) return ''; return v >= 1000 ? v.toLocaleString('ko-KR', { maximumFractionDigits: 0 }) : v.toLocaleString('ko-KR', { maximumFractionDigits: 2 }); }
   function pcol(p) { return p >= 90 ? 'var(--bad)' : p >= 70 ? 'var(--warn)' : 'var(--acc)'; }
@@ -2351,14 +2357,15 @@
           : '<span class="clt">' + esc(String(x.text || '').replace(/\s+/g, ' ').slice(0, 140)) + '</span>';
         return '<div class="clit' + (x.sec ? ' clsec' : '') + '" data-cid="' + x.id + '" draggable="' + CLDG + '" title="오른쪽 클릭(폰은 길게 누르기): 복사·첨부·광·지우기 · 끌어다 놓기: 채팅 칸·바탕화면·폴더·다른 창" style="animation-delay:' + (Math.min(i, 12) * 0.03) + 's">' + body + '<small>' + who(x) + ' ' + tm(x) + '</small></div>';   /* v1.49 단추 없이 — 오른쪽 클릭(휴대폰은 길게 누르기) 메뉴 */
       };
-      P.cl = '<div class="box"><h4>📋 클립 <a href="#" class="pmore clkey" title="PC 「집사 클립」 설치 때 쓰는 열쇠를 복사">PC 설치 열쇠</a></h4>' + rows.slice(0, 30).map(function (r, i) {
+      var clN = Math.min(rows.length, 30), clShow = clOpen() ? clN : Math.min(clN, 5);
+      P.cl = '<div class="box"><h4>📋 클립 <a href="#" class="pmore clkey" title="PC 「집사 클립」 설치 때 쓰는 열쇠를 복사">PC 설치 열쇠</a></h4>' + rows.slice(0, clShow).map(function (r, i) {
         if (r.items.length < 2) return one(r.items[0], i);
         var a = r.items, ids = a.map(function (x) { return x.id; }).join(',');
         return '<div class="clgw" data-cids="' + ids + '" draggable="' + CLDG + '" title="오른쪽 클릭: 모두 첨부 · 채팅 칸으로 끌어다 놓으면 모두 첨부" style="animation-delay:' + (Math.min(i, 12) * 0.03) + 's"><div class="clit">'
           + '<span class="clstk" title="펼치기"><img src="' + esc(a[0].url) + '" data-pv="' + esc(a[0].url) + '" alt="" loading="lazy" draggable="false"><b>+' + (a.length - 1) + '</b></span>'
           + '<span class="clt" style="color:var(--dim)">' + (SN[a[0].id] ? SN[a[0].id] + '~' + SN[a[a.length - 1].id] + ' · ' : '') + '캡처카드 ' + a.length + '장</span><small><span class="clw clw-cd">📷</span> ' + tm(a[a.length - 1]) + '~' + tm(a[0]).slice(-5) + '</small></div>'
           + '<div class="clgx">' + a.map(function (x) { return '<img class="clbig" src="' + esc(x.url) + '" data-big="' + esc(x.url) + '" alt="" loading="lazy" draggable="false">'; }).join('') + '</div></div>';
-      }).join('') + (CL.length ? '' : '<div style="color:var(--dim);font-size:12.5px">아직 없어요 — 폰·PC에서 복사하거나 「공유 → 집사」로 보내면 여기 24시간 남아요</div>') + '</div>';
+      }).join('') + (clN > 5 ? '<button type="button" class="clmore" data-clx="1" title="폰·PC 같이 바뀌고, 마지막으로 누른 대로 계속 유지돼요">' + (clOpen() ? '▴ 접기 (5개만 보기)' : '▾ 펼치기 (' + (clN - 5) + '개 더)') + '</button>' : '') + (CL.length ? '' : '<div style="color:var(--dim);font-size:12.5px">아직 없어요 — 폰·PC에서 복사하거나 「공유 → 집사」로 보내면 여기 24시간 남아요</div>') + '</div>';
     }
     if (j.yt && (j.yt.items || []).length) P.yt = '<div class="box"><h4>▶️ 유튜브 · AI 새 영상</h4>' + j.yt.items.map(function (x, i) { return '<div class="pit pyt" style="animation-delay:' + (i * 0.04) + 's"><a href="' + esc(x.url) + '" target="_blank" rel="noopener" data-view="yt" data-yt="' + esc(x.id) + '" data-vt="' + esc(x.title) + '">' + (x.thumb ? '<img src="' + esc(x.thumb) + '" alt="" loading="lazy">' : '') + '</a><div><a href="' + esc(x.url) + '" target="_blank" rel="noopener" data-view="yt" data-yt="' + esc(x.id) + '" data-vt="' + esc(x.title) + '">' + esc(x.title) + '</a><small>' + esc(x.ch) + '</small></div></div>'; }).join('') + '</div>';
     /* v1.76 사용자 2026-12-12 「10시 알림은 없애고 실시간으로 집사에 밑그림 오늘로 문제점이나 통계 보여주고 수정할게 있으면 내용보여주고 바로 버튼 눌러 수정」
@@ -3017,10 +3024,16 @@
     clipBusy = true;
     api('clips').then(function (j) {
       var it = (j.items || []).slice(0, 60), sig = function (a) { return (a || []).map(function (x) { return x.id; }).join(','); };
-      if (sig(it) !== sig(CLIPS || PORT.clips)) { CLIPS = it; portSig = ''; portDraw(); }
+      var uc = clUi(j.ui);
+      if (sig(it) !== sig(CLIPS || PORT.clips) || uc) { CLIPS = it; portSig = ''; portDraw(); }
     }).catch(function () {}).then(function () { clipBusy = false; });
   }
   setInterval(clipTick, 3000);
+  document.addEventListener('click', function (e) {   /* v2.14 클립 펼치기·접기 — 폰·PC 같이 */
+    var b = e.target.closest && e.target.closest('[data-clx]'); if (!b) return; e.preventDefault();
+    clSet(!clOpen()); CLAT = Date.now(); portSig = ''; portDraw();
+    api('uipref', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: 'clipOpen', v: CLOPEN }) }).catch(function () {});
+  });
   window.addEventListener('focus', function () { portLoad(); });
 
 
