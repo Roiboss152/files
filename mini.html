@@ -220,10 +220,10 @@
   /* v1.42 시세를 못 받으면 주식 칸 아래 까닭 한 줄(문지기 qerr) */
   .qerr{margin:2px 0 6px;font-size:11.5px;color:#f08c00;line-height:1.4;word-break:break-all}
   /* v1.41 주식 칸 ↻ — 시세·작은 차트를 바로 다시 받기(문지기 portal?fresh=q, 30초에 한 번까지) */
-  .ytc{margin-top:12px;border-top:1px solid rgba(255,255,255,.08);padding-top:8px;display:grid;gap:9px}
+  .ytc{margin-top:12px;border-top:1px solid rgba(255,255,255,.08);padding-top:8px;display:grid;gap:16px}
   .ytch{font-size:12px;opacity:.75}
-  .yti{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;color:inherit;text-decoration:none;align-items:start}
-  .yti img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#222}
+  .yti{display:block;color:inherit;text-decoration:none}
+  .yti img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#222}.yti>div{padding:6px 2px 0}
   .yti b{display:block;font-size:12.5px}.yti b em{font-style:normal;font-weight:400;opacity:.65;font-size:11.5px;margin-left:4px}
   .yti .ytt{display:-webkit-box;font-size:12px;opacity:.9;margin-top:1px;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .yti .yts{display:block;font-size:11.5px;opacity:.65;margin-top:2px;line-height:1.4}
@@ -1412,7 +1412,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v2.09</span></h1>
+    <h1><b>집사</b><span class="ver">v2.10</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -2250,10 +2250,14 @@
   }
   /* v2.07 유튜버 새 영상 — 주식 칸 차트 바로 아래: 썸네일·제목·올라온 뒤 지난 시간·요약 */
   function sinceT(t) { var m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 60 ? m + '분 전' : m < 1440 ? Math.floor(m / 60) + '시간 전' : Math.floor(m / 1440) + '일 전'; }
+  function ytClean(t) {   /* 제미나이가 [{"summary": "…"}]처럼 답한 것에서 글만 꺼낸다 */
+    t = String(t || '').trim(); if (!/^[\[{]/.test(t)) return t;
+    try { var o = JSON.parse(t), pick = function (v) { return typeof v === 'string' ? v : Array.isArray(v) ? v.map(pick).join(' ') : v && typeof v === 'object' ? Object.keys(v).map(function (k) { return pick(v[k]); }).join(' ') : ''; }; return pick(o).trim(); } catch (e) { return t.replace(/^[\[{\s]*("?\w+"?\s*:\s*)?"?/, '').replace(/"?[\]}\s]*$/, ''); }
+  }
   function ytCards(y) {
     if (!y || !y.items || !y.items.length) return '';
     return '<div class="ytc"><div class="ytch">▶ 경제 유튜버 새 영상</div>' + y.items.map(function (x) {
-      return '<a class="yti" href="' + esc(x.url) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + esc(x.thumb) + '" alt=""><div><b>' + esc(x.ch) + ' <em>' + sinceT(x.pub) + ' 업로드</em></b><span class="ytt">' + esc(x.title) + '</span><span class="yts">' + esc(x.sum || '') + '</span></div></a>';
+      return '<a class="yti" href="' + esc(x.url) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + esc(x.thumb) + '" alt=""><div><b>' + esc(x.ch) + ' <em>' + sinceT(x.pub) + ' 업로드</em></b><span class="ytt">' + esc(x.title) + '</span><span class="yts">' + esc(ytClean(x.sum)) + '</span></div></a>';
     }).join('') + '</div>';
   }
   /* v2.07 종목 편집 — ✎ 누르면 추가·빼기·순서. 문지기 qcfg·qsearch */
