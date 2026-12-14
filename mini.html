@@ -161,6 +161,23 @@
   .callc .cf{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
   .callc .cf input{width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:rgba(0,0,0,.25);color:inherit;font-size:14px}
   .callc .cf input.wide{grid-column:1/-1}
+  /* v2.05 통화 — 한 줄로 접고 누르면 펼침 · 할 일마다 「했어」 · 보낼 문자 초안 */
+  .callm[hidden],.callc[hidden]{display:none!important}
+  .callh{display:flex;align-items:center;gap:8px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+  .callh .cht{font-weight:700}
+  .callh .chn{color:var(--dim);font-size:13px}
+  .callh .chv{margin-left:auto;color:var(--dim);transition:transform .15s}
+  .callm.open .callh .chv{transform:rotate(90deg)}
+  .callc .cc{display:flex;flex-direction:column;gap:8px}
+  .callc .cc+.cc{border-top:1px dashed var(--line);padding-top:8px}
+  .callc .csum{font-size:13px;color:var(--dim);line-height:1.45}
+  .callc .ct{padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04)}
+  .callc .ct .ctl{font-size:14px;line-height:1.45}
+  .callc .ct.done .ctl{opacity:.55;text-decoration:line-through}
+  .callc .cchip{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;font-size:11px;background:rgba(79,172,254,.18);color:#9fd2ff;vertical-align:1px}
+  .callc .cdr{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.25)}
+  .callc .cdt{font-size:13px;line-height:1.5;white-space:pre-wrap}
+  .callc .fxa a{padding:7px 14px;border:1px solid var(--line);border-radius:999px;color:inherit;font-size:13px;text-decoration:none}
   #fxL button{display:block;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04);color:inherit;cursor:pointer}
   #fxL button b{font-size:14.5px}#fxL button small{display:block;margin-top:3px;color:var(--dim);font-size:12.5px}#fxL button i{float:right;font-style:normal;color:var(--mut);font-size:11.5px}
   #fxL .fxk{margin:12px 0 6px;color:var(--mut);font-size:12px;font-weight:700}
@@ -1365,7 +1382,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v2.04</span></h1>
+    <h1><b>집사</b><span class="ver">v2.05</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1907,8 +1924,11 @@
     if (fm) el.querySelector('.b').insertAdjacentHTML('beforeend', '<div class="fxa">' + (fm[1] === '미리보기' ? '<button type="button" class="go" data-fxgo="' + fm[2] + '">이걸로 전체 입히기</button>' : '') + '<button type="button" data-fxfrom="' + fm[2] + '">다른 효과</button></div>');
     var dbm = x.who === 'pc' && /^dbc:(\d+)$/.exec(x.cmd || '');   /* v1.93 토론 결론 카드 */
     if (dbm) { el.classList.add('dbc'); el.querySelector('.b').insertAdjacentHTML('beforeend', '<div class="dba" data-dbt="' + dbm[1] + '"><span class="dst">불러오는 중…</span></div><div class="dbl" hidden></div>'); dbtCard(dbm[1]); }
-    var cm = x.who === 'pc' && /^\[통화 일정 후보 #(\d+)/.exec(x.body || '');   /* v1.63 통화 일정 후보 밑 넣기·고치기·버리기 */
-    if (cm) { el.querySelector('.b').insertAdjacentHTML('beforeend', '<div class="callc" data-call="' + cm[1] + '"><div class="cr">후보 불러오는 중…</div></div>'); callLoad(cm[1]); }
+    var cm = x.who === 'pc' && /^\[통화 (?:일정 후보 |정리 )?#([\d,]+)(?: · ([^·\]\n]+))?/.exec(x.body || '');   /* v1.63 통화 일정 후보 · v2.05 한 줄로 접고 누르면 펼침(할 일·일정 후보 없는 통화는 숨김) */
+    if (cm) { var cids = cm[1].split(',').filter(Boolean), cpeer = (cm[2] || '').trim();
+      el.classList.add('callm');
+      el.querySelector('.b').innerHTML = '<button type="button" class="callh" data-callh="1"><span class="cht">' + esc((cpeer || '모르는 번호') + ' 통화') + '</span><span class="chn">불러오는 중</span><span class="chv">▸</span></button><div class="callc" hidden>' + cids.map(function (i) { return '<div class="cc" data-call="' + i + '"><div class="cr">불러오는 중…</div></div>'; }).join('') + '</div>';
+      cids.forEach(callLoad); }
     if (x.who === 'pc' && !dbm) { var kd = kindOf(x.body); if (kd) { el.classList.add('k', 'k-' + kd[0]); el.dataset.mid = x.id; el.querySelector('.b').insertAdjacentHTML('afterbegin', '<span class="kb">' + kd[1] + '</span>'); if (!fm && !cm) { var yh = yaHtml(kd, x.body); if (yh) { el.dataset.kn = kd[1]; el.querySelector('.b').insertAdjacentHTML('beforeend', yh); } } } }
     if (x.who === 'me' && !JMRX.test(x.body || '')) lastMe = Math.max(lastMe, x.id);
     if (firstLoad) el.style.animationDelay = '0s';
@@ -3078,25 +3098,61 @@
   /* v1.63 통화 녹음 → 일정 후보(문지기 v3.18) — 후보마다 넣기(취소 표시·옮기기)·고치기·버리기. 누르기 전에는 달력에 아무것도 넣지 않는다 */
   var CALLQ = {}, callT = 0;
   function callLoad(id) { CALLQ[id] = 1; clearTimeout(callT); callT = setTimeout(function () { var ids = Object.keys(CALLQ); CALLQ = {}; if (!ids.length) return;
-    api('call/get?ids=' + ids.join(',')).then(function (j) { (j.calls || []).forEach(callDraw); }).catch(function (e) { if (e.message !== 'key') ids.forEach(function (i) { var b = list.querySelector('.callc[data-call="' + i + '"]'); if (b) b.innerHTML = '<div class="cr">후보를 못 불러왔어요 — ' + esc(e.message) + '</div>'; }); }); }, 150); }
+    api('call/get?ids=' + ids.join(',')).then(function (j) { (j.calls || []).forEach(callDraw); }).catch(function (e) { if (e.message !== 'key') ids.forEach(function (i) { Array.prototype.forEach.call(list.querySelectorAll('.cc[data-call="' + i + '"]'), function (b) { b.innerHTML = '<div class="cr">못 불러왔어요 — ' + esc(e.message) + '</div>'; }); }); }); }, 150); }
   function callLine(c) {
     if (c.op === 'cancel') return '취소 — ' + c.old;
     if (c.op === 'move') return '시간 바꿈 — ' + c.old + ' → ' + (c.date ? c.date.slice(5).replace('-', '/') : '') + ' ' + (c.start || '');
     return (c.date ? c.date.slice(5).replace('-', '/') : '') + ' ' + (c.start || '하루 종일') + (c.end ? '~' + c.end : '') + ' ' + c.title + (c.loc ? ' @' + c.loc : '');
   }
+  var CKN = { send: '보내기', visit: '방문', check: '확인', pickup: '마중', call: '전화', etc: '할 일' };
   function callDraw(cj) {
-    var box = list.querySelector('.callc[data-call="' + cj.id + '"]'); if (!box) return;
-    box.dataset.j = JSON.stringify(cj);
-    box.innerHTML = (cj.items || []).map(function (c, i) {
-      var go = c.op === 'cancel' ? '취소로 표시' : c.op === 'move' ? '옮기기' : '넣기', done = c.st === 'ok' || c.st === 'drop';
-      return '<div class="ci' + (c.st ? ' ' + c.st : '') + '" data-ci="' + i + '"><div class="cl">' + esc(callLine(c)) + '</div>' + (c.why ? '<div class="cw">「' + esc(c.why) + '」</div>' : '')
-        + (done ? '<div class="cr">' + esc(c.st === 'ok' ? '✓ ' + (c.res || '넣었어요') : '버렸어요') + '</div>'
-          : '<div class="fxa"><button type="button" class="go" data-cact="ok">' + go + '</button>' + (c.op === 'cancel' ? '' : '<button type="button" data-cact="fix">고치기</button>') + '<button type="button" data-cact="drop">버리기</button></div>') + '</div>';
-    }).join('') || '<div class="cr">남은 후보가 없어요</div>';
+    if (!cj) return;
+    Array.prototype.forEach.call(list.querySelectorAll('.cc[data-call="' + cj.id + '"]'), function (box) {
+      box.dataset.j = JSON.stringify(cj);
+      var multi = box.parentNode.querySelectorAll('.cc').length > 1;
+      var h = (cj.sum ? '<div class="csum">' + (multi && cj.rec ? esc(cj.rec.slice(11, 16)) + ' · ' : '') + esc(cj.sum) + (cj.shop ? ' · ' + esc(cj.shop) : '') + '</div>' : '');
+      h += (cj.items || []).map(function (c, i) {
+        var go = c.op === 'cancel' ? '취소로 표시' : c.op === 'move' ? '옮기기' : '넣기', done = c.st === 'ok' || c.st === 'drop';
+        return '<div class="ci' + (c.st ? ' ' + c.st : '') + '" data-ci="' + i + '"><div class="cl"><span class="cchip">일정</span>' + esc(callLine(c)) + '</div>' + (c.why ? '<div class="cw">「' + esc(c.why) + '」</div>' : '')
+          + (done ? '<div class="cr">' + esc(c.st === 'ok' ? '✓ ' + (c.res || '넣었어요') : '버렸어요') + '</div>'
+            : '<div class="fxa"><button type="button" class="go" data-cact="ok">' + go + '</button>' + (c.op === 'cancel' ? '' : '<button type="button" data-cact="fix">고치기</button>') + '<button type="button" data-cact="drop">버리기</button></div>') + '</div>';
+      }).join('');
+      var tasks = cj.tasks || (cj.todo || []).map(function (t) { return { t: t, kind: 'etc' }; });
+      h += tasks.map(function (t, i) {
+        var when = (t.due ? t.due.slice(5).replace('-', '/') : '') + (t.at ? ' ' + t.at : ''), sub = [t.who, when].filter(Boolean).join(' · ');
+        return '<div class="ct' + (t.done ? ' done' : '') + '" data-ti="' + i + '"><div class="ctl"><span class="cchip">' + esc(CKN[t.kind] || '할 일') + '</span>' + esc(t.t) + '</div>' + (sub ? '<div class="cw">' + esc(sub) + '</div>' : '')
+          + (t.draft && !t.done ? '<div class="cdr"><div class="cdt">' + esc(t.draft) + '</div><div class="fxa"><button type="button" data-ccopy="1">초안 복사</button>' + (isMob() ? '<a href="sms:?body=' + encodeURIComponent(t.draft) + '">문자로 열기</a>' : '') + '</div></div>' : '')
+          + (cj.tasks ? '<div class="fxa"><button type="button"' + (t.done ? '' : ' class="go"') + ' data-ctodo="' + (t.done ? '0' : '1') + '">' + (t.done ? '되돌리기' : '했어') + '</button></div>' : '') + '</div>';
+      }).join('');
+      box.innerHTML = h || '<div class="cr">할 일이 없어요</div>';
+      callHead(box.closest('.callm'));
+    });
   }
+  function callHead(m) {   /* v2.05 접힌 한 줄 — 남은 할 일·일정 후보 수. 다 불러왔는데 둘 다 없던 통화는 숨김 */
+    if (!m) return;
+    var bs = m.querySelectorAll('.cc'), nT = 0, nI = 0, all = 0, ok = true;
+    Array.prototype.forEach.call(bs, function (b) { var j; try { j = JSON.parse(b.dataset.j || 'null'); } catch (_) { j = null; } if (!j) { ok = false; return; }
+      var ts = j.tasks || (j.todo || []).map(function (t) { return { t: t }; }); all += ts.length + (j.items || []).length;
+      nT += ts.filter(function (t) { return !t.done; }).length; nI += (j.items || []).filter(function (c) { return !c.st; }).length; });
+    if (!ok) return;
+    if (!all) { m.hidden = true; return; }
+    var n = m.querySelector('.chn'); if (n) n.textContent = (nT || nI) ? [nT ? '할 일 ' + nT + '건' : '', nI ? '일정 후보 ' + nI + '건' : ''].filter(Boolean).join(' · ') : '다 했어요';
+  }
+  list.addEventListener('click', function (e) {   /* v2.05 접기·펼치기 · 했어 · 초안 복사 */
+    var h = e.target.closest && e.target.closest('[data-callh]');
+    if (h) { var m = h.closest('.callm'), c = m.querySelector('.callc'); c.hidden = !c.hidden; m.classList.toggle('open', !c.hidden); return; }
+    var t = e.target.closest && e.target.closest('[data-ctodo],[data-ccopy]'); if (!t) return;
+    var box = t.closest('.cc'), ct = t.closest('.ct'), id = Number(box.dataset.call), i = Number(ct.dataset.ti), cj = {}; try { cj = JSON.parse(box.dataset.j || '{}'); } catch (_) {}
+    var tk = (cj.tasks || [])[i] || {};
+    if (t.dataset.ccopy) { (navigator.clipboard ? navigator.clipboard.writeText(tk.draft || '') : Promise.reject()).then(function () { toast('초안을 복사했어요'); }, function () { toast('복사가 안 돼요 — 길게 눌러 복사해 주세요'); }); return; }
+    t.disabled = true;
+    api('call/todo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id, i: i, done: t.dataset.ctodo === '1' }) })
+      .then(function (j) { callDraw(j.call); })
+      .catch(function (e2) { t.disabled = false; if (e2.message !== 'key') toast(e2.message); });
+  });
   list.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-cact]'); if (!t) return;
-    var box = t.closest('.callc'), ci = t.closest('.ci'), id = Number(box.dataset.call), i = Number(ci.dataset.ci), cj = {}; try { cj = JSON.parse(box.dataset.j || '{}'); } catch (_) {}
+    var box = t.closest('.cc'), ci = t.closest('.ci'), id = Number(box.dataset.call), i = Number(ci.dataset.ci), cj = {}; try { cj = JSON.parse(box.dataset.j || '{}'); } catch (_) {}
     var c = (cj.items || [])[i] || {}, act = t.dataset.cact;
     if (act === 'fix') {
       if (ci.querySelector('.cf')) return;
