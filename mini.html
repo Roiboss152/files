@@ -57,6 +57,14 @@
   .viewer .vh .vx{font-size:15px;padding:4px 10px}
   .viewer iframe{flex:1;width:100%;border:0;background:#fff}
   .viewer iframe.dark{background:#000}
+  /* v2.16 유튜브는 따로 된 창(vY) — 다른 판을 열어도 뒤에서 계속 재생 */
+  .viewer iframe[hidden]{display:none}
+  #vY.bgy{position:fixed;right:0;bottom:0;width:2px;height:2px;flex:none;opacity:.01;pointer-events:none}
+  #viewer.vbg{position:fixed!important;left:auto!important;top:auto!important;right:0!important;bottom:0!important;width:2px!important;height:2px!important;opacity:.01;pointer-events:none;overflow:hidden;animation:none;border:0;z-index:1!important}#viewer.vbg>:not(#vY){display:none!important}
+  .ytbar{display:flex;align-items:center;gap:2px;max-width:min(420px,calc(100% - 20px));margin:6px auto 0;border:1px solid rgba(255,90,90,.45);background:rgba(20,10,12,.88);border-radius:999px;padding:2px 3px 2px 4px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.35);flex:none}
+  .ytbar[hidden]{display:none}.ytbar.flt{position:absolute;top:6px;left:50%;transform:translateX(-50%);margin:0;z-index:39;width:max-content}
+  .ytbar button{border:0;background:none;color:#fff;font:inherit;cursor:pointer;padding:4px 8px;border-radius:999px}.ytbar #ytBack{display:flex;align-items:center;gap:6px;min-width:0;flex:1}.ytbar #ytBack span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ytbar #ytBack i{font-style:normal;color:#ff6b6b}.ytbar #ytBack:hover,.ytbar #ytOff:hover{background:rgba(255,255,255,.1)}
+  html.lt .ytbar{background:rgba(255,255,255,.95);border-color:rgba(220,38,38,.45)}html.lt .ytbar button{color:var(--tx)}html.lt .ytbar #ytBack i{color:#dc2626}
   .viewer{position:absolute}
   @media (max-width:600px){#calv .vh span{display:none}}
   .vad{flex:1 1 420px!important;max-width:560px}
@@ -1450,7 +1458,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v2.15</span></h1>
+    <h1><b>집사</b><span class="ver">v2.16</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1462,7 +1470,8 @@
   </header>
   <div class="pstrip" id="pstrip" hidden></div>
   <div class="body"><div class="chat">
-    <div class="viewer" id="viewer" hidden><div class="vh"><b id="vT"></b><span class="wnav" id="vNav" hidden><button type="button" id="wBack" title="뒤로">◀</button><button type="button" id="wFwd" title="앞으로">▶</button><button type="button" id="wRel" title="새로 고침">↻</button><button type="button" id="wStar" title="즐겨찾기에 넣기·빼기">☆</button><button type="button" id="wBm" title="즐겨찾기 목록">★ ▾</button></span><div class="wbm" id="wBmL" hidden></div><form id="vAd" class="vys vad" hidden novalidate><input id="vAq" type="text" inputmode="url" spellcheck="false" autocapitalize="off" placeholder="주소를 붙여 넣고 Enter" autocomplete="off" enterkeyhint="go"><button type="submit" aria-label="열기">→</button></form><form id="vYs" class="vys" hidden><input id="vYq" type="search" placeholder="유튜브 검색" autocomplete="off" enterkeyhint="search"><button type="submit" aria-label="검색">🔍</button></form><button type="button" id="vShot" title="이 창을 한 장 찍어 최근 파일에 — 누르면 첨부">📸</button><button type="button" id="vRec" title="이 창을 녹화해 최근 파일에(소리 포함) — 누르면 첨부">⏺ 녹화</button><button type="button" id="vAsk">집사에게 요약</button><a id="vNew" href="#" target="_blank" rel="noopener">새 창 ↗</a><button type="button" class="vx" id="vX" aria-label="닫기">✕</button></div><div class="wtool" id="vWt" hidden><button type="button" id="vSrv" title="서버 크롬이 이 주소를 열어 전체 페이지를 찍음 — 집사 창에 안 뜨는 사이트도 됨">🖥 전체 찍기</button><button type="button" id="wRead" title="글만 뽑아 보기 — 우클릭·복사를 막은 사이트도 고르고 복사할 수 있어요">📄 글로 보기</button><button type="button" id="wTr" title="구글 번역으로 한국어 페이지 보기">🌐 번역</button><button type="button" id="wDl" title="이 주소의 파일을 받아 최근 파일에">⬇ 파일 받기</button></div><div class="wread" id="vRd" hidden><div class="rh"><b id="rT"></b><button type="button" id="rCp">복사</button><button type="button" id="rKo">한국어로</button><button type="button" id="rAsk">집사에게 보내기</button><button type="button" id="rX" aria-label="닫기">✕</button></div><div class="rb" id="rB"></div></div><iframe id="vF" title="보기 창" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="vyr" id="vYr" hidden></div><div class="vwh" id="vWh" hidden>화면이 비어 있으면 그 사이트가 다른 창 안에 띄우는 것을 막은 거예요 — <button type="button" id="vWsrv">🖥 서버로 찍기</button> <button type="button" id="vWext">↗ 새 창으로 열고 녹화</button><button type="button" class="x" id="vWx" aria-label="닫기">✕</button></div></div>
+    <div class="ytbar flt" id="ytBar" hidden><button type="button" id="ytBack" title="영상으로 돌아가기"><i>▶</i><span id="ytBarT"></span></button><button type="button" id="ytOff" aria-label="유튜브 끄기" title="유튜브 끄기">✕</button></div>
+    <div class="viewer" id="viewer" hidden><div class="vh"><b id="vT"></b><span class="wnav" id="vNav" hidden><button type="button" id="wBack" title="뒤로">◀</button><button type="button" id="wFwd" title="앞으로">▶</button><button type="button" id="wRel" title="새로 고침">↻</button><button type="button" id="wStar" title="즐겨찾기에 넣기·빼기">☆</button><button type="button" id="wBm" title="즐겨찾기 목록">★ ▾</button></span><div class="wbm" id="wBmL" hidden></div><form id="vAd" class="vys vad" hidden novalidate><input id="vAq" type="text" inputmode="url" spellcheck="false" autocapitalize="off" placeholder="주소를 붙여 넣고 Enter" autocomplete="off" enterkeyhint="go"><button type="submit" aria-label="열기">→</button></form><form id="vYs" class="vys" hidden><input id="vYq" type="search" placeholder="유튜브 검색" autocomplete="off" enterkeyhint="search"><button type="submit" aria-label="검색">🔍</button></form><button type="button" id="vShot" title="이 창을 한 장 찍어 최근 파일에 — 누르면 첨부">📸</button><button type="button" id="vRec" title="이 창을 녹화해 최근 파일에(소리 포함) — 누르면 첨부">⏺ 녹화</button><button type="button" id="vYbg" hidden title="영상을 끄지 않고 채팅으로 — 위 「▶ 재생 중」 막대로 돌아와요">⤓ 뒤에서 듣기</button><button type="button" id="vAsk">집사에게 요약</button><a id="vNew" href="#" target="_blank" rel="noopener">새 창 ↗</a><button type="button" class="vx" id="vX" aria-label="닫기">✕</button></div><div class="wtool" id="vWt" hidden><button type="button" id="vSrv" title="서버 크롬이 이 주소를 열어 전체 페이지를 찍음 — 집사 창에 안 뜨는 사이트도 됨">🖥 전체 찍기</button><button type="button" id="wRead" title="글만 뽑아 보기 — 우클릭·복사를 막은 사이트도 고르고 복사할 수 있어요">📄 글로 보기</button><button type="button" id="wTr" title="구글 번역으로 한국어 페이지 보기">🌐 번역</button><button type="button" id="wDl" title="이 주소의 파일을 받아 최근 파일에">⬇ 파일 받기</button></div><div class="wread" id="vRd" hidden><div class="rh"><b id="rT"></b><button type="button" id="rCp">복사</button><button type="button" id="rKo">한국어로</button><button type="button" id="rAsk">집사에게 보내기</button><button type="button" id="rX" aria-label="닫기">✕</button></div><div class="rb" id="rB"></div></div><iframe id="vY" class="dark" title="유튜브" hidden allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><iframe id="vF" title="보기 창" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="vyr" id="vYr" hidden></div><div class="vwh" id="vWh" hidden>화면이 비어 있으면 그 사이트가 다른 창 안에 띄우는 것을 막은 거예요 — <button type="button" id="vWsrv">🖥 서버로 찍기</button> <button type="button" id="vWext">↗ 새 창으로 열고 녹화</button><button type="button" class="x" id="vWx" aria-label="닫기">✕</button></div></div>
     <div class="viewer" id="calv" hidden><div class="vh"><b>📅 달력 · 메모</b><span style="font-size:11.5px;color:var(--dim)">일정·메모는 끌어서 다른 날로 · Esc 닫기</span><button type="button" class="vx" id="calX" aria-label="닫기">✕</button></div><div class="bigcal"><div id="bcGrid" style="flex:1;min-width:0;display:flex"></div><div class="dayp"><div id="bcDay" style="display:flex;flex-direction:column;gap:12px"></div><div id="bcMemo" class="memo"></div></div></div></div>
     <div class="viewer qv" id="qv" hidden><div class="vh" id="qvH"><b id="qvT"></b><span class="qvs" id="qvS"></span><span class="qvtab"><button type="button" data-qtf="5">5분봉</button><button type="button" data-qtf="d">일봉</button></span><button type="button" class="vx" id="qvX" aria-label="닫기">✕</button></div>
       <div class="qvbar"><button type="button" data-qdraw="ha" class="al" title="가격이 닿으면 집사가 알려 줘요">🔔 알림 가로선</button><button type="button" data-qdraw="hn" title="표시만 하는 선">― 일반 가로선</button><button type="button" data-qdraw="v" title="날짜·시각을 넣어 긋기">│ 세로선</button><button type="button" data-qfit title="처음 크기로">전체</button><span id="qvHint"></span></div>
@@ -3059,25 +3068,78 @@
   });
   /* ── v1.11 보기 창 ── */
   var vOn = false, vCur = null;
+  /* v2.16 사용자 2026-12-15 「유튜브 재생중 오늘의 화제를 누르면 유튜브꺼지고… 혼란스러운데」 → 「그렇게 고쳐」
+     규칙: 무엇을 열어도 유튜브는 뒤에서 계속 재생 · 「▶ 재생 중」 막대(누르면 영상으로) · 막대 ✕나 영상 ✕로만 끔
+     원인: 유튜브와 다른 판이 한 창(vF)을 같이 써서 바꿔 끼우면 꺼졌고, 창 주소를 바꿀 때마다 브라우저 기록이 쌓여 ✕(뒤로)가 숨은 창을 유튜브로 되돌렸음 → 유튜브는 vY 따로, 주소는 창을 새로 끼워 기록이 안 쌓이게 */
+  var YT = { on: false, id: '', title: '', url: '', ret: '', full: false };
+  function vFrame(id, src) {   /* 창을 새로 끼워 넣기 — src 바꾸기와 달리 브라우저 뒤로 기록이 안 쌓임 */
+    var o = $(id), n = o.cloneNode(false); if (src) n.setAttribute('src', src); else n.removeAttribute('src'); n.hidden = o.hidden; n.className = o.className; o.parentNode.replaceChild(n, o); return n;
+  }
+  function vFSet(src) { var f = $('vF'); if ((f.getAttribute('src') || '') === (src || '')) return f; return vFrame('vF', src); }
+  function vHead(kind) { $('vAsk').hidden = kind === 'q'; $('vYs').hidden = kind !== 'yt'; $('vYbg').hidden = kind !== 'yt'; $('vYr').hidden = true; $('vAd').hidden = true; $('vSrv').hidden = true; $('vWh').hidden = true; $('vNav').hidden = true; $('wBmL').hidden = true; $('vWt').hidden = true; $('vRd').hidden = true; extCap = false; }
+  function vShow(rep) { var v = $('viewer'); v.classList.remove('vbg'); v.hidden = false; if (!vOn) { vOn = true; try { if (rep) history.replaceState({ v: 1 }, ''); else history.pushState({ v: 1 }, ''); } catch (_) {} } }
+  function vPage() {   /* 유튜브가 켜져 있으면 작게 숨겨 두고 다른 판을 보임 */
+    if (YT.on) { if (!YT.ret) YT.ret = YT.full ? 'full' : 'bg'; YT.full = false; $('vY').classList.add('bgy'); }
+    $('vF').hidden = false;
+  }
+  function ytShow() {
+    if (!YT.on) return; var st = history.state || {}, rep = false;   /* 차트·달력 위에서 막대를 누르면 그 판을 닫고 영상으로 (기록은 바꿔 끼움) */
+    if (!$('qv').hidden) { if (vOn) qvClose(); else { qvClose(true); rep = rep || !!st.qv; } } if (calOn) { if (vOn) closeCal(); else { closeCal(true); rep = rep || !!st.c; } }
+    vCur = { kind: 'yt', url: YT.url, title: YT.title }; YT.ret = ''; YT.full = true;
+    $('vT').textContent = YT.title; $('vNew').href = YT.url; vHead('yt');
+    vFSet(''); $('vF').hidden = true; var y = $('vY'); y.classList.remove('bgy'); y.hidden = false; vShow(rep); ytBarPlace();
+  }
+  function ytStart(id, title, url) {
+    YT.on = true; YT.id = id; YT.title = title || '유튜브'; YT.url = url || ('https://www.youtube.com/watch?v=' + id);
+    var src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0';
+    if ($('vY').getAttribute('src') !== src) vFrame('vY', src); ytShow();
+  }
+  function ytStop() {
+    YT.on = false; YT.id = ''; YT.ret = ''; YT.full = false; var y = vFrame('vY', ''); y.hidden = true; y.classList.remove('bgy');
+    var v = $('viewer'); if (v.classList.contains('vbg')) { v.classList.remove('vbg'); v.hidden = true; } ytBarPlace();
+  }
+  function ytBg(fromPop) {   /* 영상은 그대로 두고 화면만 채팅으로 */
+    if (!YT.on) return; YT.ret = ''; YT.full = false; var v = $('viewer'); vFSet(''); $('vF').hidden = true; $('vY').classList.remove('bgy'); $('vY').hidden = false; v.classList.add('vbg');
+    if (vOn) { vOn = false; if (!fromPop) { try { if (history.state && history.state.v) history.back(); } catch (_) {} } } ytBarPlace();
+  }
+  function ytBarPlace() {
+    var b = $('ytBar'); if (!b) return; $('ytBarT').textContent = YT.title || '';
+    var showing = vOn && vCur && vCur.kind === 'yt' && $('qv').hidden && !calOn;
+    if (!YT.on || showing) { b.hidden = true; return; }
+    var host = !$('qv').hidden ? $('qv') : calOn ? $('calv') : vOn ? $('viewer') : null;
+    if (host) { var h = host.querySelector('.vh'); b.classList.remove('flt'); if (b.previousElementSibling !== h) h.insertAdjacentElement('afterend', b); }
+    else { b.classList.add('flt'); var c = $('viewer').parentNode; if (b.parentNode !== c || c.firstElementChild !== b) c.insertBefore(b, c.firstChild); }
+    b.hidden = false;
+  }
   function openView(a) {
     var kind = a.dataset.view, url = a.getAttribute('href'), src = url;
-    if (kind === 'yt' && a.dataset.yt) src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(a.dataset.yt) + '?autoplay=1&rel=0';
+    if (kind === 'yt' && a.dataset.yt) { $('portOv').hidden = true; ytStart(a.dataset.yt, a.dataset.vt || a.textContent.trim(), url); return; }
     vCur = { kind: kind, url: url, title: a.dataset.vt || a.textContent.trim() };
-    $('vT').textContent = vCur.title; $('vNew').href = url; $('vAsk').hidden = kind === 'q'; $('vYs').hidden = kind !== 'yt'; $('vYr').hidden = true; $('vAd').hidden = true; $('vSrv').hidden = true; $('vWh').hidden = true; $('vNav').hidden = true; $('wBmL').hidden = true; $('vWt').hidden = true; $('vRd').hidden = true; extCap = false;
-    var f = $('vF'); f.className = kind === 'yt' ? 'dark' : ''; if (f.getAttribute('src') !== src) f.src = src;
+    $('vT').textContent = vCur.title; $('vNew').href = url; vHead(kind);
+    vPage(); var f = vFSet(src); f.className = '';
     $('portOv').hidden = true;
-    if (!vOn) { vOn = true; $('viewer').hidden = false; try { history.pushState({ v: 1 }, ''); } catch (_) {} }
+    vShow(); ytBarPlace();
   }
-  function closeView(fromPop) {
-    if (!vOn) return; vOn = false; $('viewer').hidden = true; $('vF').src = 'about:blank';
+  function closeView(fromPop, away) {
+    if (!vOn) return;
+    if (vCur && vCur.kind === 'yt') { ytBg(fromPop); return; }   /* 영상 화면에서 뒤로·Esc·다른 탭 = 뒤에서 계속 듣기 (✕만 끔) */
+    if (YT.on && YT.ret === 'full' && !away) { ytShow(); if (fromPop) { try { history.pushState({ v: 1 }, ''); } catch (_) {} } return; }   /* 영상 보다 연 판을 닫으면 영상으로 */
+    vOn = false; vFSet(''); $('vF').hidden = false;
+    if (YT.on) { YT.ret = ''; $('viewer').classList.add('vbg'); $('vF').hidden = true; $('vY').classList.remove('bgy'); }
+    else $('viewer').hidden = true;
     if (!fromPop) { try { if (history.state && history.state.v) history.back(); } catch (_) {} }
+    ytBarPlace();
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[data-view]'); if (!a) return;
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;   /* Ctrl·가운데 누름은 예전처럼 새 창 */
     e.preventDefault(); openView(a);
   });
-  $('vX').onclick = function () { closeView(); };
+  $('vX').onclick = function () { if (vCur && vCur.kind === 'yt') { var p = vOn; vOn = false; ytStop(); $('viewer').hidden = true; if (p) { try { if (history.state && history.state.v) history.back(); } catch (_) {} } } else closeView(); };
+  $('vYbg').onclick = function () { ytBg(); };
+  $('ytBack').onclick = function () { ytShow(); };
+  $('ytOff').onclick = function () { ytStop(); };
+  try { var ytMo = new MutationObserver(function () { ytBarPlace(); }); ['qv', 'calv'].forEach(function (id) { ytMo.observe($(id), { attributes: true, attributeFilter: ['hidden'] }); }); } catch (_) {}
   (function () {   /* v2.13 보기 창 위 띠를 아래로 밀면 닫기 (큰 차트와 같게) */
     var h = $('viewer').querySelector('.vh'), y0 = null;
     h.addEventListener('pointerdown', function (e) { y0 = e.target.closest('input,button,a,form,.wbm') ? null : e.clientY; });
@@ -3098,8 +3160,7 @@
   $('vYs').addEventListener('submit', function (e) { e.preventDefault(); var q = $('vYq').value.trim(); if (q.length < 2) { toast('두 글자 넘게 넣어 주세요'); return; } ytSearch(q); });
   $('vYr').addEventListener('click', function (e) {
     var a = e.target.closest('a[data-yid]'); if (!a) return; if (e.ctrlKey || e.metaKey || e.button === 1) return; e.preventDefault();
-    var id = a.dataset.yid; vCur = { kind: 'yt', url: a.getAttribute('href'), title: a.dataset.ytTitle };
-    $('vT').textContent = vCur.title; $('vNew').href = vCur.url; $('vF').className = 'dark'; $('vF').src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0'; $('vYr').hidden = true;
+    ytStart(a.dataset.yid, a.dataset.ytTitle, a.getAttribute('href')); $('vYr').hidden = true;
   });
   $('vYq').addEventListener('focus', function () { if ($('vYr').innerHTML && $('vYr').hidden && $('vYq').value.trim()) $('vYr').hidden = false; });
   /* v1.13 보기 창 찍기·녹화 — 이 탭을 고르면 보기 창 부분만 잘라 첨부(크롬 영역 잘라내기, 안 되면 탭 전체) */
@@ -3109,7 +3170,7 @@
     if (extCap) return navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: !!audio, selfBrowserSurface: 'exclude', surfaceSwitching: 'include' });   /* 새 창으로 연 사이트 — 그 창을 고른다 */
     return navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: !!audio, preferCurrentTab: true, selfBrowserSurface: 'include', surfaceSwitching: 'exclude' }).then(function (st) {
       var t = st.getVideoTracks()[0];
-      if (window.CropTarget && t && t.cropTo) return CropTarget.fromElement($('vF')).then(function (ct) { return t.cropTo(ct); }).then(function () { return st; }, function () { return st; });
+      if (window.CropTarget && t && t.cropTo) return CropTarget.fromElement(vCur && vCur.kind === 'yt' ? $('vY') : $('vF')).then(function (ct) { return t.cropTo(ct); }).then(function () { return st; }, function () { return st; });
       return st;
     });
   }
@@ -3153,7 +3214,7 @@
   }
   $('wBack').onclick = function () { if (WH.i > 0) { WH.i--; openWeb(WH.list[WH.i], true); } };
   $('wFwd').onclick = function () { if (WH.i < WH.list.length - 1) { WH.i++; openWeb(WH.list[WH.i], true); } };
-  $('wRel').onclick = function () { if (vCur && vCur.url) { var f = $('vF'); f.src = 'about:blank'; setTimeout(function () { f.src = vCur.url; }, 30); } };
+  $('wRel').onclick = function () { if (vCur && vCur.url) { vFrame('vF', vCur.url); } };
   $('wStar').onclick = function () {
     if (!vCur || !vCur.url) return; var i = BM.findIndex ? BM.findIndex(function (b) { return b.url === vCur.url; }) : -1;
     if (i >= 0) { BM.splice(i, 1); toast('즐겨찾기에서 뺐어요'); }
@@ -3174,9 +3235,9 @@
     $('vT').textContent = vCur.title; $('vNew').href = url || '#'; $('vAsk').hidden = !url; $('vYs').hidden = true; $('vYr').hidden = true;
     $('vAd').hidden = false; $('vNav').hidden = false; $('vWt').hidden = !url; $('vRd').hidden = true; $('wTr').classList.remove('on'); $('vAq').value = url; extCap = false; navDraw();
     var bm = BM.filter(function (b) { return b.url === url; })[0]; if (bm) { vCur.title = bm.t; $('vT').textContent = bm.t; }
-    var f = $('vF'); f.className = ''; f.src = url || 'about:blank';
+    $('vYbg').hidden = true; vPage(); var f = vFSet(url || ''); f.className = '';
     $('vWh').hidden = !url;
-    if (!vOn) { vOn = true; $('viewer').hidden = false; try { history.pushState({ v: 1 }, ''); } catch (_) {} }
+    vShow(); ytBarPlace();
     if (!url) { setTimeout(function () { $('vAq').focus(); }, 100); if (BM.length) setTimeout(function () { bmDraw(); $('wBmL').hidden = false; }, 0); }
   }
   $('vAd').addEventListener('submit', function (e) { e.preventDefault(); var u = normUrl($('vAq').value); if (!u) { toast('주소를 알아보지 못했어요'); return; } openWeb(u); });
@@ -3221,7 +3282,7 @@
   };
   $('wTr').onclick = function () {
     if (!vCur || !vCur.url) return; var on = !this.classList.contains('on'); this.classList.toggle('on', on);
-    $('vF').src = on ? 'https://translate.google.com/translate?sl=auto&tl=ko&hl=ko&u=' + encodeURIComponent(vCur.url) : vCur.url;
+    vFSet(on ? 'https://translate.google.com/translate?sl=auto&tl=ko&hl=ko&u=' + encodeURIComponent(vCur.url) : vCur.url);
     if (on) toast('구글 번역으로 여는 중 — 안 보이면 「📄 글로 보기 → 한국어로」를 써 주세요');
   };
   $('wDl').onclick = function () {
@@ -3926,7 +3987,7 @@
   /* 큰 달력 — 채팅 자리(휴대폰은 화면 전체)에서 보고 고치기 */
   var calOn = false;
   function openCal(d) {
-    if (vOn) closeView(true);
+    if (vOn) closeView(true, true);
     if (d) { CAL.sel = d; CAL.y = +d.slice(0, 4); CAL.m = +d.slice(5, 7); }
     if (!CAL.sel) CAL.sel = todayK();
     balHide();
@@ -4321,7 +4382,7 @@
   var EMB = document.documentElement.classList.contains('emb');
   function tabSet(t, fromCal) {
     TAB = t; Array.prototype.forEach.call(document.querySelectorAll('#mtabs button'), function (b) { b.classList.toggle('on', b.dataset.tab === t); });
-    if (vOn) closeView(true);
+    if (vOn) closeView(true, true);
     if (t === 'cal') { if (!calOn) { calOn = true; $('calv').hidden = false; } if (!fromCal) { calSig.big = ''; calLoad(); } }
     else if (calOn) { calOn = false; $('calv').hidden = true; balHide(); }
     $('mMemo').hidden = t !== 'memo'; $('mToday').hidden = t !== 'today';
