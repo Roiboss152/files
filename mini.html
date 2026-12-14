@@ -252,7 +252,26 @@
   .pq svg polyline{fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:200;stroke-dashoffset:200;animation:spk 1.2s ease-out forwards}
   .pq svg path{opacity:.16}
   /* v1.75 사용자 「차트에 마우스 올리면 크게」「등락률에 올리면 오늘 최고·최저」 — 큰 차트·오늘 시세 창(PC는 마우스, 폰은 누르기) */
-  .pq svg,.pq em{cursor:zoom-in}
+  .pq svg{cursor:pointer}.pq em{cursor:zoom-in}
+  /* v2.12 큰 차트 */
+  .qv{background:#0b0f15}
+  .qv .vh{flex-wrap:wrap;row-gap:6px}.qv .vh b{flex:0 1 auto;font-size:15px}
+  .qv .qvs{flex:1;min-width:0;font-size:13px;color:#dbe4ef;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qv .qvs b{font-weight:700}.qv .qvs i{font-style:normal;font-size:11px;color:#8b93a1;border:1px solid rgba(255,255,255,.14);border-radius:6px;padding:1px 6px;margin-left:4px}.qv .qvs i.on{color:#7fd3c7;border-color:rgba(127,211,199,.45)}
+  .qv .up{color:#f87171}.qv .dn{color:#60a5fa}
+  .qv .qvtab{display:flex;gap:4px}.qv .qvtab button.on{background:rgba(127,211,199,.18);border-color:rgba(127,211,199,.55);color:#fff}
+  .qvbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 10px 0}.qvbar button{border:1px solid var(--line);background:rgba(255,255,255,.05);color:#dbe4ef;border-radius:9px;padding:5px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+  .qvbar button.al{border-color:rgba(245,185,66,.5)}.qvbar button.on{background:rgba(245,185,66,.22);border-color:#f5b942;color:#fff}
+  .qvbar #qvHint{font-size:12px;color:#f5b942}
+  .qvv{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:7px 10px 0;padding:8px 10px;border:1px solid rgba(245,185,66,.4);border-radius:10px;background:rgba(245,185,66,.06);font-size:12.5px;color:#dbe4ef}.qvv[hidden]{display:none}
+  .qvv input[type=datetime-local]{background:#111821;color:#fff;border:1px solid var(--line);border-radius:7px;padding:4px 6px;font:inherit;color-scheme:dark}.qvv .chk{display:flex;align-items:center;gap:4px}
+  .qvv button{border:0;background:#f5b942;color:#1b1508;border-radius:8px;padding:5px 12px;font:inherit;font-weight:700;cursor:pointer}.qvv button.s{background:rgba(255,255,255,.08);color:#dbe4ef;font-weight:400}
+  .qvl{display:flex;flex-wrap:wrap;gap:5px;padding:6px 10px 0}.qvl:empty{display:none}
+  .qvl span{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;border-radius:7px;padding:2px 3px 2px 8px;border:1px solid rgba(199,206,217,.35);color:#c7ced9}.qvl span.nl{border-style:dashed}.qvl span.al{border-color:rgba(245,185,66,.6);color:#f5b942}.qvl span.hit{background:rgba(245,185,66,.12)}
+  .qvl button{border:0;background:none;color:inherit;opacity:.7;cursor:pointer;font-size:11px;padding:0 4px}
+  .qvi{padding:6px 10px 2px;font-size:12px;line-height:1.5;color:#cfd6e2;min-height:22px}.qvi b{font-weight:600}.qvi em{font-style:normal}
+  .qvc{flex:1;min-height:180px;position:relative;margin:2px 4px 0}.qvc canvas{position:absolute;inset:0;display:block;touch-action:none;cursor:crosshair}
+  .qvf{padding:4px 10px 8px;font-size:11px;color:#6f7886}
+  @media (max-width:699px){#qv{z-index:95}}
   /* v2.11 줄 아래로 펼치는 일봉 칸 */
   .pq a.qon{background:rgba(255,255,255,.07)}
   .pq .qxp{margin:0 -4px 5px;padding:7px 7px 6px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.035);font-size:11.5px;color:var(--mut);animation:qbIn .15s ease-out}
@@ -1425,7 +1444,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v2.11</span></h1>
+    <h1><b>집사</b><span class="ver">v2.12</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1439,6 +1458,12 @@
   <div class="body"><div class="chat">
     <div class="viewer" id="viewer" hidden><div class="vh"><b id="vT"></b><span class="wnav" id="vNav" hidden><button type="button" id="wBack" title="뒤로">◀</button><button type="button" id="wFwd" title="앞으로">▶</button><button type="button" id="wRel" title="새로 고침">↻</button><button type="button" id="wStar" title="즐겨찾기에 넣기·빼기">☆</button><button type="button" id="wBm" title="즐겨찾기 목록">★ ▾</button></span><div class="wbm" id="wBmL" hidden></div><form id="vAd" class="vys vad" hidden novalidate><input id="vAq" type="text" inputmode="url" spellcheck="false" autocapitalize="off" placeholder="주소를 붙여 넣고 Enter" autocomplete="off" enterkeyhint="go"><button type="submit" aria-label="열기">→</button></form><form id="vYs" class="vys" hidden><input id="vYq" type="search" placeholder="유튜브 검색" autocomplete="off" enterkeyhint="search"><button type="submit" aria-label="검색">🔍</button></form><button type="button" id="vShot" title="이 창을 한 장 찍어 최근 파일에 — 누르면 첨부">📸</button><button type="button" id="vRec" title="이 창을 녹화해 최근 파일에(소리 포함) — 누르면 첨부">⏺ 녹화</button><button type="button" id="vAsk">집사에게 요약</button><a id="vNew" href="#" target="_blank" rel="noopener">새 창 ↗</a><button type="button" class="vx" id="vX" aria-label="닫기">✕</button></div><div class="wtool" id="vWt" hidden><button type="button" id="vSrv" title="서버 크롬이 이 주소를 열어 전체 페이지를 찍음 — 집사 창에 안 뜨는 사이트도 됨">🖥 전체 찍기</button><button type="button" id="wRead" title="글만 뽑아 보기 — 우클릭·복사를 막은 사이트도 고르고 복사할 수 있어요">📄 글로 보기</button><button type="button" id="wTr" title="구글 번역으로 한국어 페이지 보기">🌐 번역</button><button type="button" id="wDl" title="이 주소의 파일을 받아 최근 파일에">⬇ 파일 받기</button></div><div class="wread" id="vRd" hidden><div class="rh"><b id="rT"></b><button type="button" id="rCp">복사</button><button type="button" id="rKo">한국어로</button><button type="button" id="rAsk">집사에게 보내기</button><button type="button" id="rX" aria-label="닫기">✕</button></div><div class="rb" id="rB"></div></div><iframe id="vF" title="보기 창" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="vyr" id="vYr" hidden></div><div class="vwh" id="vWh" hidden>화면이 비어 있으면 그 사이트가 다른 창 안에 띄우는 것을 막은 거예요 — <button type="button" id="vWsrv">🖥 서버로 찍기</button> <button type="button" id="vWext">↗ 새 창으로 열고 녹화</button><button type="button" class="x" id="vWx" aria-label="닫기">✕</button></div></div>
     <div class="viewer" id="calv" hidden><div class="vh"><b>📅 달력 · 메모</b><span style="font-size:11.5px;color:var(--dim)">일정·메모는 끌어서 다른 날로 · Esc 닫기</span><button type="button" class="vx" id="calX" aria-label="닫기">✕</button></div><div class="bigcal"><div id="bcGrid" style="flex:1;min-width:0;display:flex"></div><div class="dayp"><div id="bcDay" style="display:flex;flex-direction:column;gap:12px"></div><div id="bcMemo" class="memo"></div></div></div></div>
+    <div class="viewer qv" id="qv" hidden><div class="vh" id="qvH"><b id="qvT"></b><span class="qvs" id="qvS"></span><span class="qvtab"><button type="button" data-qtf="5">5분봉</button><button type="button" data-qtf="d">일봉</button></span><button type="button" class="vx" id="qvX" aria-label="닫기">✕</button></div>
+      <div class="qvbar"><button type="button" data-qdraw="ha" class="al" title="가격이 닿으면 집사가 알려 줘요">🔔 알림 가로선</button><button type="button" data-qdraw="hn" title="표시만 하는 선">― 일반 가로선</button><button type="button" data-qdraw="v" title="날짜·시각을 넣어 긋기">│ 세로선</button><button type="button" data-qfit title="처음 크기로">전체</button><span id="qvHint"></span></div>
+      <div class="qvv" id="qvV" hidden><label>날짜·시각(한국) <input type="datetime-local" id="qvVt"></label><label class="chk"><input type="checkbox" id="qvVa" checked> 🔔 그 시각에 알림</label><button type="button" id="qvVgo">긋기</button><button type="button" id="qvVno" class="s">닫기</button></div>
+      <div class="qvl" id="qvL"></div><div class="qvi" id="qvI"></div>
+      <div class="qvc" id="qvC"><canvas id="qvCv"></canvas></div>
+      <div class="qvf">두 손가락·휠로 확대 · 끌어서 옮기기 · 선을 길게 누르면(PC는 오른쪽 클릭) 지우기 · 선은 30일 뒤 저절로 지워져요 · 폰·PC 같이 보여요</div></div>
     <div class="alarm" id="alarm" hidden><div class="ring">⏰</div><div class="ar1">일정 시간이에요</div><div class="ar2" id="alT">--:--</div><div class="ar3" id="alN"></div><div class="ar4" id="alL"></div><div class="ab"><button type="button" id="alOk">확인</button><button type="button" class="s" id="alSn">10분 뒤 다시</button></div></div>
     <div class="mpane" id="mMemo" hidden><div id="mClip"></div><div class="box memo" id="mMemoIn"></div></div>
     <div class="mpane" id="mToday" hidden></div>
@@ -2300,7 +2325,7 @@
     if (w) { var whr = new Date().getHours(), wnt = whr < 6 || whr >= 19, wtx = (w.txt || '') + (w.ico || '');
       var wcond = /비|소나기|뇌우|이슬비|🌧|⛈|🌦/.test(wtx) ? 'rain' : /눈|진눈|🌨|❄/.test(wtx) ? 'snow' : /흐림|구름 ?많|안개|박무|연무|☁/.test(wtx) ? 'cloud' : (wnt || /🌙/.test(wtx)) ? 'night' : 'clear';   /* v1.27 날씨 꾸밈 — 상태·시간대 자동 판별 */
       P.wx = '<div class="box wxcard" data-wx="' + wcond + '"><span class="wxbg"></span><span class="fx"></span><span class="wcl"></span><span class="woc"></span><span class="wsc"></span><h4>🌤 날씨 <span class="pago">' + ago(w.at) + '</span><a class="pmore" href="' + 'https://search.naver.com/search.naver?query=' + encodeURIComponent((w && w.place ? w.place.split(' ').pop() : '구월동') + ' 주간날씨') + '" target="_blank" rel="noopener">네이버 주간날씨 ↗</a></h4><a class="pwxa" href="' + 'https://search.naver.com/search.naver?query=' + encodeURIComponent((w && w.place ? w.place.split(' ').pop() : '구월동') + ' 주간날씨') + '" target="_blank" rel="noopener" title="네이버 주간날씨 열기">' + '<div class="wxn"><span class="wi">' + w.ico + '</span><span class="wt">' + w.t + '<sup>°</sup></span><span class="wm"><b>' + esc(w.txt) + '</b><span>' + (w.phone ? '📍' : '') + esc(w.place) + ' · 체감 ' + w.feel + '°</span><small>오늘 ' + w.today.lo + '° / ' + w.today.hi + '° · 비 ' + (w.today.rain || 0) + '%</small></span></div></a>' + wxfHtml() + '</div>'; wxfLoad(); }
-    if (q) P.q = '<div class="box"><h4>📈 주식 <span class="pago">' + ago(q.at) + '</span><button type="button" class="qref" title="시세 지금 받기" aria-label="시세 지금 받기">↻</button><button type="button" class="qref" data-qe="on" title="종목 편집" aria-label="종목 편집">✎</button></h4>' + (j.qerr ? '<div class="qerr">⚠ 시세 못 받음 · ' + esc(j.qerr.msg) + '</div>' : '') + '<div class="pq">' + q.items.map(function (x) { var p = x.pct, ser = (j.qchart && j.qchart.s || {})[x.k]; return '<a href="#" role="button" aria-expanded="' + (QX === x.k) + '"' + (QX === x.k ? ' class="qon"' : '') + ' title="' + esc(x.nm) + ' — 누르면 아래에 일봉이 펼쳐져요" data-k="' + esc(x.k) + '" data-c="' + x.c + '"><span>' + esc(QNM[x.k] || x.nm) + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</span>' + spark(ser, p) + '<b>' + fmtN(x.c) + '</b><em class="' + (p > 0 ? 'up' : p < 0 ? 'dn' : '') + '">' + (p == null ? '' : (p > 0 ? '+' : '') + Number(p).toFixed(2) + '%') + '</em></a>' + (QX === x.k ? qxHtml(x.k) : ''); }).join('') + '</div>' + '</div>';
+    if (q) P.q = '<div class="box"><h4>📈 주식 <span class="pago">' + ago(q.at) + '</span><button type="button" class="qref" title="시세 지금 받기" aria-label="시세 지금 받기">↻</button><button type="button" class="qref" data-qe="on" title="종목 편집" aria-label="종목 편집">✎</button></h4>' + (j.qerr ? '<div class="qerr">⚠ 시세 못 받음 · ' + esc(j.qerr.msg) + '</div>' : '') + '<div class="pq">' + q.items.map(function (x) { var p = x.pct, ser = (j.qchart && j.qchart.s || {})[x.k]; return '<a href="#" role="button" title="' + esc(x.nm) + ' — 누르면 큰 차트(5분봉·일봉, 선 긋기)" data-k="' + esc(x.k) + '" data-c="' + x.c + '"><span>' + esc(QNM[x.k] || x.nm) + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</span>' + spark(ser, p) + '<b>' + fmtN(x.c) + '</b><em class="' + (p > 0 ? 'up' : p < 0 ? 'dn' : '') + '">' + (p == null ? '' : (p > 0 ? '+' : '') + Number(p).toFixed(2) + '%') + '</em></a>'; }).join('') + '</div>' + '</div>';
     if (q && QEDIT) P.q = qEditBox(q); else if (q && j.ytch) P.q = P.q.replace(/<\/div>$/, ytCards(j.ytch) + '</div>');   /* v2.07 */
     /* v1.73 사용자 2026-12-12 「덧글 숫자가 높은 상위 3개는 다른 색」 — 댓글 많은 순 3개(같으면 위쪽 글) */
     var ivHot = j.inven ? (j.inven.items || []).map(function (x, i) { return { i: i, c: Number(x.cm) || 0 }; }).filter(function (x) { return x.c > 0; }).sort(function (a, b) { return b.c - a.c || a.i - b.i; }).slice(0, 3).map(function (x) { return x.i; }) : [];
@@ -2408,82 +2433,196 @@
       else if (s === 'night') { for (i = 0; i < 22; i++) { el = document.createElement('i'); el.className = 'ws'; el.style.left = R(2, 98) + '%'; el.style.top = R(4, 60) + '%'; el.style.animationDuration = R(2, 5) + 's'; el.style.animationDelay = (-R(0, 4)) + 's'; fx.appendChild(el); } }
     });
   }
-  /* v2.11 사용자 2026-12-15 「시세판은 없애고 새 판을 짜줘」 — 옛 시세판 창 대신 주식 줄을 누르면 그 아래에 일봉(약 3달)이 펼쳐진다.
-     종목은 미니 목록(편집한 순서·추가한 종목) 그대로. 일봉 캔들 + 3달 최고·최저(지금 값과 차이 %) + 오늘 고가·저가 가는 선 + 지금 값 꼬리표,
-     상태(실시간·야간 실시간·○분 늦음·장 마감), 「크게 · 오늘 5분봉」(15:20 선 포함). 자료가 없으면 「자료 없음」. 일봉은 문지기 /mini/qday(v3.61), 10분 기억 */
-  var QX = '', QD = {}, QDL = {};
-  function qxItem(k) { var q = (typeof PORT !== 'undefined' && PORT || {}).quote; return q && (q.items || []).filter(function (x) { return x.k === k; })[0]; }
-  function qxPc(a, b) { return b ? (a / b - 1) * 100 : 0; }
-  function qxSg(v) { return (v >= 0 ? '+' : '') + v.toFixed(2) + '%'; }
-  function qxSt(x, D) {
-    if (x && x.sub) return ['live', x.sub];
-    if (!x || !x.open) return ['cl', '장 마감'];
-    var dl = D && D.delay; return dl > 0 ? ['dl', dl + '분 늦음'] : dl === 0 ? ['live', '실시간'] : ['live', '장중'];
+  /* v2.12 사용자 2026-12-15 「차트누르면 아랫쪽 작게는 없애줘… 크게는 전처럼 미니차트 해당종목 클릭하면 우측 채팅창쪽으로 크게… 두 손가락으로 차트 확대 축소…
+     MTS처럼 가로선 세로선… 그은 선은 한달 후에 자동삭제」 + 「폰pc같이 연동보기하고 가로선 세로선 닿으면 알림해줘」
+     — 주식 줄을 누르면 채팅 칸 위로 큰 차트(폰은 화면 전체). 5분봉·일봉, 두 손가락·휠로 확대, 끌어서 옮기기, 가로선·세로선(문지기 /mini/qlines, 폰·PC 같이, 30일 뒤 저절로 지움),
+     선을 길게 누르거나(폰) 오른쪽 클릭(PC)하면 지움. 가로선에 가격이 닿거나 세로선 시각이 되면 문지기가 집사 알림(v3.62) */
+  var QV = { k: '', tf: '5', D: {}, i0: 0, n: 60, cross: -1, tool: '', ld: false }, QL = {}, QLat = 0, qvTm = 0;
+  function qvItem(k) { var q = (typeof PORT !== 'undefined' && PORT || {}).quote; return q && (q.items || []).filter(function (x) { return x.k === k; })[0]; }
+  function qvSg(v) { return (v >= 0 ? '+' : '') + v.toFixed(2) + '%'; }
+  function qvK(t) { return new Date(t + 9 * 3600e3); }
+  function qvHm(t) { var d = qvK(t); return ('0' + d.getUTCHours()).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2); }
+  function qvMd(t) { var d = qvK(t); return (d.getUTCMonth() + 1) + '.' + d.getUTCDate(); }
+  function qvDay(t) { return Math.floor((t + 9 * 3600e3) / 864e5); }
+  function qvData() { return QV.D[QV.k + ':' + QV.tf]; }
+  function qvStep() { return QV.tf === '5' ? 300000 : 864e5; }
+  function qvLoad(force) {
+    var k = QV.k, tf = QV.tf, key = k + ':' + tf, D = QV.D[key];
+    if (!force && D && Date.now() - D.got < (tf === '5' ? 60000 : 600000)) { qvDraw(); return; }
+    if (!D) { QV.ld = true; qvDraw(); }
+    api((tf === '5' ? 'qbars?k=' : 'qday?k=') + encodeURIComponent(k)).then(function (r) {
+      var A = tf === '5' ? (r.bars || []).map(function (b) { return { t: b[0] * 60000, o: +b[1], h: +b[2], l: +b[3], c: +b[4] }; }) : (r.rows || []).map(function (x) { return { t: Date.parse(x.d + 'T00:00:00+09:00'), o: +x.o, h: +x.h, l: +x.l, c: +x.c, d: x.d }; });
+      A = A.filter(function (x) { return isFinite(x.t) && isFinite(x.c); });
+      var first = !QV.D[key]; QV.D[key] = { A: A, prev: r.prev, delay: r.delay, why: r.why || '', got: Date.now() };
+      if (QV.k === k && QV.tf === tf) { QV.ld = false; if (first) qvFit(); qvDraw(); }
+    }).catch(function (e) { if (QV.k === k && QV.tf === tf) { QV.ld = false; QV.D[key] = QV.D[key] || { A: [], why: (e && e.message) || '못 받았어요', got: Date.now() - 50000 }; qvDraw(); } });
   }
-  function qxLoad(k) {
-    if (QDL[k]) return; QDL[k] = 1;
-    api('qday?k=' + encodeURIComponent(k)).then(function (r) { QD[k] = { rows: r.rows || [], delay: r.delay == null ? null : Number(r.delay), why: r.why || '', got: Date.now() }; })
-      .catch(function (e) { if (e && e.message === 'key') return; QD[k] = { rows: (QD[k] || {}).rows || [], delay: (QD[k] || {}).delay, why: (e && e.message) || '못 받았어요', got: Date.now() - 540000 }; })
-      .then(function () { QDL[k] = 0; qxPaint(k); });
+  function qvLines(force) {
+    if (!force && Date.now() - QLat < 60000) return;
+    QLat = Date.now(); api('qlines').then(function (r) { QL = r.lines || {}; qvDraw(); }).catch(function () {});
   }
-  function qxSvg(x, D) {
-    var R = D.rows.slice(-65), n = R.length, W = 290, PW = 238, PH = 118, cur = x && x.c != null ? Number(x.c) : R[n - 1].c;
-    var hi = -Infinity, lo = Infinity, hiI = 0, loI = 0; R.forEach(function (r, i) { if (r.h > hi) { hi = r.h; hiI = i; } if (r.l < lo) { lo = r.l; loI = i; } });
-    var th = x && x.h != null ? Number(x.h) : null, tl = x && x.l != null ? Number(x.l) : null, ylo = Math.min(lo, cur), yhi = Math.max(hi, cur);
-    if (th != null && th > lo * 0.5 && th < hi * 2) yhi = Math.max(yhi, th); else th = null;
-    if (tl != null && tl > lo * 0.5 && tl < hi * 2) ylo = Math.min(ylo, tl); else tl = null;
-    var pad = (yhi - ylo || yhi * 0.01 || 1) * 0.07; ylo -= pad; yhi += pad;
-    var Y = function (v) { return 4 + (yhi - v) / (yhi - ylo) * (PH - 8); }, slot = PW / n, X = function (i) { return slot * (i + 0.5); }, cw = Math.max(1, Math.min(5, slot * 0.68)), s = '';
-    var step = Math.pow(10, Math.floor(Math.log10((yhi - ylo) / 3))), mul = [1, 2, 2.5, 5, 10].filter(function (m) { return (yhi - ylo) / (step * m) <= 4; })[0] || 10; step *= mul;
-    for (var v = Math.ceil(ylo / step) * step; v <= yhi; v += step) s += '<line x1="0" x2="' + PW + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="currentColor" opacity=".13"/><text x="' + (PW + 4) + '" y="' + (Y(v) + 3).toFixed(1) + '">' + fmtN(v) + '</text>';
-    for (var i = 1; i < n; i++) if (R[i].d.slice(5, 7) !== R[i - 1].d.slice(5, 7)) s += '<line x1="' + (slot * i).toFixed(1) + '" x2="' + (slot * i).toFixed(1) + '" y1="0" y2="' + PH + '" stroke="currentColor" opacity=".28" stroke-dasharray="2 3"/><text x="' + (slot * i + 3).toFixed(1) + '" y="' + (PH + 11) + '">' + (+R[i].d.slice(5, 7)) + '월</text>';
-    R.forEach(function (r, i) { var up = r.c >= r.o, c = up ? '#ef5350' : '#5b9cf0', x0 = X(i), yo = Y(r.o), yc = Y(r.c); s += '<line x1="' + x0.toFixed(1) + '" x2="' + x0.toFixed(1) + '" y1="' + Y(r.h).toFixed(1) + '" y2="' + Y(r.l).toFixed(1) + '" stroke="' + c + '"/><rect x="' + (x0 - cw / 2).toFixed(1) + '" y="' + Math.min(yo, yc).toFixed(1) + '" width="' + cw.toFixed(1) + '" height="' + Math.max(1, Math.abs(yc - yo)).toFixed(1) + '" fill="' + c + '"/>'; });
-    /* 3달 최고·최저 표시 */
-    s += '<polygon points="' + X(hiI).toFixed(1) + ',' + (Y(hi) - 2).toFixed(1) + ' ' + (X(hiI) - 3.5).toFixed(1) + ',' + (Y(hi) - 7).toFixed(1) + ' ' + (X(hiI) + 3.5).toFixed(1) + ',' + (Y(hi) - 7).toFixed(1) + '" fill="#ef5350"/>';
-    s += '<polygon points="' + X(loI).toFixed(1) + ',' + (Y(lo) + 2).toFixed(1) + ' ' + (X(loI) - 3.5).toFixed(1) + ',' + (Y(lo) + 7).toFixed(1) + ' ' + (X(loI) + 3.5).toFixed(1) + ',' + (Y(lo) + 7).toFixed(1) + '" fill="#5b9cf0"/>';
-    /* 오늘 고가·저가 가는 선 */
-    if (th != null) s += '<line x1="0" x2="' + PW + '" y1="' + Y(th).toFixed(1) + '" y2="' + Y(th).toFixed(1) + '" stroke="#ef5350" stroke-width=".8" stroke-dasharray="4 2" opacity=".85"/><text x="2" y="' + (Y(th) - 2).toFixed(1) + '" class="qth">오늘 고 ' + fmtN(th) + '</text>';
-    if (tl != null && tl !== th) s += '<line x1="0" x2="' + PW + '" y1="' + Y(tl).toFixed(1) + '" y2="' + Y(tl).toFixed(1) + '" stroke="#5b9cf0" stroke-width=".8" stroke-dasharray="4 2" opacity=".85"/><text x="2" y="' + (Y(tl) + 9).toFixed(1) + '" class="qtl">오늘 저 ' + fmtN(tl) + '</text>';
-    /* 지금 값 꼬리표 */
-    var cp = x && x.pct != null ? Number(x.pct) : null, cc = cp == null || cp >= 0 ? '#ef5350' : '#5b9cf0', yc2 = Math.max(7, Math.min(PH - 7, Y(cur)));
-    s += '<line x1="0" x2="' + PW + '" y1="' + Y(cur).toFixed(1) + '" y2="' + Y(cur).toFixed(1) + '" stroke="' + cc + '" stroke-dasharray="1.5 2" opacity=".7"/><rect x="' + (PW + 1) + '" y="' + (yc2 - 7).toFixed(1) + '" width="' + (W - PW - 1) + '" height="14" rx="3" fill="' + cc + '"/><text x="' + ((W + PW) / 2).toFixed(1) + '" y="' + (yc2 + 3.5).toFixed(1) + '" text-anchor="middle" class="qcv">' + fmtN(cur) + '</text>';
-    s += '<line class="qxl" y1="0" y2="' + PH + '" stroke="currentColor" opacity="0"/>';
-    return { svg: '<svg viewBox="0 0 ' + W + ' ' + (PH + 14) + '" data-n="' + n + '" data-pw="' + PW + '" data-w="' + W + '">' + s + '</svg>', hi: hi, lo: lo, hiD: R[hiI].d, loD: R[loI].d, cur: cur };
+  function qvSave(b) {
+    return api('qlines', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function (r) { QL = r.lines || {}; QLat = Date.now(); qvDraw(); return r; })
+      .catch(function (e) { if (e && e.message !== 'key') toast((e && e.message) || '선을 저장하지 못했어요'); qvLines(true); });
   }
-  function qxInner(k) {
-    var x = qxItem(k), D = QD[k];
-    if (!D || Date.now() - D.got > 600000) qxLoad(k);
-    var st = qxSt(x, D), f = function (lb, v) { return '<i>' + lb + '</i><b>' + (v == null ? '—' : fmtN(v)) + '</b>'; };
-    var h = '<div class="qxh"><b>' + esc((x && x.nm) || QNM[k] || k) + '</b><i class="qxs ' + st[0] + '">' + esc(st[1]) + '</i></div>';
-    if (x) h += '<div class="qxg">' + f('시가', x.o) + f('고가', x.h) + f('저가', x.l) + f('전일', x.prev) + '</div>';
-    if (!D) h += '<div class="qxw">일봉 불러오는 중…</div>';
-    else if (!D.rows.length) h += '<div class="qxw">자료 없음' + (D.why ? '<small>' + esc(D.why) + '</small>' : '') + '</div>';
-    else {
-      var g = qxSvg(x, D), md = function (d) { return (+d.slice(5, 7)) + '.' + (+d.slice(8, 10)); };
-      h += g.svg + '<div class="qxt">3달 최고 <b class="up">' + fmtN(g.hi) + '</b>(' + md(g.hiD) + ') 지금 ' + qxSg(qxPc(g.cur, g.hi)) + ' · 최저 <b class="dn">' + fmtN(g.lo) + '</b>(' + md(g.loD) + ') 지금 ' + qxSg(qxPc(g.cur, g.lo)) + '</div>';
+  function qvFit() { var D = qvData(), L = D ? D.A.length : 0; QV.n = Math.max(12, Math.min(L || 60, QV.tf === '5' ? 120 : 65) + 3); QV.i0 = Math.max(-1, L - QV.n + 3); QV.cross = -1; }
+  function qvOpen(k) {
+    if (!k) return; var was = !$('qv').hidden; QV.k = k; QV.cross = -1; QV.tool = ''; $('qv').hidden = false;
+    if (!was) { try { history.pushState({ qv: 1 }, ''); } catch (_) {} }
+    if (qvData()) qvFit(); qvLoad(); qvLines(true);
+    clearInterval(qvTm); qvTm = setInterval(function () { if ($('qv').hidden || document.hidden) return; qvLoad(); qvLines(); }, 30000);
+    var po = $('portOv'); if (po && !po.hidden && innerWidth < 700) po.hidden = true;
+  }
+  function qvClose(fromPop) { if ($('qv').hidden) return; $('qv').hidden = true; clearInterval(qvTm); QV.tool = ''; if (!fromPop) { try { if (history.state && history.state.qv) history.back(); } catch (_) {} } }
+  window.addEventListener('popstate', function () { if (!$('qv').hidden) qvClose(true); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('qv').hidden) { if (QV.tool) { QV.tool = ''; qvDraw(); } else qvClose(); } });
+  /* 그리기 — 캔버스(폰 화면 배율에 맞춤) */
+  var QG = { PW: 0, PH: 0, W: 0, H: 0, slot: 1, ylo: 0, yhi: 1 };
+  function qvIdxT(i) { var A = qvData().A, L = A.length, st = qvStep(); if (!L) return 0; if (i <= 0) return A[0].t + i * st; if (i >= L - 1) return A[L - 1].t + (i - (L - 1)) * st; var j = Math.floor(i); return A[j].t + (A[j + 1].t - A[j].t) * (i - j); }
+  function qvTIdx(t) {
+    var A = qvData().A, L = A.length, st = qvStep(); if (!L) return null;
+    if (QV.tf === 'd') { var dd = qvDay(t); for (var z = 0; z < L; z++) if (qvDay(A[z].t) === dd) return z; }
+    if (t <= A[0].t) return (t - A[0].t) / st; if (t >= A[L - 1].t) return L - 1 + (t - A[L - 1].t) / st;
+    var lo = 0, hi = L - 1; while (hi - lo > 1) { var m = (lo + hi) >> 1; if (A[m].t <= t) lo = m; else hi = m; } return lo + (t - A[lo].t) / ((A[hi].t - A[lo].t) || 1);
+  }
+  function qvDraw() {
+    if ($('qv').hidden) return;
+    var x = qvItem(QV.k) || {}, D = qvData(), cv = $('qvCv'), box = $('qvC');
+    $('qvT').textContent = x.nm || QV.k;
+    var st = x.sub ? x.sub : !x.open ? '장 마감' : D && D.delay > 0 ? D.delay + '분 늦음' : D && D.delay === 0 ? '실시간' : '장중';
+    $('qvS').innerHTML = (x.c != null ? '<b>' + fmtN(x.c) + '</b> <em class="' + (x.pct >= 0 ? 'up' : 'dn') + '">' + (x.pct == null ? '' : qvSg(Number(x.pct))) + '</em> ' : '') + '<i class="' + (x.sub || x.open ? 'on' : '') + '">' + esc(st) + '</i>';
+    Array.prototype.forEach.call(document.querySelectorAll('#qv [data-qtf]'), function (b) { b.classList.toggle('on', b.dataset.qtf === QV.tf); });
+    Array.prototype.forEach.call(document.querySelectorAll('#qv [data-qdraw]'), function (b) { b.classList.toggle('on', b.dataset.qdraw === QV.tool); });
+    $('qvHint').textContent = QV.tool === 'ha' ? '차트를 누르면 그 가격에 알림 가로선을 그어요' : QV.tool === 'hn' ? '차트를 누르면 그 가격에 일반 가로선을 그어요' : '';
+    var LS0 = (QL[QV.k] || []).slice().sort(function (p, q) { return p.t === q.t ? q.v - p.v : p.t === 'h' ? -1 : 1; });
+    $('qvL').innerHTML = LS0.map(function (l) { var left = Math.max(0, Math.ceil(30 - (Date.now() - l.at) / 864e5)); return '<span class="' + (l.al ? 'al' : 'nl') + (l.hit ? ' hit' : '') + '" title="' + (l.al ? '알림선' : '일반선') + ' · ' + left + '일 뒤 저절로 지워져요">' + (l.al ? '🔔 ' : '') + (l.t === 'h' ? '― ' + fmtN(l.v) : '│ ' + qvMd(l.v) + ' ' + qvHm(l.v)) + '<button type="button" data-qdel="' + esc(l.id) + '" aria-label="지우기">✕</button></span>'; }).join('');
+    var r = box.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, W = Math.max(200, r.width), H = Math.max(160, r.height);
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
+    var g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    var AX = W < 480 ? 58 : 70, PW = W - AX, PH = H - 24; QG.W = W; QG.H = H; QG.PW = PW; QG.PH = PH;
+    g.font = '11px ui-monospace,Consolas,monospace'; g.textBaseline = 'middle';
+    if (!D || !D.A.length) { g.fillStyle = '#8b93a1'; g.textAlign = 'center'; g.fillText(QV.ld || !D ? '불러오는 중…' : '자료 없음' + (D && D.why ? ' · ' + D.why : ''), W / 2, H / 2); $('qvI').innerHTML = ''; return; }
+    var A = D.A, L = A.length, n = QV.n, i0 = QV.i0, slot = PW / n; QG.slot = slot;
+    var a = Math.max(0, Math.floor(i0)), b = Math.min(L - 1, Math.ceil(i0 + n)), lo = Infinity, hi = -Infinity;
+    for (var i = a; i <= b; i++) { if (A[i].h > hi) hi = A[i].h; if (A[i].l < lo) lo = A[i].l; }
+    if (!isFinite(lo)) { lo = A[L - 1].l; hi = A[L - 1].h; }
+    var cur = x.c != null ? Number(x.c) : A[L - 1].c, prev = QV.tf === '5' ? (D.prev != null ? D.prev : x.prev) : null;
+    if (b >= L - 1) { lo = Math.min(lo, cur); hi = Math.max(hi, cur); }
+    var pad = (hi - lo || hi * 0.004 || 1) * 0.08, ylo = lo - pad, yhi = hi + pad; QG.ylo = ylo; QG.yhi = yhi;
+    var Y = function (v) { return 6 + (yhi - v) / (yhi - ylo) * (PH - 12); }, X = function (i) { return (i - i0 + 0.5) * slot; };
+    /* 가격 눈금 */
+    var stp = Math.pow(10, Math.floor(Math.log10((yhi - ylo) / 5))), mul = [1, 2, 2.5, 5, 10].filter(function (m) { return (yhi - ylo) / (stp * m) <= 6; })[0] || 10; stp *= mul;
+    g.textAlign = 'left';
+    for (var v = Math.ceil(ylo / stp) * stp; v <= yhi; v += stp) { var yy = Math.round(Y(v)) + 0.5; g.strokeStyle = 'rgba(255,255,255,.07)'; g.beginPath(); g.moveTo(0, yy); g.lineTo(PW, yy); g.stroke(); g.fillStyle = '#8b93a1'; g.fillText(fmtN(v), PW + 6, yy); }
+    /* 시각·날짜 눈금 */
+    g.textAlign = 'center'; var lastX = -99;
+    for (i = a; i <= b; i++) {
+      var nd = i > 0 && (QV.tf === '5' ? qvDay(A[i].t) !== qvDay(A[i - 1].t) : qvK(A[i].t).getUTCMonth() !== qvK(A[i - 1].t).getUTCMonth()), xx = X(i);
+      if (nd) { g.strokeStyle = 'rgba(255,255,255,.28)'; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(Math.round(xx - slot / 2) + 0.5, 0); g.lineTo(Math.round(xx - slot / 2) + 0.5, PH); g.stroke(); g.setLineDash([]); }
+      if (xx - lastX > 64 && xx > 18 && xx < PW - 18 && (nd || QV.tf === '5' ? qvK(A[i].t).getUTCMinutes() % 30 === 0 || nd : true)) { g.fillStyle = nd ? '#cfd6e2' : '#8b93a1'; g.fillText(QV.tf === '5' ? (nd ? qvMd(A[i].t) : qvHm(A[i].t)) : (nd ? (qvK(A[i].t).getUTCMonth() + 1) + '월' : qvMd(A[i].t)), xx, PH + 12); lastX = xx; }
     }
-    return h + '<div class="qxf"><i class="qxtip">' + (D && D.rows.length ? '차트를 누르거나 마우스를 대면 그날 값이 보여요' : '') + '</i><button type="button" data-qbig="1" data-k="' + esc(k) + '">크게 · 오늘 5분봉</button></div>';
+    /* 15:20 장마감(5분봉) · 전일 종가 */
+    if (QV.tf === '5') for (i = a; i <= b; i++) { var kd = qvK(A[i].t); if (kd.getUTCHours() * 60 + kd.getUTCMinutes() === 920) { g.strokeStyle = 'rgba(245,185,66,.8)'; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(Math.round(X(i) - slot / 2) + 0.5, 0); g.lineTo(Math.round(X(i) - slot / 2) + 0.5, PH); g.stroke(); g.setLineDash([]); g.fillStyle = '#f5b942'; g.textAlign = 'left'; g.fillText('15:20', X(i) - slot / 2 + 4, 10); } }
+    if (prev != null && Y(prev) > 0 && Y(prev) < PH) { g.strokeStyle = '#4db6ac'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(0, Math.round(Y(prev)) + 0.5); g.lineTo(PW, Math.round(Y(prev)) + 0.5); g.stroke(); g.setLineDash([]); qvTag(g, PW, Y(prev), fmtN(prev), '#4db6ac', '#06201d'); }
+    /* 캔들 */
+    var cw = Math.max(1, Math.min(14, slot * 0.66));
+    for (i = a; i <= b; i++) {
+      var k2 = A[i], up = k2.c >= k2.o, col = up ? '#ef5350' : '#5b9cf0', x0 = X(i); if (x0 < -slot || x0 > PW + slot) continue;
+      g.strokeStyle = col; g.fillStyle = col; g.beginPath(); g.moveTo(Math.round(x0) + 0.5, Y(k2.h)); g.lineTo(Math.round(x0) + 0.5, Y(k2.l)); g.stroke();
+      var yo = Y(k2.o), yc = Y(k2.c); g.fillRect(x0 - cw / 2, Math.min(yo, yc), cw, Math.max(1, Math.abs(yc - yo)));
+    }
+    /* 보이는 칸의 최고·최저 */
+    var hiI = a, loI = a; for (i = a; i <= b; i++) { if (A[i].h >= A[hiI].h) hiI = i; if (A[i].l <= A[loI].l) loI = i; }
+    function mk(i, val, top) { var xx = X(i), left = xx > PW * 0.6, t = (top ? '최고 ' : '최저 ') + fmtN(val) + (cur ? ' (' + qvSg((cur / val - 1) * 100) + ')' : ''); g.fillStyle = top ? '#ef5350' : '#5b9cf0'; g.textAlign = left ? 'right' : 'left'; g.fillText(left ? t + ' →' : '← ' + t, left ? xx - 6 : xx + 6, top ? Y(val) - 8 : Y(val) + 10); }
+    if (b > a) { mk(hiI, A[hiI].h, true); mk(loI, A[loI].l, false); }
+    /* 지금 값 */
+    var cp = x.pct != null ? Number(x.pct) : prev ? (cur / prev - 1) * 100 : 0, cc = cp >= 0 ? '#ef5350' : '#5b9cf0';
+    g.strokeStyle = cc; g.setLineDash([1.5, 2.5]); g.beginPath(); g.moveTo(0, Math.round(Y(cur)) + 0.5); g.lineTo(PW, Math.round(Y(cur)) + 0.5); g.stroke(); g.setLineDash([]);
+    /* 내가 그은 선 */
+    var LS = QL[QV.k] || []; QG.hits = [];
+    LS.forEach(function (l) {
+      var left = Math.max(0, Math.ceil(30 - (Date.now() - l.at) / 864e5));
+      var lc = l.al ? '#f5b942' : '#c7ced9';   /* 알림선: 주황 실선 + 🔔 · 일반선: 회색 점선 */
+      g.lineWidth = l.al ? 1.6 : 1.2; g.strokeStyle = lc; g.setLineDash(l.al ? [] : [6, 4]);
+      if (l.t === 'h') { var yl = Y(l.v); if (yl < 0 || yl > PH) { g.setLineDash([]); g.lineWidth = 1; return; } g.beginPath(); g.moveTo(0, Math.round(yl) + 0.5); g.lineTo(PW, Math.round(yl) + 0.5); g.stroke(); g.setLineDash([]); qvTag(g, PW, yl, (l.al ? '🔔' : '') + fmtN(l.v), lc, '#1b1508'); g.fillStyle = l.al ? 'rgba(245,185,66,.8)' : 'rgba(199,206,217,.7)'; g.textAlign = 'left'; g.fillText((l.al ? (l.hit ? '알림선 · 닿음 ' + qvMd(l.hit) + ' ' + qvHm(l.hit) : '알림선') : '일반선') + ' · ' + left + '일 남음', 6, yl - 8); QG.hits.push({ l: l, y: yl }); }
+      else { var ix = qvTIdx(l.v); if (ix == null) { g.setLineDash([]); g.lineWidth = 1; return; } var xl = X(ix) - (QV.tf === 'd' ? 0 : slot / 2); if (xl < 0 || xl > PW) { g.setLineDash([]); g.lineWidth = 1; return; } g.beginPath(); g.moveTo(Math.round(xl) + 0.5, 0); g.lineTo(Math.round(xl) + 0.5, PH); g.stroke(); g.setLineDash([]); g.fillStyle = lc; g.textAlign = xl > PW - 110 ? 'right' : 'left'; g.fillText((l.al ? '🔔 ' : '') + qvMd(l.v) + ' ' + qvHm(l.v) + ' · ' + left + '일', xl + (xl > PW - 110 ? -4 : 4), 22); QG.hits.push({ l: l, x: xl }); }
+      g.lineWidth = 1;
+    });
+    qvTag(g, PW, Math.max(10, Math.min(PH - 10, Y(cur))), fmtN(cur), cc, '#fff');
+    /* 가리키는 봉 */
+    var ci = QV.cross, I;
+    if (ci >= 0 && ci < L) { var xc = Math.round(X(ci)) + 0.5; g.strokeStyle = 'rgba(127,211,199,.7)'; g.beginPath(); g.moveTo(xc, 0); g.lineTo(xc, PH); g.stroke(); var e = A[ci], pv = ci > 0 ? A[ci - 1].c : prev;
+      I = '<b>' + (QV.tf === '5' ? qvMd(e.t) + ' ' + qvHm(e.t) + '~' + qvHm(e.t + 300000) : e.d.replace(/-/g, '.')) + '</b> 시 ' + fmtN(e.o) + ' · 고 ' + fmtN(e.h) + ' · 저 ' + fmtN(e.l) + ' · 종 ' + fmtN(e.c) + (pv ? ' <em class="' + (e.c >= pv ? 'up' : 'dn') + '">' + qvSg((e.c / pv - 1) * 100) + '</em>' : '') + ' · 지금 값은 이 종가보다 <em class="' + (cur >= e.c ? 'up' : 'dn') + '">' + qvSg((cur / e.c - 1) * 100) + '</em>'; }
+    else I = '시가 <b>' + fmtN(x.o) + '</b> · 고가 <b>' + fmtN(x.h) + '</b> · 저가 <b>' + fmtN(x.l) + '</b> · 전일 <b>' + fmtN(x.prev) + '</b>' + (QV.tf === 'd' && L > 1 ? ' · 일봉 ' + qvMd(A[0].t) + '~' + qvMd(A[L - 1].t) : '');
+    $('qvI').innerHTML = I;
   }
-  function qxHtml(k) { return '<div class="qxp" data-qx="' + esc(k) + '">' + qxInner(k) + '</div>'; }
-  function qxPaint(k) { Array.prototype.forEach.call(document.querySelectorAll('.qxp[data-qx="' + k + '"]'), function (el) { el.innerHTML = qxInner(k); }); }
-  function qxSync() {
-    Array.prototype.forEach.call(document.querySelectorAll('.pq .qxp'), function (el) { el.remove(); });
-    Array.prototype.forEach.call(document.querySelectorAll('.pq a[data-k]'), function (a) { var on = a.getAttribute('data-k') === QX; a.classList.toggle('qon', on); a.setAttribute('aria-expanded', on); if (on) a.insertAdjacentHTML('afterend', qxHtml(QX)); });
-  }
+  function qvTag(g, PW, y, t, bg, fg) { var w = Math.max(56, g.measureText(t).width + 12); g.fillStyle = bg; g.beginPath(); if (g.roundRect) g.roundRect(PW + 2, y - 9, w, 18, 4); else g.rect(PW + 2, y - 9, w, 18); g.fill(); g.fillStyle = fg; g.textAlign = 'center'; g.fillText(t, PW + 2 + w / 2, y + 0.5); }
+  /* 손가락·마우스 */
+  (function () {
+    var P = {}, st = null, lp = 0;
+    function cvPt(e) { var r = $('qvCv').getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    function idxAt(px) { return QV.i0 + px / QG.slot - 0.5; }
+    function clamp() { var D = qvData(), L = D ? D.A.length : 1; QV.n = Math.max(8, Math.min(Math.max(L, 12) * 1.4, QV.n)); QV.i0 = Math.max(-QV.n * 0.3, Math.min(L - QV.n * 0.3, QV.i0)); }
+    function near(p) { var best = null, bd = 14; (QG.hits || []).forEach(function (h) { var d = h.y != null ? Math.abs(p.y - h.y) : Math.abs(p.x - h.x); if (d < bd) { bd = d; best = h.l; } }); return best; }
+    function delLine(l) { qvSave({ act: 'del', k: QV.k, id: l.id }); toast((l.t === 'h' ? '가로선 ' + fmtN(l.v) : '세로선') + '을 지웠어요'); if (navigator.vibrate) navigator.vibrate(30); }
+    function cross(p) { var D = qvData(); if (!D || !D.A.length) return; var i = Math.round(idxAt(p.x)); QV.cross = i >= 0 && i < D.A.length && p.x < QG.PW ? i : -1; qvDraw(); }
+    function tap(p) {
+      var D = qvData(); if (!D || !D.A.length) return;
+      if (QV.tool && p.x < QG.PW && p.y < QG.PH) {
+        var b = { act: 'add', k: QV.k, t: 'h', al: QV.tool === 'ha' ? 1 : 0, v: QG.yhi - (p.y - 6) / (QG.PH - 12) * (QG.yhi - QG.ylo) };
+        QV.tool = ''; qvSave(b).then(function (r) { if (r && r.ok) toast(b.al ? '알림 가로선 ' + fmtN(b.v) + ' — 가격이 닿으면 집사가 알려 드려요' : '일반 가로선 ' + fmtN(b.v) + '을 그었어요'); }); qvDraw(); return;
+      }
+      cross(p);
+    }
+    function down(e) {
+      var c = e.target.closest && e.target.closest('#qvCv'); if (!c) return; e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (_) {}
+      var p = cvPt(e); P[e.pointerId] = p; var ids = Object.keys(P);
+      clearTimeout(lp);
+      if (ids.length === 1) { st = { x: p.x, y: p.y, i0: QV.i0, mv: false, id: e.pointerId };
+        if (e.pointerType !== 'mouse') lp = setTimeout(function () { if (!st || st.mv) return; var l = near(p); st.mv = true; if (l) delLine(l); else cross(p); }, 550); }
+      else if (ids.length === 2) { var a = P[ids[0]], b = P[ids[1]]; st = { pinch: true, d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, n0: QV.n, cx: (a.x + b.x) / 2, ci: idxAt((a.x + b.x) / 2) + 0.5 }; }
+    }
+    function move(e) {
+      var c = $('qvCv'); if (!c || $('qv').hidden) return;
+      if (!P[e.pointerId]) { if (e.pointerType === 'mouse' && e.target === c && !QV.tool) cross(cvPt(e)); return; }
+      var p = cvPt(e); P[e.pointerId] = p; var ids = Object.keys(P);
+      if (st && st.pinch && ids.length >= 2) { var a = P[ids[0]], b = P[ids[1]], d = Math.hypot(a.x - b.x, a.y - b.y) || 1, cx = (a.x + b.x) / 2; QV.n = st.n0 * st.d0 / d; clamp(); QV.i0 = st.ci - cx / (QG.PW / QV.n); clamp(); qvDraw(); return; }
+      if (st && !st.pinch) { var dx = p.x - st.x; if (!st.mv && Math.abs(dx) + Math.abs(p.y - st.y) > 7) { st.mv = true; clearTimeout(lp); } if (st.mv && !st.lp) { QV.i0 = st.i0 - dx / QG.slot; clamp(); QV.cross = -1; qvDraw(); } }
+    }
+    function up(e) {
+      if (!P[e.pointerId]) return; var p = P[e.pointerId]; delete P[e.pointerId]; clearTimeout(lp);
+      if (st && !st.pinch && !st.mv && st.id === e.pointerId && e.type === 'pointerup') tap(p);
+      if (!Object.keys(P).length) st = null; else if (st && st.pinch) { var id = Object.keys(P)[0]; st = { x: P[id].x, y: P[id].y, i0: QV.i0, mv: true, id: +id }; }
+    }
+    document.addEventListener('pointerdown', down); document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+    document.addEventListener('wheel', function (e) { var c = e.target.closest && e.target.closest('#qvCv'); if (!c) return; e.preventDefault(); var p = cvPt(e), ci = idxAt(p.x); QV.n *= e.deltaY > 0 ? 1.12 : 1 / 1.12; clamp(); QV.i0 = ci - p.x / (QG.PW / QV.n) + 0.5; clamp(); qvDraw(); }, { passive: false });
+    document.addEventListener('contextmenu', function (e) { if (!(e.target.closest && e.target.closest('#qvCv'))) return; e.preventDefault(); var l = near(cvPt(e)); if (l) delLine(l); });
+    $('qvCv').addEventListener('mouseleave', function () { if (QV.cross >= 0) { QV.cross = -1; qvDraw(); } });
+    /* 폰: 위 띠를 아래로 밀면 닫기 */
+    var sw = null; $('qvH').addEventListener('pointerdown', function (e) { if (e.target.closest('button')) return; sw = e.clientY; });
+    document.addEventListener('pointerup', function (e) { if (sw != null && e.clientY - sw > 80) qvClose(); sw = null; });
+  })();
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-qbig]'); if (b) { e.preventDefault(); if (window.qBig) window.qBig(b); return; }
-    var a = e.target.closest && e.target.closest('.pq a[data-k]'); if (!a) return;
+    var t = e.target.closest && e.target.closest('#qv [data-qtf],#qv [data-qdraw],#qv [data-qfit],#qvX,#qv [data-qdel],#qvVgo,#qvVno'); if (t) { e.preventDefault();
+      if (t.id === 'qvX') qvClose();
+      else if (t.dataset.qdel) { var l = (QL[QV.k] || []).filter(function (z) { return z.id === t.dataset.qdel; })[0]; qvSave({ act: 'del', k: QV.k, id: t.dataset.qdel }); toast(l && l.t === 'v' ? '세로선을 지웠어요' : '가로선을 지웠어요'); }
+      else if (t.id === 'qvVno') $('qvV').hidden = true;
+      else if (t.id === 'qvVgo') {   /* 사용자 「1 시각 넣기」 — 날짜·시각을 넣어 세로선(한국 시각) */
+        var vv = $('qvVt').value, ms = vv ? Date.parse(vv + ':00+09:00') : NaN;
+        if (!isFinite(ms)) { toast('날짜와 시각을 넣어 주세요'); return; }
+        var al = $('qvVa').checked ? 1 : 0; if (al && ms <= Date.now()) { toast('알림은 앞으로의 시각만 돼요 — 일반선으로 그으려면 알림을 끄세요'); return; }
+        $('qvV').hidden = true; qvSave({ act: 'add', k: QV.k, t: 'v', v: ms, al: al }).then(function (r) { if (r && r.ok) toast('세로선 ' + qvMd(ms) + ' ' + qvHm(ms) + (al ? ' — 그 시각에 집사가 알려 드려요' : '을 그었어요')); });
+      }
+      else if (t.dataset.qdraw === 'v') { QV.tool = ''; var f = $('qvV'); f.hidden = !f.hidden; if (!f.hidden) { var n0 = new Date(Date.now() + 9 * 3600e3 + 3600e3); n0.setUTCMinutes(0, 0, 0); $('qvVt').value = n0.toISOString().slice(0, 16); $('qvVt').focus(); } qvDraw(); }
+      else if (t.dataset.qtf) { QV.tf = t.dataset.qtf; QV.cross = -1; if (qvData()) qvFit(); qvLoad(); qvDraw(); }
+      else if (t.dataset.qdraw) { QV.tool = QV.tool === t.dataset.qdraw ? '' : t.dataset.qdraw; qvDraw(); }
+      else { qvFit(); qvDraw(); }
+      return; }
+    var a = e.target.closest && e.target.closest('.pq a[data-k]'); if (!a || QEDIT) return;
     if (e.ctrlKey || e.metaKey) return;
-    e.preventDefault(); var k = a.getAttribute('data-k'); QX = QX === k ? '' : k; qxSync();
+    e.preventDefault(); qvOpen(a.getAttribute('data-k'));
   });
-  function qxAt(e) {
-    var sv = e.target.closest && e.target.closest('.qxp svg'); if (!sv) return; var box = sv.closest('.qxp'), D = QD[box.getAttribute('data-qx')]; if (!D || !D.rows.length) return;
-    var R = D.rows.slice(-65), n = R.length, r = sv.getBoundingClientRect(), pw = r.width * (+sv.getAttribute('data-pw')) / (+sv.getAttribute('data-w')), i = Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left) / (pw || 1) * n))), d = R[i], pv = i > 0 ? R[i - 1].c : null;
-    var l = sv.querySelector('.qxl'), xx = (+sv.getAttribute('data-pw')) / n * (i + 0.5); if (l) { l.setAttribute('x1', xx); l.setAttribute('x2', xx); l.setAttribute('opacity', '.5'); }
-    var tp = box.querySelector('.qxtip'); if (tp) tp.innerHTML = '<b>' + d.d.slice(2).replace(/-/g, '.') + '</b> 시 ' + fmtN(d.o) + ' 고 ' + fmtN(d.h) + ' 저 ' + fmtN(d.l) + ' 종 ' + fmtN(d.c) + (pv ? ' <b class="' + (d.c >= pv ? 'up' : 'dn') + '">' + qxSg(qxPc(d.c, pv)) + '</b>' : '');
-  }
-  document.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') qxAt(e); });
-  document.addEventListener('pointerdown', qxAt);
+  window.addEventListener('resize', function () { if (!$('qv').hidden) qvDraw(); });
   var QNM = { kospi: '코스피', kfut: '코스피 야간', ixic: '나스닥', nq: '나스닥100 선물', wti: 'WTI 원유', gold: '금', btc: '비트코인', vix: '공포지수 VIX' };   /* v1.74 한 줄 이름(전체 이름은 title) */
   /* v1.75 사용자 「차트에 마우스 올리면 크게 보이게」「등락률에 올리면 오늘 최대·최저 같은 정보도」 — PC는 마우스를 올리면, 폰은 누르면 창이 뜬다(다시 누르거나 다른 곳을 누르면 닫힘).
      v1.78 사용자 「시간정보랑 등락율 시세판처럼 5분봉으로」 — 큰 차트는 시세판처럼 5분봉 캔들(빨강 오름·파랑 내림), 아래 한국 시각, 오른쪽 가격, 최고·최저(값·전일 대비·시각), 전일 종가 점선,
@@ -2571,7 +2710,7 @@
         a.querySelector('em') || a);
       mode = 'i'; curA = a; return true;
     }
-    function hit(e) { var t = e.target, a = t.closest && t.closest('.pq a[data-k]'); if (!a || touch) return null;   /* v2.11 폰은 줄을 누르면 펼치기 */ if (t.closest('svg')) return { a: a, w: 'c' }; if (t.closest('em')) return { a: a, w: 'i' }; return null; }
+    function hit(e) { var t = e.target, a = t.closest && t.closest('.pq a[data-k]'); if (!a) return null;   /* v2.12 사용자 승인 「마우스 올리면 뜨던 5분봉 창은 없애요」 — 줄을 누르면 큰 차트, 등락률(%)만 작은 창 */ if (t.closest('em')) return { a: a, w: 'i' }; return null; }
     if (!touch) {
       document.addEventListener('mouseover', function (e) { var h = hit(e); if (!h) return; if (curA === h.a && mode === h.w) return; (h.w === 'c' ? chart : info)(h.a); });
       document.addEventListener('mousemove', function (e) { if (mode !== 'c' || !curA || !pop || !pop._B) return; var s = e.target.closest && e.target.closest('.pq a[data-k] svg'); if (s && s.closest('a') === curA) at(idxFrom(e, s)); });
