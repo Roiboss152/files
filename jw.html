@@ -9,6 +9,9 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 /* 집사 미니 창 — 회사PC·집PC 바탕화면 구석에 늘 떠 있는 가벼운 집사 화면(시안 A 유리 띠, 2026-12-13 사용자 고름)
+   v1.08(2026-12-14): 크롬에서 오른쪽 단추로 보내면 「최근 파일」 맨 위에 바로 그 줄이 생기고 단계 막대가 찬다(보내는 중 → 미니PC 기다림 → 받는 중 → 완료).
+     안 되는 건 빨간 「안 됨」과 까닭, 「다시 보내기」(그 쪽을 다시 연다)·「빼기」 단추. 다른 탭에 있으면 「최근 파일」 점과 짧은 알림.
+     새로 고침을 누르지 않아도 받은 파일이 목록에 올라온다(문지기 v3.52 진행 목록·크롬 확장 1.0.6부터, 옛 확장으로 보낸 것도 20초 안에 올라옴)
    v1.07(2026-12-13): 「드라이브」 갈래 맨 위에 마지막으로 드라이브를 확인한 시각(「드라이브 확인 18:01」, 확인하는 동안은 「드라이브 확인 중」) — 집사 상주 1.09부터 보냄.
      1.09는 최근 파일을 열 때 마지막 확인이 1분 넘었으면 드라이브를 다시 확인한다(다른 채팅이 클라우드로 올린 파일이 20분씩 늦게 보이던 문제)
    v1.06(2026-12-13): 최근 파일의 집사 상주 새 판(JibsaDesk_v….zip) 단추를 「설치」에서 「업데이트」로 — 누르면 집사 상주가 풀고 바로 바꿔 깐다(1.07부터). 1.06 이하는 이번 한 번만 install.cmd를 누르라고 알려 준다.
@@ -123,6 +126,20 @@ body.ask .g::after{animation:edge 1.8s ease-in-out infinite}
 .fr .fx{flex:none;border:0;background:none;color:var(--dim);font-size:12px;cursor:pointer;padding:4px 0;visibility:hidden}
 .fr:hover .fx,.fr:focus-within .fx{visibility:visible}
 .fr{cursor:grab}.fr:active{cursor:grabbing}
+/* v1.08 보내는 중 줄: 단계 막대 4칸(보내는 중·미니PC 기다림·받는 중·완료), 지금 칸은 빛이 흐른다 */
+.fr.tr{cursor:default}
+.tr .th{font-size:10.5px;color:var(--amber)}
+.tr .gz{display:flex;gap:3px;margin-top:6px}
+.tr .gz i{flex:1;height:2px;background:rgba(255,255,255,.14);position:relative;overflow:hidden}
+.tr .gz i.d{background:var(--amber)}
+.tr .gz i.c::after{content:'';position:absolute;top:0;bottom:0;left:-40%;width:40%;background:var(--amber);animation:gz 1.3s linear infinite}
+@keyframes gz{from{left:-40%}to{left:100%}}
+.tr .fm b{color:var(--amber)}
+.tr.no .th{color:#ff8f86;border-color:rgba(255,143,134,.5)}
+.tr.no .fm{white-space:normal;line-height:1.4}
+.tr.no .fm b{color:#ff8f86}
+.tr .fs,.tr .fx{visibility:visible}
+@media (prefers-reduced-motion:reduce){.tr .gz i.c::after{animation:none;left:0;width:100%;opacity:.5}}
 /* 끌어다 놓기(최근 파일 탭에서만 크게 뜬다) */
 .drop{position:absolute;left:10px;right:10px;top:58px;bottom:70px;z-index:4;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px dashed var(--amber);background:rgba(14,22,38,.86);color:var(--amber);font-size:14px;text-align:center;line-height:1.5}
 .drop small{font-size:11.5px;color:var(--sub)}
@@ -149,7 +166,7 @@ body.drag .drop{display:flex}
   </div>
   <div class="drop" id="drop" aria-hidden="true"><span>여기 놓으면 집사에게 보내요</span><small id="dropS"></small></div>
   <form class="inp" id="f" autocomplete="off"><input id="txt" placeholder="집사에게 한 줄" maxlength="2000" spellcheck="false"><button id="go" type="submit" aria-label="보내기">↵</button></form>
-  <div class="foot"><button type="button" id="big">크게 열기</button><button type="button" id="rf">새로 고침</button><span class="ver" style="margin-left:auto">v1.07</span></div>
+  <div class="foot"><button type="button" id="big">크게 열기</button><button type="button" id="rf">새로 고침</button><span class="ver" style="margin-left:auto">v1.08</span></div>
 </main>
 <div class="toast" id="toast"></div>
 <script>
@@ -241,12 +258,12 @@ body.drag .drop{display:flex}
   $('txt').addEventListener('keydown', function (e) { if (e.key === 'Escape') { $('txt').value = ''; $('txt').blur(); } });
   $('big').onclick = function () { window.open('https://kt-synergy.com/mini.html', '_blank'); };
   $('rf').onclick = function () {
-    poll();
+    poll(); trkPoll();
     if (EMBT[TAB]) { try { $('emb').contentWindow.location.reload(); embReady = false; } catch (e) { embOpen(true); } }
     else filesAsk();
     toast('새로 고쳤어요');
   };
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { poll(); trkPoll(); } });
   /* 창이 앞으로 오면(단축키로 꺼낼 때 포함) 바로 쓸 수 있게 입력 칸에 커서(입력 칸이 보이는 탭에서만) */
   window.addEventListener('focus', function () { var a = document.activeElement; if ((!a || a === document.body) && $('f').style.display !== 'none') $('txt').focus(); });
 
@@ -267,7 +284,7 @@ body.drag .drop{display:flex}
     $('f').style.display = t === 'today' || t === 'file' ? '' : 'none';
     if (em) { embOpen(); embGo(t); }
     if (t === 'chat') { chatSeen = last; tabEl('chat').classList.remove('dot'); }
-    if (t === 'file') { $('bd').scrollTop = 0; tabEl('file').classList.remove('dot'); filesAsk(); }
+    if (t === 'file') { $('bd').scrollTop = 0; tabEl('file').classList.remove('dot'); filesAsk(); if (!init) trkPoll(); }
     if (!init) playTab(t);
     shapeSoon();
   }
@@ -361,6 +378,53 @@ body.drag .drop{display:flex}
       if (TAB === 'file') filesDraw();
     }).catch(function () {});
   }
+  /* v1.08 크롬 확장으로 보낸 것의 진행 줄(문지기 v3.52 /mini/grab?recent=1, 2시간치) */
+  var TRK = [], TRKH = {}, trkT = 0, trkFirst = true, trkSeen = {}, trkDone = {}, TSTEP = ['보내는 중', '미니PC 기다림', '받는 중', '완료'], TI = { send: 0, wait: 1, run: 2, done: 3 };
+  try { TRKH = JSON.parse(store('jw.th') || '{}') || {}; } catch (e) { TRKH = {}; }
+  function trkLive(r) { return r.st === 'send' || r.st === 'wait' || r.st === 'run'; }
+  function trkShow(r) {
+    if (TRKH[r.gid]) return false;
+    if (r.st !== 'done') return true;
+    var at = trkDone[r.gid]; return !!at && Date.now() - at < (r.note ? 30000 : 8000);   /* 끝난 줄은 잠깐만 — 그다음은 받은 파일 줄이 대신한다 */
+  }
+  function trkPing(msg) { if (TAB !== 'file') { tabEl('file').classList.add('dot'); playTab('file'); toast(msg, 4200); } }
+  function trkSet(list) {
+    var got = false;
+    list.forEach(function (r) {
+      var was = trkSeen[r.gid], nm = r.name || '보낸 것';
+      if (r.st === 'done' && !trkDone[r.gid]) { trkDone[r.gid] = trkFirst ? 1 : Date.now(); got = true; }
+      if (!trkFirst && was !== r.st && !TRKH[r.gid]) {
+        if (!was && trkLive(r)) trkPing('보내는 중: ' + nm);
+        else if (r.st === 'done') trkPing(r.note ? nm + ' — ' + r.note : '받았어요: ' + nm);
+        else if (r.st === 'fail') trkPing('안 됨: ' + (r.err || nm));
+      }
+      trkSeen[r.gid] = r.st;
+    });
+    trkFirst = false; TRK = list;
+    if (got) extLoad(true);
+    if (TAB === 'file') filesDraw();
+  }
+  function trkPoll() {
+    clearTimeout(trkT);
+    if (!key || !gate || document.hidden) return;
+    api('grab?recent=1').then(function (j) { trkSet(j.list || []); }).catch(function () {}).then(function () {
+      if (!key) return;
+      if (TAB === 'file') extLoad();   /* 옛 확장(1.0.5)으로 보낸 것도 20초 안에 */
+      var f = TAB === 'file', a = TRK.some(trkLive) || TRK.some(function (r) { return r.st === 'done' && trkShow(r); });
+      trkT = setTimeout(trkPoll, a ? (f ? 3000 : 5000) : (f ? 5000 : 15000));
+    });
+  }
+  function trkHtml() {
+    if (FK !== 'all' && FK !== 'pin') return '';
+    return TRK.filter(trkShow).map(function (r) {
+      var no = r.st === 'fail', i = TI[r.st] || 0, nm = r.name || '보낸 것';
+      var th = no ? '안 됨' : ({ image: '그림', video: '영상', audio: '소리', link: '링크', page: '쪽' })[r.kind] || '파일';
+      var fm = no ? '<b>안 됨</b> · ' + esc(r.err || '보내지 못했어요') : (r.st === 'done' && r.note ? '<b>영상 안 됨</b> · ' + esc(r.note) : '<b>' + TSTEP[i] + '</b>' + (r.note ? ' · ' + esc(r.note) : '') + ' · ' + ago(r.t0));
+      var gz = no ? '' : '<span class="gz" aria-label="' + TSTEP[i] + '">' + TSTEP.map(function (x, k) { return '<i class="' + (k < i || r.st === 'done' ? 'd' : k === i ? 'c' : '') + '"></i>'; }).join('') + '</span>';
+      return '<div class="fr tr' + (no ? ' no' : '') + '" data-id="t' + esc(r.gid) + '"><span class="th">' + th + '</span><span class="fi"><span class="fn">' + esc(nm) + '</span><span class="fm">' + fm + '</span>' + gz + '</span>' +
+        (no || r.st === 'done' ? '<button type="button" class="fx" data-thide="1" title="이 줄 빼기">빼기</button>' : '') + (no && r.page ? '<button type="button" class="fs" data-tre="1" title="보냈던 쪽을 브라우저로 다시 열어요">다시 보내기</button>' : '') + '</div>';
+    }).join('');
+  }
   /* v1.06 집사 상주 새 판: JibsaDesk_v1.09.zip 같은 이름이면 그 판, 깔린 판은 jw.hv(집사 상주 1.08부터 알려 줌, 모르면 0) */
   function pkgVer(n) { var m = /^JibsaDesk_v(\d+\.\d+)\.zip$/i.exec(String(n || '')); return m ? parseFloat(m[1]) : 0; }
   function hostV() { return parseFloat(store('jw.hv') || '0') || 0; }
@@ -384,7 +448,8 @@ body.drag .drop{display:flex}
   function filesDraw() {
     if (!FILES) return;
     var L = filesAll().filter(function (f) { return FK === 'all' || f.kind === FK; });
-    $('flist').innerHTML = drvLine() + (!L.length ? '<span class="pad none">' + (FK === 'all' ? '최근 7일 동안 생긴 파일이 없어요' : FK === 'pin' ? '탐색기에서 오른쪽 단추 → 「집사 최근 파일로 보내기」로 올린 파일이 여기 보여요' : FK === 'drive' && !DRV ? '이 PC에서 구글 드라이브(G:) 폴더를 못 찾았어요' : FNAME[FK] + ' 파일이 최근 7일 동안 없어요') + '</span>' : L.map(function (f) {
+    var TH = trkHtml();
+    $('flist').innerHTML = drvLine() + TH + (!L.length ? (TH ? '' : '<span class="pad none">' + (FK === 'all' ? '최근 7일 동안 생긴 파일이 없어요' : FK === 'pin' ? '탐색기에서 오른쪽 단추 → 「집사 최근 파일로 보내기」로 올린 파일이 여기 보여요' : FK === 'drive' && !DRV ? '이 PC에서 구글 드라이브(G:) 폴더를 못 찾았어요' : FNAME[FK] + ' 파일이 최근 7일 동안 없어요') + '</span>') : L.map(function (f) {
       var th = f.img ? '<img alt="" loading="lazy" draggable="false" src="' + (f.xt ? esc(f.url) : '/__jd/t/' + encodeURIComponent(f.id)) + '">' : esc(String(f.ext || '파일').toUpperCase().slice(0, 4));
       if (f.xt) return '<div class="fr" draggable="false" data-id="' + esc(f.id) + '" title="누르면 브라우저로 열기 · ' + TIP + '"><span class="th">' + th + '</span><span class="fi"><span class="fn">' + esc(f.name) + '</span><span class="fm"><b>보낸 것</b> · 크롬 · ' + ago(f.mt) + ' · ' + sz(f.size) + '</span></span><button type="button" class="fx" data-unpin="1" title="최근 파일에서 빼기">빼기</button><button type="button" class="fs" data-send="1">보내기</button></div>';
       return '<div class="fr" draggable="false" data-id="' + esc(f.id) + '" title="누르면 열기 · 「폴더」나 오른쪽 단추로 그 자리 열기 · ' + TIP + '"><span class="th">' + th + '</span><span class="fi"><span class="fn">' + esc(f.name) + '</span><span class="fm">' + (f.pin ? '<b>보낸 것</b>' : (FNAME[f.kind] || '')) + ' · ' + ago(f.mt) + ' · ' + sz(f.size) + '</span></span>' + (f.pin ? '<button type="button" class="fx" data-unpin="1" title="최근 파일 맨 위에서 빼기">빼기</button>' : '') + (pkgVer(f.name) ? (pkgOld(f) ? '<button type="button" class="fs" disabled title="이 판은 이미 깔려 있어요">깔림</button>' : '<button type="button" class="fs" data-inst="1" data-upd="1" title="집사 상주를 이 판으로 바꿔요. 미니 창이 잠깐 꺼졌다 켜져요">업데이트</button>') : INST[f.ext] ? '<button type="button" class="fs" data-inst="1" title="' + (f.ext === 'zip' ? '압축을 풀고 그 폴더를 열어요' : '한 번 더 누르면 실행해요') + '">설치</button>' : '') + '<button type="button" class="fs" data-rev="1" title="탐색기에서 이 파일 자리 열기">폴더</button><button type="button" class="fs" data-send="1">보내기</button></div>';
@@ -402,7 +467,7 @@ body.drag .drop{display:flex}
   function extArg(f) { var u = f.url; try { u = new URL(f.url, gate + '/').href; } catch (e) {} return 'u|' + encodeURIComponent(u) + '|' + encodeURIComponent(f.name); }
   $('flist').addEventListener('mousedown', function (e) {
     if (e.button !== 0 || !HOST) return;
-    var r = e.target.closest('.fr'); if (!r || e.target.closest('button')) return;
+    var r = e.target.closest('.fr'); if (!r || e.target.closest('button') || r.dataset.id.charAt(0) === 't') return;
     e.preventDefault();   /* 글자 고르기·그림 끌기 대신 */
     dn = { x: e.clientX, y: e.clientY, id: r.dataset.id }; dragged = false;
     var f = fileById(dn.id); if (f && f.xt && f.size <= 30 * 1048576) host('jd:prep:' + extArg(f));   /* 큰 파일은 끌 때만 받는다 */
@@ -419,6 +484,12 @@ body.drag .drop{display:flex}
   $('flist').addEventListener('click', function (e) {
     if (dragged) { dragged = false; return; }
     var r = e.target.closest('.fr'); if (!r) return;
+    if (r.dataset.id.charAt(0) === 't') {   /* v1.08 진행 줄 */
+      var tg = r.dataset.id.slice(1), tr = TRK.filter(function (x) { return x.gid === tg; })[0];
+      if (e.target.dataset.thide) { TRKH[tg] = Date.now(); for (var th in TRKH) if (Date.now() - TRKH[th] > 2 * 864e5) delete TRKH[th]; store('jw.th', JSON.stringify(TRKH)); filesDraw(); }
+      else if (e.target.dataset.tre && tr && /^https?:\/\//.test(tr.page || '')) { window.open(tr.page, '_blank'); toast('그 쪽을 열었어요. 같은 자리에서 오른쪽 단추 → 「최근 파일로 보내기」를 다시 눌러 주세요', 6000); }
+      return;
+    }
     if (e.target.dataset.send) { sendFile(r.dataset.id); return; }
     var xf = r.dataset.id.charAt(0) === 'x' ? fileById(r.dataset.id) : null;
     if (xf) {
@@ -437,7 +508,7 @@ body.drag .drop{display:flex}
   });
   /* 작은 그림을 못 만든 파일(큰 그림·특이한 형식)은 깨진 그림 대신 확장자 글자로 */
   $('flist').addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'IMG') { var r = t.closest('.fr'), n = r ? r.querySelector('.fn').textContent : ''; t.parentNode.textContent = ((/\.([^.]+)$/.exec(n) || [0, '그림'])[1]).toUpperCase().slice(0, 4); } }, true);
-  $('flist').addEventListener('contextmenu', function (e) { var r = e.target.closest('.fr'); if (!r) return; e.preventDefault(); if (r.dataset.id.charAt(0) !== 'x') host('jd:reveal:' + r.dataset.id); });
+  $('flist').addEventListener('contextmenu', function (e) { var r = e.target.closest('.fr'); if (!r) return; e.preventDefault(); if (!/^[xt]/.test(r.dataset.id)) host('jd:reveal:' + r.dataset.id); });
   if (HOST) chrome.webview.addEventListener('message', function (e) {
     var d = e.data; if (!d || typeof d !== 'object') return;
     if (d.t === 'files') { FILES = d.list || []; DRV = d.drive !== false; DRVAT = +d.drvAt || 0; DRVBUSY = !!d.drvBusy; extLoad(); if (TAB === 'file') { filesDraw(); var nv = pkgNew(); if (nv) store('jw.pkgSeen', String(nv)); } else pkgDot(); }
@@ -513,7 +584,7 @@ body.drag .drop{display:flex}
 
   shapeSoon();
   if (!key || !gate) { noKey('열쇠가 없어요.'); return; }
-  poll(); setTab(TAB, true); playLoop();
+  poll(); setTab(TAB, true); playLoop(); trkPoll();
 })();
 </script>
 </body>
