@@ -1465,7 +1465,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v2.19</span></h1>
+    <h1><b>집사</b><span class="ver">v2.20</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -2342,11 +2342,11 @@
       return '<a class="yti" href="' + esc(x.url) + '" target="_blank" rel="noopener"' + (vid ? ' data-view="yt" data-yt="' + esc(vid) + '" data-vt="' + esc(x.title) + '"' : '') + ' title="누르면 오른쪽에서 재생 · Ctrl+클릭은 유튜브 새 창"><img loading="lazy" src="' + esc(x.thumb) + '" alt=""><div><b>' + esc(x.ch) + ' <em>' + sinceT(x.pub) + ' 업로드</em></b><span class="ytt">' + esc(x.title) + '</span><span class="yts">' + esc(ytClean(x.sum)) + '</span></div></a>';
     }).join('') + ytFail(y) + '</div>';
   }
-  /* v2.19 사용자 2026-12-15 「넣어」 — 문지기 v3.67 이 남긴 못 읽은 채널·까닭(유튜브 응답 번호)을 영상 칸 맨 아래 한 줄로. 다 읽히면 안 보임 */
+  /* v2.20 사용자 2026-12-15 「올려」 — 잠깐 못 읽은 것과 응답 번호는 보이지 않는다. 하루 넘게 못 읽은 채널만 한 줄(문지기 v3.69 의 fail[].last = 마지막으로 읽힌 때) */
   function ytFail(y) {
-    var f = (y && y.fail) || [];
+    var f = ((y && y.fail) || []).map(function (x) { return { ch: x.ch, d: x.last ? Math.floor((Date.now() - x.last) / 86400000) : 0 }; }).filter(function (x) { return x.d >= 1; });
     if (!f.length) return '';
-    return '<div class="ytfail">못 읽은 채널: ' + f.map(function (x) { return esc(x.ch) + '(' + esc(x.why || '?') + ')'; }).join(', ') + '</div>';
+    return '<div class="ytfail">' + f.map(function (x) { return esc(x.ch) + ' ' + (x.d === 1 ? '하루째' : x.d + '일째') + ' 못 읽음'; }).join(' · ') + '</div>';
   }
   /* v2.07 종목 편집 — ✎ 누르면 추가·빼기·순서. 문지기 qcfg·qsearch */
   var QEDIT = false;
