@@ -9,6 +9,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 /* 집사 미니 창 — 회사PC·집PC 바탕화면 구석에 늘 떠 있는 가벼운 집사 화면(시안 A 유리 띠, 2026-12-13 사용자 고름)
+   v1.09(2026-12-15): 톱니·작게 옆에 핀 단추 — 집사 상주 1.12부터, 「화면 끝에서 꺼내기」를 켜 둔 때만 보인다(jd:pin).
+     꽂으면 미니 창이 서랍에 안 들어가고 옮겨 둘 수 있다. 다시 누르면 화면 끝 서랍으로 돌아간다. 꽂힌 동안은 호박색.
    v1.08(2026-12-14): 크롬에서 오른쪽 단추로 보내면 「최근 파일」 맨 위에 바로 그 줄이 생기고 단계 막대가 찬다(보내는 중 → 미니PC 기다림 → 받는 중 → 완료).
      안 되는 건 빨간 「안 됨」과 까닭, 「다시 보내기」(그 쪽을 다시 연다)·「빼기」 단추. 다른 탭에 있으면 「최근 파일」 점과 짧은 알림.
      새로 고침을 누르지 않아도 받은 파일이 목록에 올라온다(문지기 v3.52 진행 목록·크롬 확장 1.0.6부터, 옛 확장으로 보낸 것도 20초 안에 올라옴)
@@ -82,6 +84,11 @@ body.ask .g::after{animation:edge 1.8s ease-in-out infinite}
 .mini{position:absolute;top:1px;right:36px;z-index:2;width:26px;height:26px;border:0;background:none;padding:4px;cursor:pointer;color:var(--dim)}
 .mini:hover{color:var(--sub)}
 .mini svg{display:block;width:18px;height:18px}
+.pin{position:absolute;top:1px;right:64px;z-index:2;width:26px;height:26px;border:0;background:none;padding:4px;cursor:pointer;color:var(--dim)}
+.pin:hover{color:var(--sub)}
+.pin svg{display:block;width:18px;height:18px;transition:transform .3s var(--ease)}
+.pin.on{color:var(--amber)}
+.pin.on svg{transform:rotate(-35deg)}
 .gear svg{display:block;width:18px;height:18px;transition:transform .7s var(--ease)}
 .gear:hover svg{transform:rotate(60deg)}
 /* 5~10초마다 탭 하나가 짧게 움직인다 */
@@ -157,6 +164,7 @@ body.drag .drop{display:flex}
     <button type="button" role="tab" class="tab" data-t="file" aria-label="최근 파일" aria-selected="false"><span class="pk"><svg class="sil ld" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="jwcf"><rect x="0" y="0" width="40" height="21.6"/></clipPath></defs><path d="M4 22V17.5H11.5L14 22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><g class="ph" clip-path="url(#jwcf)"><rect x="14" y="7" width="17" height="17" transform="rotate(-6 22.5 15)" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26.5" cy="11.8" r="1.8" fill="#8fc3e6"/></g><path d="M4 22H36V41H4Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lb">최근 파일</span><i class="nd"></i></button>
 </nav>
 <main class="g">
+  <button type="button" class="pin" id="pin" aria-label="핀" aria-pressed="false" title="핀 꽂기 — 서랍에 안 들어가요" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg></button>
   <button type="button" class="mini" id="mini" aria-label="작게" title="작게 줄이기" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 15.5h12"/></svg></button>
   <button type="button" class="gear" id="gear" aria-label="설정" title="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   <div class="top"><span class="clk" id="clk">--:--</span><span class="day" id="day"></span><span class="st" id="st" title="집사 상태"><b></b><span id="stT">연결 중</span></span></div>
@@ -166,7 +174,7 @@ body.drag .drop{display:flex}
   </div>
   <div class="drop" id="drop" aria-hidden="true"><span>여기 놓으면 집사에게 보내요</span><small id="dropS"></small></div>
   <form class="inp" id="f" autocomplete="off"><input id="txt" placeholder="집사에게 한 줄" maxlength="2000" spellcheck="false"><button id="go" type="submit" aria-label="보내기">↵</button></form>
-  <div class="foot"><button type="button" id="big">크게 열기</button><button type="button" id="rf">새로 고침</button><span class="ver" style="margin-left:auto">v1.08</span></div>
+  <div class="foot"><button type="button" id="big">크게 열기</button><button type="button" id="rf">새로 고침</button><span class="ver" style="margin-left:auto">v1.09</span></div>
 </main>
 <div class="toast" id="toast"></div>
 <script>
@@ -329,6 +337,10 @@ body.drag .drop{display:flex}
   /* v1.05 작게: 집사 상주 1.08부터 창을 숨기고 화면 오른쪽 아래에 「다시 크게」 단추를 띄운다 */
   (function () { var v = parseFloat(store('jw.hv') || '0'); if (HOST && v >= 1.08) $('mini').hidden = false; })();
   $('mini').onclick = function () { host('jd:min'); };
+  /* v1.09 핀: 집사 상주 1.12부터, 끝에서 꺼내기를 켜 둔 때만 */
+  function pinSet(on, edge) { var b = $('pin'); b.hidden = !edge; b.classList.toggle('on', !!on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.title = on ? '핀 빼기 — 화면 끝 서랍으로' : '핀 꽂기 — 서랍에 안 들어가요'; }
+  $('pin').onclick = function () { host('jd:pin'); };
+  (function () { var v = parseFloat(store('jw.hv') || '0'); if (HOST && v >= 1.12) host('jd:pin?'); })();
 
   /* 창 모양: 아이콘과 판만 남기고 나머지는 바탕화면이 보이게(집사 상주 1.06이 창을 이 모양으로 오린다) */
   var shapeT = 0, shapeLast = '';
@@ -511,6 +523,7 @@ body.drag .drop{display:flex}
   $('flist').addEventListener('contextmenu', function (e) { var r = e.target.closest('.fr'); if (!r) return; e.preventDefault(); if (!/^[xt]/.test(r.dataset.id)) host('jd:reveal:' + r.dataset.id); });
   if (HOST) chrome.webview.addEventListener('message', function (e) {
     var d = e.data; if (!d || typeof d !== 'object') return;
+    if (d.t === 'pin') { pinSet(d.on, d.edge); return; }
     if (d.t === 'files') { FILES = d.list || []; DRV = d.drive !== false; DRVAT = +d.drvAt || 0; DRVBUSY = !!d.drvBusy; extLoad(); if (TAB === 'file') { filesDraw(); var nv = pkgNew(); if (nv) store('jw.pkgSeen', String(nv)); } else pkgDot(); }
     else if (d.t === 'inst') {
       var im = String(d.m || '');
