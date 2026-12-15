@@ -231,6 +231,7 @@
   /* v1.41 주식 칸 ↻ — 시세·작은 차트를 바로 다시 받기(문지기 portal?fresh=q, 30초에 한 번까지) */
   .ytc{margin-top:12px;border-top:1px solid rgba(255,255,255,.08);padding-top:8px;display:grid;gap:16px}
   .ytch{font-size:12px;opacity:.75}
+  .ytfail{font-size:12px;opacity:.85;margin-top:6px;line-height:1.5;word-break:keep-all}   /* v2.19 */
   .yti{display:block;color:inherit;text-decoration:none}
   .yti img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#222}.yti>div{padding:6px 2px 0}
   .yti b{display:block;font-size:12.5px}.yti b em{font-style:normal;font-weight:400;opacity:.65;font-size:11.5px;margin-left:4px}
@@ -1464,7 +1465,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v2.18</span></h1>
+    <h1><b>집사</b><span class="ver">v2.19</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -2339,7 +2340,13 @@
       /* v2.13 사용자 2026-12-15 「채팅창 재생 넣어」 — 누르면 유튜브로 나가지 않고 오른쪽 보기 창에서 공식 플레이어로 재생 */
       var vid = x.id || (String(x.url || '').match(/(?:[?&]v=|youtu\.be\/|\/shorts\/|\/embed\/)([\w-]{11})/) || [])[1] || '';
       return '<a class="yti" href="' + esc(x.url) + '" target="_blank" rel="noopener"' + (vid ? ' data-view="yt" data-yt="' + esc(vid) + '" data-vt="' + esc(x.title) + '"' : '') + ' title="누르면 오른쪽에서 재생 · Ctrl+클릭은 유튜브 새 창"><img loading="lazy" src="' + esc(x.thumb) + '" alt=""><div><b>' + esc(x.ch) + ' <em>' + sinceT(x.pub) + ' 업로드</em></b><span class="ytt">' + esc(x.title) + '</span><span class="yts">' + esc(ytClean(x.sum)) + '</span></div></a>';
-    }).join('') + '</div>';
+    }).join('') + ytFail(y) + '</div>';
+  }
+  /* v2.19 사용자 2026-12-15 「넣어」 — 문지기 v3.67 이 남긴 못 읽은 채널·까닭(유튜브 응답 번호)을 영상 칸 맨 아래 한 줄로. 다 읽히면 안 보임 */
+  function ytFail(y) {
+    var f = (y && y.fail) || [];
+    if (!f.length) return '';
+    return '<div class="ytfail">못 읽은 채널: ' + f.map(function (x) { return esc(x.ch) + '(' + esc(x.why || '?') + ')'; }).join(', ') + '</div>';
   }
   /* v2.07 종목 편집 — ✎ 누르면 추가·빼기·순서. 문지기 qcfg·qsearch */
   var QEDIT = false;
