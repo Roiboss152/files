@@ -1469,7 +1469,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v2.21</span></h1>
+    <h1><b>집사</b><span class="ver">v2.22</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -2384,7 +2384,7 @@
       var snb = function (x) { return SN[x.id] ? '<i class="cln">' + SN[x.id] + '</i>' : ''; };
       var bx = function (x) { return x.k ? '<button type="button" class="clcp clat" data-id="' + x.id + '" title="채팅 첨부 칸에 넣기">첨부</button><button type="button" class="clcp clbx" data-id="' + x.id + '" title="광으로(회사 노트북)">광</button>' : ''; };
       var one = function (x, i) {
-        var body = x.kind === 'image' ? snb(x) + '<img class="clbig" src="' + esc(x.url) + '" data-big="' + esc(x.url) + '" alt="" loading="lazy" draggable="false"><span class="clnm"><span>' + esc(x.name || '그림') + '</span></span>'
+        var body = x.kind === 'image' ? snb(x) + '<img class="clbig" src="' + esc(x.url) + '" data-big="' + esc(x.url) + '" alt="' + esc(clName(x)) + '" loading="lazy" draggable="' + CLDG + '"><span class="clnm"><span>' + esc(x.name || '그림') + '</span></span>'
           : x.kind === 'file' ? '<a class="clt clf" href="' + esc(x.url) + '?dl=1" title="받기">📄 ' + esc(x.name || '파일') + ' <span style="color:var(--dim)">' + clSize(x.size) + '</span></a>'
           : '<span class="clt">' + esc(String(x.text || '').replace(/\s+/g, ' ').slice(0, 140)) + '</span>';
         return '<div class="clit' + (x.sec ? ' clsec' : '') + '" data-cid="' + x.id + '" draggable="' + CLDG + '" title="오른쪽 클릭(폰은 길게 누르기): 복사·첨부·광·지우기 · 끌어다 놓기: 채팅 칸·바탕화면·폴더·다른 창" style="animation-delay:' + (Math.min(i, 12) * 0.03) + 's">' + body + '<small>' + who(x) + ' ' + tm(x) + '</small></div>';   /* v1.49 단추 없이 — 오른쪽 클릭(휴대폰은 길게 누르기) 메뉴 */
@@ -3012,7 +3012,8 @@
     var dt = e.dataTransfer, L = ids.map(clipBy).filter(Boolean);
     dt.setData('text/x-jibsa-clip', ids.join(',')); dt.effectAllowed = 'copy'; $('clPv').hidden = true;
     if (L.length === 1 && L[0].kind === 'text') dt.setData('text/plain', L[0].raw || L[0].text || '');
-    if (L.length === 1 && L[0].url && L[0].kind !== 'text') try { dt.setData('DownloadURL', (L[0].type || 'application/octet-stream') + ':' + clName(L[0]) + ':' + new URL(L[0].url, location.href).href); } catch (_) {}   /* 바탕화면·폴더 */
+    /* v2.22 그림은 크롬 기본 그림 끌기(화면에 뜬 그림 그대로)로 — 문지기 주소로 새로 받게 하면 회사PC 크롬이 「조직에서 차단함」 */
+    if (L.length === 1 && L[0].url && L[0].kind !== 'text' && L[0].kind !== 'image') try { dt.setData('DownloadURL', (L[0].type || 'application/octet-stream') + ':' + clName(L[0]) + ':' + new URL(L[0].url, location.href).href); } catch (_) {}   /* 바탕화면·폴더 */
     /* v2.04 클로드 채팅창 같은 다른 탭 — 파일은 못 넘기니 첫 그림을 클립보드에 넣어 두고, 밖에 놓으면 Ctrl+V 안내 */
     var pic = L.filter(function (x) { return x.kind === 'image' && x.url; })[0]; clDrag = { pic: !!pic, p: null, n: L.length, file: L.some(function (x) { return x.kind === 'file'; }), inside: false };
     if (pic && navigator.clipboard && window.ClipboardItem) try { clDrag.p = navigator.clipboard.write([new ClipboardItem({ 'image/png': clPng(pic) })]); clDrag.p.catch(function () {}); } catch (_) {}
@@ -3032,7 +3033,7 @@
     if (!d || d.inside) return;   /* 집사 화면 안에 놓았으면 안내 없음 */
     var bad = function () { toast('그림을 복사하지 못했어요 — 오른쪽 클릭 「복사」를 눌러 주세요'); };
     if (d.pic) { if (d.p) d.p.then(function () { toast((d.n > 1 ? '첫 그림을' : '그림을') + ' 복사해 뒀어요 — 클로드 창에서 Ctrl+V'); }, bad); else bad(); }   /* 쓰기가 끝난 뒤 알림 */
-    else if (d.file) toast('파일은 오른쪽 클릭 「받기」 뒤, 크롬 다운로드 창에서 끌어 주세요');
+    else if (d.file) toast('바탕화면에 안 생기거나 막히면 오른쪽 클릭 「받기」를 눌러 주세요');
   });
   if (matchMedia('(hover:hover)').matches) {   /* PC — 그림에 마우스를 대면 클립 칸 옆에 작게 */
     document.addEventListener('mouseover', function (e) {
