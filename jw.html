@@ -9,6 +9,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 /* 집사 미니 창 — 회사PC·집PC 바탕화면 구석에 늘 떠 있는 가벼운 집사 화면(시안 A 유리 띠, 2026-12-13 사용자 고름)
+   v1.10(2026-12-18): 마지막 탭을 집사 상주에도 알려(jd:tab:) settings.json에 남기고, 창을 열 때 주소 #t=로 돌려받는다 —
+     업데이트·PC 끄기로 화면 저장소(localStorage)의 마지막 기록이 날아가도 그 탭으로 열린다(집사 상주 1.13부터)
    v1.09(2026-12-15): 톱니·작게 옆에 핀 단추 — 집사 상주 1.12부터, 「화면 끝에서 꺼내기」를 켜 둔 때만 보인다(jd:pin).
      꽂으면 미니 창이 서랍에 안 들어가고 옮겨 둘 수 있다. 다시 누르면 화면 끝 서랍으로 돌아간다. 꽂힌 동안은 호박색.
    v1.08(2026-12-14): 크롬에서 오른쪽 단추로 보내면 「최근 파일」 맨 위에 바로 그 줄이 생기고 단계 막대가 찬다(보내는 중 → 미니PC 기다림 → 받는 중 → 완료).
@@ -174,7 +176,7 @@ body.drag .drop{display:flex}
   </div>
   <div class="drop" id="drop" aria-hidden="true"><span>여기 놓으면 집사에게 보내요</span><small id="dropS"></small></div>
   <form class="inp" id="f" autocomplete="off"><input id="txt" placeholder="집사에게 한 줄" maxlength="2000" spellcheck="false"><button id="go" type="submit" aria-label="보내기">↵</button></form>
-  <div class="foot"><button type="button" id="big">크게 열기</button><button type="button" id="rf">새로 고침</button><span class="ver" style="margin-left:auto">v1.09</span></div>
+  <div class="foot"><button type="button" id="big">크게 열기</button><button type="button" id="rf">새로 고침</button><span class="ver" style="margin-left:auto">v1.10</span></div>
 </main>
 <div class="toast" id="toast"></div>
 <script>
@@ -192,6 +194,7 @@ body.drag .drop{display:flex}
     var h = location.hash || ''; try { h = decodeURIComponent(h); } catch (e) {}
     var mk = /(?:^|[#&])k=([A-Za-z0-9_-]{20,})/.exec(h), mg = /(?:^|[#&])g=(https:\/\/[A-Za-z0-9.-]+)/.exec(h);
     var mv = /(?:^|[#&])v=(\d+\.\d+)/.exec(h); if (mv) store('jw.hv', mv[1]);   /* v1.05 집사 상주 판 */
+    var mt = /(?:^|[#&])t=(today|cal|memo|chat|file)(?:&|$)/.exec(h); if (mt) store('jw.tab', mt[1]);   /* v1.10 집사 상주가 기억한 마지막 탭 */
     if (mk) store('jw.k', mk[1]); if (mg) store('jw.g', mg[1]);
     if (mk || mg) { try { history.replaceState(null, '', location.pathname); } catch (e) { location.hash = ''; } }
     key = store('jw.k') || (mk ? mk[1] : '') || ''; gate = store('jw.g') || (mg ? mg[1] : '') || '';
@@ -280,13 +283,14 @@ body.drag .drop{display:flex}
   var EMBT = { today: 1, cal: 1, memo: 1, chat: 1 };
   var TAB = store('jw.tab') || 'today';
   if (!/^(today|cal|memo|chat|file)$/.test(TAB)) TAB = 'today';
+  function tabKeep(t) { store('jw.tab', t); host('jd:tab:' + t); }   /* v1.10 집사 상주(1.13~)도 settings.json에 적는다 */
   function tabEl(t) { return document.querySelector('.tab[data-t="' + t + '"]'); }
   function mark(t) {
     Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) { var on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
   }
   function setTab(t, init) {
     if (!key) return;
-    TAB = t; store('jw.tab', t); mark(t);
+    TAB = t; tabKeep(t); mark(t);
     var em = !!EMBT[t];
     $('emb').hidden = !em; $('bd').hidden = em;
     $('f').style.display = t === 'today' || t === 'file' ? '' : 'none';
@@ -326,7 +330,7 @@ body.drag .drop{display:flex}
     if (e.origin !== location.origin || e.source !== $('emb').contentWindow) return;
     var d = e.data; if (!d || d.jibsa !== 'tab' || !EMBT[d.t]) return;
     if (Date.now() < embQuiet || !EMBT[TAB] || d.t === TAB) return;
-    TAB = d.t; store('jw.tab', TAB); mark(TAB); $('f').style.display = TAB === 'today' ? '' : 'none';
+    TAB = d.t; tabKeep(TAB); mark(TAB); $('f').style.display = TAB === 'today' ? '' : 'none';
     if (TAB === 'chat') { chatSeen = last; tabEl('chat').classList.remove('dot'); }
   });
 

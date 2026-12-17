@@ -809,6 +809,13 @@
   .pi.c-노랑{background:#fff3a6}.pi.c-분홍{background:#ffd3e2}.pi.c-파랑{background:#cfe8ff;color:#0b2b4d}.pi.c-초록{background:#d4f5c9;color:#123d0b}.pi.c-보라{background:#e5d8ff;color:#2a1660}
   .pi.done{opacity:.45}.pi.done .tx{text-decoration:line-through}
   .pi .tx{outline:none;min-height:1.4em}
+  /* v2.24 사용자 2026-12-18 「내용 남기는 건 좋은데 너무 길어서 페이지가 한참 넘어가」 — 긴 메모(통화 요약 등)는 6줄까지만 보이고 「펼치기」.
+     고치려고 누르면(글자에 커서) 전부 보인다. 옆 칸 메모가 길어도 짧은 메모는 제 길이만큼만(늘어나지 않게) */
+  .postits{align-items:start}
+  .pi .tx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
+  .pi.open .tx,.pi .tx:focus{display:block;-webkit-line-clamp:unset;overflow:visible}
+  .pi .pmore{display:none;border:0;background:none;color:inherit;font:inherit;font-size:11px;font-weight:700;line-height:1.2;opacity:.55;padding:4px 0 0;cursor:pointer;white-space:nowrap}
+  .pi.lng .pmore{display:block}.pi .pmore:hover{opacity:1}.pi .tx:focus+.pmore{display:none}
   .pi .ft{position:absolute;left:7px;right:5px;bottom:4px;display:flex;align-items:center;gap:3px;opacity:0;transition:opacity .2s}
   .pi:hover .ft,.pi:focus-within .ft{opacity:1}
   .pi .ft button{border:0;background:rgba(0,0,0,.08);color:inherit;border-radius:5px;font:inherit;font-size:10.5px;padding:1px 5px;cursor:pointer}
@@ -1503,7 +1510,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v2.23</span></h1>
+    <h1><b>집사</b><span class="ver">v2.24</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -4359,12 +4366,32 @@
   function memoLoad() { if (!key) return; return api('memo').then(function (j) { MEMO.list = j.memos || []; MEMO.notion = !!j.notion; MEMO.err = j.err || ''; memoDraw(); }).catch(function () {}); }
   function memoPost(b, msg) { return api('memo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function () { if (msg) toast(msg); memoLoad(); calStale(); calLoad(true); }).catch(function (e) { toast(e.message); }); }
   var ROT = [-1.6, 1.2, -.6, 1.8, -1.1, .7];
+  var OPENM = {};   /* v2.24 펼친 메모(이 화면에서만 기억) */
+  function memoLong() {   /* v2.24 6줄 넘는 메모에만 「펼치기」 */
+    ['sideMemo', 'bcMemo', 'mMemoIn'].forEach(function (id) {
+      var c = $(id); if (!c) return;
+      Array.prototype.forEach.call(c.querySelectorAll('.pi'), function (p) {
+        var t = p.querySelector('.tx'); if (!t || !t.offsetParent) return;
+        var lh = parseFloat(getComputedStyle(t).lineHeight) || 17.5;
+        p.classList.toggle('lng', t.scrollHeight > lh * 6 + 3);
+      });
+    });
+  }
+  var memoLongT = 0;
+  function memoLongSoon() { clearTimeout(memoLongT); memoLongT = setTimeout(memoLong, 60); }
+  if (window.ResizeObserver) { var memoRO = new ResizeObserver(memoLongSoon); ['sideMemo', 'bcMemo', 'mMemoIn'].forEach(function (id) { if ($(id)) memoRO.observe($(id)); }); }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.pi [data-mopen]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    var id = +b.closest('[data-pid]').dataset.pid; if (OPENM[id]) delete OPENM[id]; else OPENM[id] = 1;
+    MEMO.sig = ''; memoDraw();
+  }, true);
   function memoHtml(big) {
     var L = MEMO.list.filter(function (m) { return !(m.src === '통화' && m.date); });   /* v2.06 날짜 있는 통화 할 일은 달력에만 (날짜 없으면 여기 남김) */
     var h = '<h4>📝 메모<small>' + (MEMO.notion ? (MEMO.err ? '노션 맞추기 오류' : '노션과 맞춰짐') : '노션 연결 전 — 여기에만 저장') + '</small></h4><form class="mi" data-memo="add"><input name="t" placeholder="적고 Enter — 날짜는 달력으로 끌어 놓기" autocomplete="off"></form><div class="postits">';
     h += L.map(function (m, i) {
-      return '<div class="pi c-' + esc(m.color) + (m.done ? ' done' : '') + '" style="--r:' + ROT[i % ROT.length] + 'deg"' + (big ? ' draggable="true" data-mid="' + m.id + '"' : '') + ' data-pid="' + m.id + '">' + (m.date ? '<span class="dchip">' + (+m.date.slice(5, 7)) + '.' + (+m.date.slice(8)) + '</span>' : '')
-        + '<div class="tx" contenteditable="plaintext-only" spellcheck="false">' + esc(m.text) + '</div><div class="ft"><span class="dt">' + esc(m.src === '위젯' ? '📱' : m.src === '노션' ? 'N' : '') + '</span>'
+      return '<div class="pi c-' + esc(m.color) + (m.done ? ' done' : '') + (OPENM[m.id] ? ' open' : '') + '" style="--r:' + ROT[i % ROT.length] + 'deg"' + (big ? ' draggable="true" data-mid="' + m.id + '"' : '') + ' data-pid="' + m.id + '">' + (m.date ? '<span class="dchip">' + (+m.date.slice(5, 7)) + '.' + (+m.date.slice(8)) + '</span>' : '')
+        + '<div class="tx" contenteditable="plaintext-only" spellcheck="false">' + esc(m.text) + '</div><button type="button" class="pmore" data-mopen="1">' + (OPENM[m.id] ? '접기 ▴' : '펼치기 ▾') + '</button><div class="ft"><span class="dt">' + esc(m.src === '위젯' ? '📱' : m.src === '노션' ? 'N' : '') + '</span>'
         + ((String(m.text || '').match(/https:\/\/[^\s]+\/mf\/[A-Za-z0-9_-]+/g) || []).slice(0, 3).map(function (u) { return '<a class="mfo" href="' + esc(u) + '" target="_blank" rel="noopener" title="붙인 파일 열기">📎</a>'; }).join(''))
         + ['노랑', '분홍', '파랑', '초록', '보라'].map(function (c) { return '<button type="button" class="cdot k-' + c + '" data-mc="' + c + '" title="' + c + '"></button>'; }).join('')
         + '<button type="button" data-mmore="1" title="복사·보내기">⋯</button><button type="button" data-mdone="1" title="다 함">' + (m.done ? '↺' : '✓') + '</button><button type="button" data-mdel="1" title="지우기">✕</button></div></div>';
@@ -4380,6 +4407,7 @@
     if ($('sideMemo')) $('sideMemo').innerHTML = h;
     if ($('bcMemo')) $('bcMemo').innerHTML = hb;
     if ($('mMemoIn')) $('mMemoIn').innerHTML = h;
+    memoLongSoon();
   }
   document.addEventListener('submit', function (e) {
     var f = e.target.closest && e.target.closest('form[data-memo]'); if (!f) return; e.preventDefault();
