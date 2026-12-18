@@ -66,11 +66,23 @@
   .toast.on{ opacity:1; transform:translateX(-50%) translateY(0); }
   @media(max-width:480px){ .vin{ padding:14px 12px 54px; } }
   .ver{ font-size:10.5px; color:#aaa; }
-  .chip{ font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:6px; background:rgba(37,99,235,.16); color:#8fb0ff; flex:none; }
+  .chip{ font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:6px; background:rgba(37,99,235,.16); color:#8fb0ff; flex:none; white-space:nowrap; }
+  .chip.run{ background:rgba(250,204,21,.16); color:#facc15; animation:blink 1s ease-in-out infinite; }
   .chip.done{ background:rgba(34,197,94,.14); color:#6fdc98; }
-  .ap{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px; padding:10px 12px; border:1px solid var(--ln); border-radius:12px; background:var(--sf); }
-  .ap .t{ font-size:12px; color:var(--mut); flex:1; min-width:160px; }
-  .ap .btn.on{ background:var(--ok); color:#0b1a10; }
+  .chip.fail{ background:rgba(248,113,113,.14); color:#f87171; }
+  .chip.pre{ background:#2a2f3a; color:var(--mut); }
+  @keyframes blink{ 50%{ opacity:.45; } }
+  .again{ font-family:inherit; font-size:11px; font-weight:700; color:#fff; background:var(--acc); border:0; border-radius:6px; padding:3px 9px; cursor:pointer; flex:none; }
+  .ap{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:12px; padding:12px 14px; border:1px solid var(--ln); border-radius:12px; background:var(--sf); }
+  .sw{ display:flex; align-items:center; gap:11px; cursor:pointer; user-select:none; flex:1; min-width:200px; }
+  .sw .tg{ width:46px; height:26px; border-radius:13px; background:#3a4150; position:relative; flex:none; transition:background .2s; }
+  .sw .tg::after{ content:''; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:left .2s; }
+  .sw.on .tg{ background:var(--ok); } .sw.on .tg::after{ left:23px; }
+  .sw .lb{ font-size:14px; font-weight:700; } .sw .st{ font-size:11.5px; color:var(--mut); margin-top:2px; }
+  .sw.on .st b{ color:var(--ok); }
+  .seg{ display:inline-flex; background:var(--bg); border:1px solid var(--ln); border-radius:10px; padding:3px; flex:none; }
+  .seg button{ font-family:inherit; font-size:12.5px; font-weight:700; border:0; border-radius:8px; padding:6px 14px; background:transparent; color:var(--mut); cursor:pointer; transition:.15s; }
+  .seg button.on{ background:var(--tx); color:var(--bg); }
   #prt{ display:none; }
   @media print{
     @page{ size:A4; margin:0; }
@@ -109,8 +121,11 @@
         <button class="btn sm" id="spick">＋ 보낼 파일</button>
         <div class="sp" id="sprog" hidden></div>
       </div>
-      <div class="ap"><span class="t" id="apt">자동 출력 — 회사PC에서 「광으로 인쇄」한 것만 이 창에서 바로 복합기로</span><button class="btn g sm" id="apcol">흑백</button><button class="btn g sm" id="apon">자동 출력 꺼짐</button></div>
-      <div class="bar"><span class="dot" id="dot"></span><span class="t" id="stat"></span><span style="flex:1"></span><span class="ver">v1.01</span><button class="btn g sm" id="refresh">새로 고침</button></div>
+      <div class="ap">
+        <div class="sw" id="apon" role="switch" aria-checked="false" tabindex="0"><span class="tg"></span><div><div class="lb" id="aplb">자동 출력 꺼짐</div><div class="st" id="apt"></div></div></div>
+        <div class="seg" role="radiogroup" aria-label="색"><button id="apg" role="radio">흑백</button><button id="apc" role="radio">컬러</button></div>
+      </div>
+      <div class="bar"><span class="dot" id="dot"></span><span class="t" id="stat"></span><span style="flex:1"></span><span class="ver">v1.02</span><button class="btn g sm" id="refresh">새로 고침</button></div>
       <div id="list"></div>
     </div>
   </div>
@@ -173,7 +188,8 @@ async function delRow(id,title){ if(!confirm((title||'이 자료')+' — 지울�
   try{ var r=await fetch(GATE+'/box/'+KEY+'/del',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id})}); var j=await r.json(); if(!j.ok) throw 0; toast('지웠어요'); lastSig=''; load(true); }
   catch(e){ toast('지우지 못했어요 — 집이나 휴대폰에서 지워 보세요'); } }
 
-function render(rows){ var box=$('#list');
+var lastRows=[];
+function render(rows){ var box=$('#list'); lastRows=rows;
   if(!rows.length){ box.innerHTML='<div class="empty">아직 받을 자료가 없습니다.</div>'; return; }
   box.innerHTML='';
   rows.forEach(function(r){ var c=document.createElement('div'); c.className='card';
@@ -181,12 +197,13 @@ function render(rows){ var box=$('#list');
     head.innerHTML='<b></b><span class="cr"><span class="dt"></span><button class="del" title="지우기">✕</button></span>';
     var isPr=PR_RE.test(r.title||'');
     head.querySelector('b').textContent=isPr?(r.title||'').replace(PR_RE,'')||'인쇄':(r.title||'자료'); head.querySelector('.dt').textContent=(r.at||'').slice(5,16);
-    if(isPr){ var ch=document.createElement('span'); ch.className='chip'+(r.id<=prBase()?' done':''); ch.textContent=r.id<=prBase()?'출력함':'출력 대기'; head.querySelector('.cr').insertBefore(ch,head.querySelector('.cr').firstChild); }
+    if(isPr){ var cs=chipOf(r), cr=head.querySelector('.cr'), ch=document.createElement('span'); ch.className='chip '+cs[0]; ch.textContent=cs[1]; cr.insertBefore(ch,cr.firstChild);
+      if(cs[0]==='fail'){ var ag=document.createElement('button'); ag.className='again'; ag.textContent='다시'; ag.onclick=function(){ ag.disabled=true; printRow(r); }; cr.insertBefore(ag,ch.nextSibling); } }
     head.querySelector('.del').onclick=function(){ delRow(r.id,r.title); }; c.appendChild(head);
     (r.files||[]).forEach(function(f){ var row=document.createElement('div'); row.className='f';
       row.innerHTML='<div class="fi">'+icon(f.type,f.name)+'</div><div class="fn"><div class="nm"></div><div class="sz">'+fmtSize(f.size)+'</div></div><div class="fa">'+(printable(f)?'<button class="btn sm g prn">인쇄</button>':'')+'<button class="btn sm g open">열기</button><button class="btn sm get">받기</button></div>';
       row.querySelector('.nm').textContent=f.name||'파일';
-      if(printable(f)) row.querySelector('.prn').onclick=function(e){ var b=e.target; b.disabled=true; printFiles([f]).then(function(ok){ b.disabled=false; toast(ok?'인쇄로 보냈어요':'인쇄하지 못했어요'); }); };
+      if(printable(f)) row.querySelector('.prn').onclick=function(e){ var b=e.target; b.disabled=true; printRow(isPr?r:null,[f]).then(function(){ b.disabled=false; }); };
       row.querySelector('.get').onclick=function(e){ dl(f,e.target); }; row.querySelector('.open').onclick=function(e){ open1(f,e.target); }; c.appendChild(row); });
     box.appendChild(c); }); }
 
@@ -219,21 +236,37 @@ async function sendFiles(list){ var files=[].slice.call(list).slice(0,20); if(!f
   catch(e){ prog.hidden=true; toast('보내지 못했어요'); } }
 
 /* v1.01 자동 출력 — 회사PC 「광으로 인쇄」가 제목 앞에 [출력]을 붙여 보낸 것만, 켜 둔 창(엣지 --kiosk-printing)에서 기본 프린터로 바로.
-   켜고 끄기·흑백·어디까지 뽑았는지는 이 브라우저(전용 프로필)에만 남는다 — 저장이 지워지면 꺼진 채로 시작해 옛 자료를 몰아 뽑지 않는다 */
-var PR_RE=/^\s*\[출력\]\s*/, PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/', prBusy=false, prT=0;
+   켜고 끄기·흑백·어디까지 뽑았는지는 이 브라우저(전용 프로필)에만 남는다 — 저장이 지워지면 꺼진 채로 시작해 옛 자료를 몰아 뽑지 않는다
+   v1.02 스위치·흑백|컬러 고르기 · 줄 표시 넷(출력 중·출력함·출력 실패+다시·켜기 전에 옴) · 마지막 확인 시각·오늘 보낸 건수 · 켤 때 최근 10분 [출력]은 같이 뽑기 */
+var PR_RE=/^\s*\[출력\]\s*/, PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/', prBusy=false, prNow=0, prLast=0, prErr='';
 function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k)||''; localStorage.setItem(k,v); }catch(e){ return ''; } }
 function prOn(){ return ls('kt.box.pr')==='1'; }
 function prBase(){ return +ls('kt.box.prb')||0; }
 function prGray(){ return ls('kt.box.prc')!=='c'; }
+function prSt(){ try{ return JSON.parse(ls('kt.box.prs')||'{}')||{}; }catch(e){ return {}; } }
+function hm(d){ d=d||new Date(); var p=function(n){ return (n<10?'0':'')+n; }; return p(d.getHours())+':'+p(d.getMinutes()); }
+function today(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+function prMark(id,ok,why){ if(!id) return; var s=prSt(); s[id]={ s:ok?'done':'fail', t:hm(), d:today(), w:why||'' };
+  var ks=Object.keys(s).sort(function(a,b){ return b-a; }); ks.slice(150).forEach(function(k){ delete s[k]; }); ls('kt.box.prs',JSON.stringify(s)); }
+function chipOf(r){ var s=prSt()[r.id];
+  if(prNow===r.id) return ['run','출력 중…'];
+  if(s&&s.s==='done') return ['done','출력함 '+s.t];
+  if(s&&s.s==='fail') return ['fail','출력 실패 · '+(s.w||'까닭 모름')];
+  if(r.id<=prBase()) return ['pre','켜기 전에 옴 · 인쇄 단추로'];
+  return prOn()?['','출력 대기']:['pre','자동 출력 꺼짐 · 인쇄 단추로']; }
+function atMs(at){ var t=Date.parse(String(at||'').replace(' ','T')+(String(at||'').length<=16?':00':'')+'+09:00'); return isNaN(t)?0:t; }
 function printable(f){ var t=f.type||'', n=(f.name||'').toLowerCase(); return /pdf/.test(t)||/\.pdf$/.test(n)||/^image\/(png|jpe?g|gif|webp|bmp)/.test(t)||/\.(png|jpe?g|gif|webp|bmp)$/.test(n); }
 function isPdf(f,b){ return /pdf/.test(f.type||'')||/\.pdf$/i.test(f.name||'')||/pdf/.test((b&&b.type)||''); }
 function pdfLib(){ if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
   return new Promise(function(ok,no){ var s=document.createElement('script'); s.src=PDFJS+'pdf.min.js';
-    s.onload=function(){ window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js'; ok(window.pdfjsLib); }; s.onerror=function(){ no(new Error('pdf')); }; document.head.appendChild(s); }); }
+    s.onload=function(){ window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js'; ok(window.pdfjsLib); }; s.onerror=function(){ no(new Error('PDF 도구를 못 불러옴')); }; document.head.appendChild(s); }); }
 async function pagesOf(f){
-  var r=await fetch(f.url,{cache:'no-store'}); if(!r.ok) throw new Error('get'); var b=await r.blob();
+  var r; try{ r=await fetch(f.url,{cache:'no-store'}); }catch(e){ r=null; } if(!r||!r.ok) throw new Error('파일을 못 받음');
+  var b=await r.blob();
   if(!isPdf(f,b)) return [URL.createObjectURL(b)];
-  var lib=await pdfLib(), doc=await lib.getDocument({data:new Uint8Array(await b.arrayBuffer())}).promise, out=[];
+  var lib=await pdfLib(), doc;
+  try{ doc=await lib.getDocument({data:new Uint8Array(await b.arrayBuffer())}).promise; }catch(e){ throw new Error('PDF를 못 읽음'); }
+  var out=[];
   for(var i=1;i<=doc.numPages&&i<=200;i++){ var pg=await doc.getPage(i), vp=pg.getViewport({scale:200/72});
     var cv=document.createElement('canvas'); cv.width=Math.ceil(vp.width); cv.height=Math.ceil(vp.height);
     var cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height);
@@ -244,39 +277,59 @@ var prGen=0;
 async function printFiles(files){
   var box=$('#prt'), urls=[], my=++prGen;   /* 앞 일의 뒷정리가 다음 일 그림을 지우지 않게 차례표 */
   try{ for(var i=0;i<files.length;i++){ if(printable(files[i])) urls=urls.concat(await pagesOf(files[i])); }
-    if(!urls.length) return false;
+    if(!urls.length) return { ok:false, why:'PDF·그림이 아님' };
     box.className=prGray()?'gray':''; box.innerHTML='';
     for(var j=0;j<urls.length;j++){ var im=new Image(); im.src=urls[j]; box.appendChild(im); try{ await im.decode(); }catch(e){} }
-    window.print(); return true;
-  }catch(e){ return false; }
+    window.print(); return { ok:true, n:urls.length };
+  }catch(e){ return { ok:false, why:(e&&e.message)||'까닭 모름' }; }
   finally{ setTimeout(function(){ if(my===prGen) box.innerHTML=''; urls.forEach(function(u){ URL.revokeObjectURL(u); }); },3000); } }
+function redraw(){ if($('#veil').classList.contains('on')&&lastRows.length) render(lastRows); }
+async function printRow(r,files){   /* 줄 하나 뽑기 — 자동·「인쇄」 단추·「다시」 모두 여기로 */
+  if(r){ prNow=r.id; redraw(); }
+  var res=await printFiles(files||(r&&r.files)||[]);
+  prNow=0; if(r) prMark(r.id,res.ok,res.why);
+  toast(res.ok?'복합기로 보냈어요 — 사원증 태그':'출력하지 못했어요 · '+res.why);
+  redraw(); prShow(); return res; }
 function prHours(){ var h=new Date().getHours(); return h>=7&&h<21; }
 async function prTick(){ if(prBusy||!KEY||!prOn()||!prHours()) return; prBusy=true;
   try{ var r=await fetch(GATE+'/box/'+KEY+'/list',{cache:'no-store'}); var j=await r.json(); if(!j.ok) throw 0;
+    prLast=Date.now(); prErr='';
     var base=prBase(), todo=j.rows.filter(function(x){ return x.id>base&&PR_RE.test(x.title||''); }).sort(function(a,b){ return a.id-b.id; });
-    for(var i=0;i<todo.length;i++){ var x=todo[i], ok=await printFiles(x.files||[]);
-      ls('kt.box.prb',String(x.id));   /* 못 뽑은 것도 넘긴다 — 같은 파일로 계속 다시 시도하지 않게 */
-      toast(ok?'출력 보냄 — 복합기에서 태그':'출력하지 못한 파일이 있어요 (PDF·그림만)'); }
-    if(todo.length){ lastSig=''; if($('#veil').classList.contains('on')) load(true); }
-    prShow(''); }
-  catch(e){ prShow('연결 대기 중…'); }
-  prBusy=false; }
-function prShow(msg){ var on=prOn();
-  $('#apon').textContent=on?'자동 출력 켜짐':'자동 출력 꺼짐'; $('#apon').classList.toggle('on',on);
-  $('#apcol').textContent=prGray()?'흑백':'컬러';
-  $('#apt').textContent=msg||(on?(prHours()?'켜짐 — 이 창을 닫지 말고 띄워 두세요 (7~21시)':'쉬는 시간 — 7시에 다시 확인합니다'):'자동 출력 — 회사PC에서 「광으로 인쇄」한 것만 이 창에서 바로 복합기로'); }
-$('#apon').onclick=async function(){
-  if(prOn()){ ls('kt.box.pr','0'); prShow(''); return; }
+    if(todo.length&&!$('#veil').classList.contains('on')) lastRows=j.rows;
+    for(var i=0;i<todo.length;i++){ ls('kt.box.prb',String(todo[i].id));   /* 먼저 넘겨 둔다 — 실패해도 같은 파일로 계속 다시 시도하지 않게(빨간 「다시」로) */
+      await printRow(todo[i]); }
+    if(todo.length){ lastSig=''; if($('#veil').classList.contains('on')) load(true); } }
+  catch(e){ prErr='연결 대기 중'; }
+  prShow(); prBusy=false; }
+function prShow(){ var on=prOn(), sw=$('#apon'), st=$('#apt');
+  sw.classList.toggle('on',on); sw.setAttribute('aria-checked',on?'true':'false');
+  $('#aplb').textContent=on?'자동 출력 켜짐':'자동 출력 꺼짐';
+  $('#apg').classList.toggle('on',prGray()); $('#apc').classList.toggle('on',!prGray());
+  $('#apg').setAttribute('aria-checked',prGray()?'true':'false'); $('#apc').setAttribute('aria-checked',prGray()?'false':'true');
+  if(!on){ st.textContent='눌러서 켜기 — 회사PC 「광으로 인쇄」만 이 창에서 복합기로'; return; }
+  var s=prSt(), n=Object.keys(s).filter(function(k){ return s[k].d===today()&&s[k].s==='done'; }).length;
+  if(!prHours()){ st.textContent='쉬는 시간(21~7시) · 아침 7시에 다시 확인 · 오늘 '+n+'건 보냄'; return; }
+  if(prErr){ st.textContent='⚠ '+prErr+'… · 오늘 '+n+'건 보냄'; return; }
+  st.innerHTML=''; var b=document.createElement('b'); b.textContent='● '; st.appendChild(b);
+  st.appendChild(document.createTextNode((prLast?hm(new Date(prLast))+':'+('0'+new Date(prLast).getSeconds()).slice(-2)+' 확인':'확인 준비 중')+' · 오늘 '+n+'건 보냄')); }
+async function prToggle(){
+  if(prOn()){ ls('kt.box.pr','0'); prShow(); redraw(); return; }
   try{ var r=await fetch(GATE+'/box/'+KEY+'/list',{cache:'no-store'}); var j=await r.json(); if(!j.ok) throw 0;
-    var mx=j.rows.reduce(function(a,x){ return Math.max(a,x.id); },0); ls('kt.box.prb',String(mx)); }   /* 켜는 순간까지 들어온 것은 뽑지 않는다 */
+    var mx=j.rows.reduce(function(a,x){ return Math.max(a,x.id); },0), st=prSt(), now=Date.now();
+    var recent=j.rows.filter(function(x){ return PR_RE.test(x.title||'')&&!st[x.id]&&now-atMs(x.at)<10*60000; });   /* 켜기 전 10분 안에 보낸 인쇄는 같이 뽑는다 */
+    ls('kt.box.prb',String(recent.length?Math.min.apply(null,recent.map(function(x){ return x.id; }))-1:mx)); }
   catch(e){ toast('연결되지 않아 켜지 못했어요'); return; }
-  ls('kt.box.pr','1'); prShow(''); toast('켰어요 — 이제부터 들어오는 인쇄만 뽑습니다'); lastSig=''; load(true); };
-$('#apcol').onclick=function(){ ls('kt.box.prc',prGray()?'c':'g'); prShow(''); };
+  ls('kt.box.pr','1'); prShow(); toast('켰어요 — 회사PC에서 인쇄한 것만 뽑습니다'); redraw(); setTimeout(prTick,300); }
+$('#apon').onclick=prToggle;
+$('#apon').onkeydown=function(e){ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); prToggle(); } };
+$('#apg').onclick=function(){ ls('kt.box.prc','g'); prShow(); };
+$('#apc').onclick=function(){ ls('kt.box.prc','c'); prShow(); };
 setInterval(prTick,20000);
+setInterval(function(){ if(prOn()&&!document.hidden) prShow(); },5000);
 
 (function(){ var k=keyFrom(location.hash); if(k){ KEY=k; localStorage.setItem('kt.box',k); try{ history.replaceState(null,'',location.pathname); }catch(e){} } else { KEY=localStorage.getItem('kt.box')||''; } })();
 timer=setInterval(function(){ if(KEY&&!document.hidden&&$('#veil').classList.contains('on')) load(false); },6000);
-prShow(''); setTimeout(prTick,3000);
+prShow(); setTimeout(prTick,3000);
 </script>
 </body>
 </html>
