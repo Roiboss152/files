@@ -812,8 +812,10 @@
   /* v2.24 사용자 2026-12-18 「내용 남기는 건 좋은데 너무 길어서 페이지가 한참 넘어가」 — 긴 메모(통화 요약 등)는 6줄까지만 보이고 「펼치기」.
      고치려고 누르면(글자에 커서) 전부 보인다. 옆 칸 메모가 길어도 짧은 메모는 제 길이만큼만(늘어나지 않게) */
   .postits{align-items:start}
-  .pi .tx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
-  .pi.open .tx,.pi .tx:focus{display:block;-webkit-line-clamp:unset;overflow:visible}
+  /* v2.26: 줄 수 자르기(line-clamp)는 메모 앞 📞를 선 아이콘으로 바꾸며 글 전체가 span으로 감싸지면 먹지 않아(통화 요약이 그대로 길었음) 높이로 자른다 */
+  .pi .tx{max-height:8.4em;overflow:hidden}
+  .pi.lng .tx{-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+  .pi.open .tx,.pi .tx:focus{max-height:none;overflow:visible;-webkit-mask-image:none;mask-image:none}
   .pi .pmore{display:none;border:0;background:none;color:inherit;font:inherit;font-size:11px;font-weight:700;line-height:1.2;opacity:.55;padding:4px 0 0;cursor:pointer;white-space:nowrap}
   .pi.lng .pmore{display:block}.pi .pmore:hover{opacity:1}.pi .tx:focus+.pmore{display:none}
   .pi .ft{position:absolute;left:7px;right:5px;bottom:4px;display:flex;align-items:center;gap:3px;opacity:0;transition:opacity .2s}
@@ -1527,7 +1529,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v2.25</span></h1>
+    <h1><b>집사</b><span class="ver">v2.26</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
