@@ -1504,13 +1504,30 @@
   html.winter #list .m.kk.sp-js .fxa button:not(.go){background:rgba(20,30,50,.06);color:#1c222c}
   /* 클로드·제미나이 말풍선은 제 색 그대로, 그림자만 */
   html.winter #list .m.kk.sp-cl .b,html.winter #list .m.kk.sp-gm .b{box-shadow:0 6px 16px rgba(0,0,0,.3)}
+
+  /* ── v2.25 사용자 2026-12-18 「채팅창도 창폭을 작게 하면 채팅창 폭이 너무 작아」 — 바탕화면 미니 창(html.emb)이 520px 이하로 좁을 때만.
+     330px 창에서 말풍선 글 폭이 120px 남짓이던 것: 시간 칸(옆 67px)·프로필 자리(왼쪽 46px)·오른쪽 비움(14%)·양옆 여백이 폭을 다 가져갔음.
+     ① 시간은 말풍선 아래 ② 프로필 그림은 22px로 이름 줄 왼쪽, 말풍선은 왼쪽 끝부터 ③ 말풍선 최대 96%·목록 양옆 여백 8px ④ 글자 14.5px. 휴대폰·넓은 창은 그대로 ── */
+  @media (max-width:520px){
+    html.emb #list{padding-left:8px;padding-right:8px}
+    html.emb #list .m.kk,html.emb #list .m:not(.sys):not(.job){max-width:96%}
+    html.emb #list .m.kk.sp-cl,html.emb #list .m.kk.sp-js,html.emb #list .m.kk.sp-gm{padding-left:0}
+    html.emb #list .m.kk .kav{width:22px;height:22px;border-radius:8px;top:-3px}
+    html.emb #list .m.kk .knm{margin:0 0 5px 28px;line-height:16px}
+    html.emb #list .m.kk .krow{flex-direction:column;align-items:flex-start;gap:2px}
+    html.emb #list .m.kk.sp-me .krow{flex-direction:column;align-items:flex-end}
+    html.emb #list .m.kk .krow .meta{flex-direction:row;gap:6px;margin:0 6px}
+    html.emb #list .m.kk.sp-me .krow .meta{align-items:center}
+    html.emb #list .m.kk .krb{margin-left:0}
+    html.emb #list .m:not(.sys):not(.job) .b:not(.jm):not(.jb){font-size:14.5px;padding:9px 12px}
+  }
 </style>
 </head>
 <body>
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v2.24</span></h1>
+    <h1><b>집사</b><span class="ver">v2.25</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
