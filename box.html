@@ -10,6 +10,7 @@
 <style>
   :root{ --bg:#0f1115; --sf:#171a21; --sf2:#1e222b; --ln:#2a2f3a; --tx:#e8eaed; --mut:#9aa1ad; --acc:#2563eb; --ok:#22c55e; --rd:14px; }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  [hidden]{ display:none !important; }
   html,body{ margin:0; background:var(--bg); color:var(--tx); font-family:'Pretendard',system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
   body{ min-height:100vh; }
 
@@ -64,6 +65,22 @@
   .toast{ position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(20px); background:#111419; border:1px solid var(--ln); color:var(--tx); font-size:12.5px; padding:10px 16px; border-radius:11px; opacity:0; transition:.25s; pointer-events:none; z-index:60; }
   .toast.on{ opacity:1; transform:translateX(-50%) translateY(0); }
   @media(max-width:480px){ .vin{ padding:14px 12px 54px; } }
+  .ver{ font-size:10.5px; color:#aaa; }
+  .chip{ font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:6px; background:rgba(37,99,235,.16); color:#8fb0ff; flex:none; }
+  .chip.done{ background:rgba(34,197,94,.14); color:#6fdc98; }
+  .ap{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px; padding:10px 12px; border:1px solid var(--ln); border-radius:12px; background:var(--sf); }
+  .ap .t{ font-size:12px; color:var(--mut); flex:1; min-width:160px; }
+  .ap .btn.on{ background:var(--ok); color:#0b1a10; }
+  #prt{ display:none; }
+  @media print{
+    @page{ size:A4; margin:0; }
+    body > *:not(#prt){ display:none !important; }
+    html,body{ background:#fff !important; }
+    #prt{ display:block; }
+    #prt img{ display:block; width:210mm; height:296mm; object-fit:contain; break-after:page; page-break-after:always; }
+    #prt img:last-child{ break-after:auto; page-break-after:auto; }
+    #prt.gray img{ filter:grayscale(1); }
+  }
 </style>
 </head>
 <body>
@@ -92,12 +109,14 @@
         <button class="btn sm" id="spick">＋ 보낼 파일</button>
         <div class="sp" id="sprog" hidden></div>
       </div>
-      <div class="bar"><span class="dot" id="dot"></span><span class="t" id="stat"></span><span style="flex:1"></span><button class="btn g sm" id="refresh">새로 고침</button></div>
+      <div class="ap"><span class="t" id="apt">자동 출력 — 회사PC에서 「광으로 인쇄」한 것만 이 창에서 바로 복합기로</span><button class="btn g sm" id="apcol">흑백</button><button class="btn g sm" id="apon">자동 출력 꺼짐</button></div>
+      <div class="bar"><span class="dot" id="dot"></span><span class="t" id="stat"></span><span style="flex:1"></span><span class="ver">v1.01</span><button class="btn g sm" id="refresh">새로 고침</button></div>
       <div id="list"></div>
     </div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
+<div id="prt"></div>
 
 <script>
 var GATE='https://kt-gate.roi0925003.workers.dev';
@@ -160,11 +179,14 @@ function render(rows){ var box=$('#list');
   rows.forEach(function(r){ var c=document.createElement('div'); c.className='card';
     var head=document.createElement('div'); head.className='ct';
     head.innerHTML='<b></b><span class="cr"><span class="dt"></span><button class="del" title="지우기">✕</button></span>';
-    head.querySelector('b').textContent=r.title||'자료'; head.querySelector('.dt').textContent=(r.at||'').slice(5,16);
+    var isPr=PR_RE.test(r.title||'');
+    head.querySelector('b').textContent=isPr?(r.title||'').replace(PR_RE,'')||'인쇄':(r.title||'자료'); head.querySelector('.dt').textContent=(r.at||'').slice(5,16);
+    if(isPr){ var ch=document.createElement('span'); ch.className='chip'+(r.id<=prBase()?' done':''); ch.textContent=r.id<=prBase()?'출력함':'출력 대기'; head.querySelector('.cr').insertBefore(ch,head.querySelector('.cr').firstChild); }
     head.querySelector('.del').onclick=function(){ delRow(r.id,r.title); }; c.appendChild(head);
     (r.files||[]).forEach(function(f){ var row=document.createElement('div'); row.className='f';
-      row.innerHTML='<div class="fi">'+icon(f.type,f.name)+'</div><div class="fn"><div class="nm"></div><div class="sz">'+fmtSize(f.size)+'</div></div><div class="fa"><button class="btn sm g open">열기</button><button class="btn sm get">받기</button></div>';
+      row.innerHTML='<div class="fi">'+icon(f.type,f.name)+'</div><div class="fn"><div class="nm"></div><div class="sz">'+fmtSize(f.size)+'</div></div><div class="fa">'+(printable(f)?'<button class="btn sm g prn">인쇄</button>':'')+'<button class="btn sm g open">열기</button><button class="btn sm get">받기</button></div>';
       row.querySelector('.nm').textContent=f.name||'파일';
+      if(printable(f)) row.querySelector('.prn').onclick=function(e){ var b=e.target; b.disabled=true; printFiles([f]).then(function(ok){ b.disabled=false; toast(ok?'인쇄로 보냈어요':'인쇄하지 못했어요'); }); };
       row.querySelector('.get').onclick=function(e){ dl(f,e.target); }; row.querySelector('.open').onclick=function(e){ open1(f,e.target); }; c.appendChild(row); });
     box.appendChild(c); }); }
 
@@ -196,8 +218,65 @@ async function sendFiles(list){ var files=[].slice.call(list).slice(0,20); if(!f
   try{ var r=await fetch(GATE+'/box/'+KEY+'/send',{method:'POST',body:fd}); var j=await r.json(); if(!j.ok) throw 0; prog.hidden=true; toast(files.length+' 보냈어요'); lastSig=''; load(true); }
   catch(e){ prog.hidden=true; toast('보내지 못했어요'); } }
 
+/* v1.01 자동 출력 — 회사PC 「광으로 인쇄」가 제목 앞에 [출력]을 붙여 보낸 것만, 켜 둔 창(엣지 --kiosk-printing)에서 기본 프린터로 바로.
+   켜고 끄기·흑백·어디까지 뽑았는지는 이 브라우저(전용 프로필)에만 남는다 — 저장이 지워지면 꺼진 채로 시작해 옛 자료를 몰아 뽑지 않는다 */
+var PR_RE=/^\s*\[출력\]\s*/, PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/', prBusy=false, prT=0;
+function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k)||''; localStorage.setItem(k,v); }catch(e){ return ''; } }
+function prOn(){ return ls('kt.box.pr')==='1'; }
+function prBase(){ return +ls('kt.box.prb')||0; }
+function prGray(){ return ls('kt.box.prc')!=='c'; }
+function printable(f){ var t=f.type||'', n=(f.name||'').toLowerCase(); return /pdf/.test(t)||/\.pdf$/.test(n)||/^image\/(png|jpe?g|gif|webp|bmp)/.test(t)||/\.(png|jpe?g|gif|webp|bmp)$/.test(n); }
+function isPdf(f,b){ return /pdf/.test(f.type||'')||/\.pdf$/i.test(f.name||'')||/pdf/.test((b&&b.type)||''); }
+function pdfLib(){ if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  return new Promise(function(ok,no){ var s=document.createElement('script'); s.src=PDFJS+'pdf.min.js';
+    s.onload=function(){ window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js'; ok(window.pdfjsLib); }; s.onerror=function(){ no(new Error('pdf')); }; document.head.appendChild(s); }); }
+async function pagesOf(f){
+  var r=await fetch(f.url,{cache:'no-store'}); if(!r.ok) throw new Error('get'); var b=await r.blob();
+  if(!isPdf(f,b)) return [URL.createObjectURL(b)];
+  var lib=await pdfLib(), doc=await lib.getDocument({data:new Uint8Array(await b.arrayBuffer())}).promise, out=[];
+  for(var i=1;i<=doc.numPages&&i<=200;i++){ var pg=await doc.getPage(i), vp=pg.getViewport({scale:200/72});
+    var cv=document.createElement('canvas'); cv.width=Math.ceil(vp.width); cv.height=Math.ceil(vp.height);
+    var cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height);
+    await pg.render({canvasContext:cx,viewport:vp}).promise;
+    var bl=await new Promise(function(ok){ cv.toBlob(ok,'image/jpeg',.92); }); out.push(URL.createObjectURL(bl)); cv.width=cv.height=0; pg.cleanup(); }
+  doc.destroy(); return out; }
+var prGen=0;
+async function printFiles(files){
+  var box=$('#prt'), urls=[], my=++prGen;   /* 앞 일의 뒷정리가 다음 일 그림을 지우지 않게 차례표 */
+  try{ for(var i=0;i<files.length;i++){ if(printable(files[i])) urls=urls.concat(await pagesOf(files[i])); }
+    if(!urls.length) return false;
+    box.className=prGray()?'gray':''; box.innerHTML='';
+    for(var j=0;j<urls.length;j++){ var im=new Image(); im.src=urls[j]; box.appendChild(im); try{ await im.decode(); }catch(e){} }
+    window.print(); return true;
+  }catch(e){ return false; }
+  finally{ setTimeout(function(){ if(my===prGen) box.innerHTML=''; urls.forEach(function(u){ URL.revokeObjectURL(u); }); },3000); } }
+function prHours(){ var h=new Date().getHours(); return h>=7&&h<21; }
+async function prTick(){ if(prBusy||!KEY||!prOn()||!prHours()) return; prBusy=true;
+  try{ var r=await fetch(GATE+'/box/'+KEY+'/list',{cache:'no-store'}); var j=await r.json(); if(!j.ok) throw 0;
+    var base=prBase(), todo=j.rows.filter(function(x){ return x.id>base&&PR_RE.test(x.title||''); }).sort(function(a,b){ return a.id-b.id; });
+    for(var i=0;i<todo.length;i++){ var x=todo[i], ok=await printFiles(x.files||[]);
+      ls('kt.box.prb',String(x.id));   /* 못 뽑은 것도 넘긴다 — 같은 파일로 계속 다시 시도하지 않게 */
+      toast(ok?'출력 보냄 — 복합기에서 태그':'출력하지 못한 파일이 있어요 (PDF·그림만)'); }
+    if(todo.length){ lastSig=''; if($('#veil').classList.contains('on')) load(true); }
+    prShow(''); }
+  catch(e){ prShow('연결 대기 중…'); }
+  prBusy=false; }
+function prShow(msg){ var on=prOn();
+  $('#apon').textContent=on?'자동 출력 켜짐':'자동 출력 꺼짐'; $('#apon').classList.toggle('on',on);
+  $('#apcol').textContent=prGray()?'흑백':'컬러';
+  $('#apt').textContent=msg||(on?(prHours()?'켜짐 — 이 창을 닫지 말고 띄워 두세요 (7~21시)':'쉬는 시간 — 7시에 다시 확인합니다'):'자동 출력 — 회사PC에서 「광으로 인쇄」한 것만 이 창에서 바로 복합기로'); }
+$('#apon').onclick=async function(){
+  if(prOn()){ ls('kt.box.pr','0'); prShow(''); return; }
+  try{ var r=await fetch(GATE+'/box/'+KEY+'/list',{cache:'no-store'}); var j=await r.json(); if(!j.ok) throw 0;
+    var mx=j.rows.reduce(function(a,x){ return Math.max(a,x.id); },0); ls('kt.box.prb',String(mx)); }   /* 켜는 순간까지 들어온 것은 뽑지 않는다 */
+  catch(e){ toast('연결되지 않아 켜지 못했어요'); return; }
+  ls('kt.box.pr','1'); prShow(''); toast('켰어요 — 이제부터 들어오는 인쇄만 뽑습니다'); lastSig=''; load(true); };
+$('#apcol').onclick=function(){ ls('kt.box.prc',prGray()?'c':'g'); prShow(''); };
+setInterval(prTick,20000);
+
 (function(){ var k=keyFrom(location.hash); if(k){ KEY=k; localStorage.setItem('kt.box',k); try{ history.replaceState(null,'',location.pathname); }catch(e){} } else { KEY=localStorage.getItem('kt.box')||''; } })();
 timer=setInterval(function(){ if(KEY&&!document.hidden&&$('#veil').classList.contains('on')) load(false); },6000);
+prShow(''); setTimeout(prTick,3000);
 </script>
 </body>
 </html>
