@@ -125,7 +125,7 @@
         <div class="sw" id="apon" role="switch" aria-checked="false" tabindex="0"><span class="tg"></span><div><div class="lb" id="aplb">자동 출력 꺼짐</div><div class="st" id="apt"></div></div></div>
         <div class="seg" role="radiogroup" aria-label="색"><button id="apg" role="radio">흑백</button><button id="apc" role="radio">컬러</button></div>
       </div>
-      <div class="bar"><span class="dot" id="dot"></span><span class="t" id="stat"></span><span style="flex:1"></span><span class="ver">v1.02</span><button class="btn g sm" id="refresh">새로 고침</button></div>
+      <div class="bar"><span class="dot" id="dot"></span><span class="t" id="stat"></span><span style="flex:1"></span><span class="ver">v1.03</span><button class="btn g sm" id="refresh">새로 고침</button></div>
       <div id="list"></div>
     </div>
   </div>
@@ -237,8 +237,9 @@ async function sendFiles(list){ var files=[].slice.call(list).slice(0,20); if(!f
 
 /* v1.01 자동 출력 — 회사PC 「광으로 인쇄」가 제목 앞에 [출력]을 붙여 보낸 것만, 켜 둔 창(엣지 --kiosk-printing)에서 기본 프린터로 바로.
    켜고 끄기·흑백·어디까지 뽑았는지는 이 브라우저(전용 프로필)에만 남는다 — 저장이 지워지면 꺼진 채로 시작해 옛 자료를 몰아 뽑지 않는다
+   v1.03 창이 안 보일 때(최소화)는 인쇄를 부르지 않고 기다렸다가 보이는 순간 뽑기 · 인쇄 칸은 3초 타이머 대신 실제 인쇄가 끝난 신호(afterprint) 뒤에만 비움 — 미뤄진 인쇄가 빈 종이로 나오던 것
    v1.02 스위치·흑백|컬러 고르기 · 줄 표시 넷(출력 중·출력함·출력 실패+다시·켜기 전에 옴) · 마지막 확인 시각·오늘 보낸 건수 · 켤 때 최근 10분 [출력]은 같이 뽑기 */
-var PR_RE=/^\s*\[출력\]\s*/, PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/', prBusy=false, prNow=0, prLast=0, prErr='';
+var prWait=0, PR_RE=/^\s*\[출력\]\s*/, PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/', prBusy=false, prNow=0, prLast=0, prErr='';
 function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k)||''; localStorage.setItem(k,v); }catch(e){ return ''; } }
 function prOn(){ return ls('kt.box.pr')==='1'; }
 function prBase(){ return +ls('kt.box.prb')||0; }
@@ -280,9 +281,10 @@ async function printFiles(files){
     if(!urls.length) return { ok:false, why:'PDF·그림이 아님' };
     box.className=prGray()?'gray':''; box.innerHTML='';
     for(var j=0;j<urls.length;j++){ var im=new Image(); im.src=urls[j]; box.appendChild(im); try{ await im.decode(); }catch(e){} }
+    var done=function(){ window.removeEventListener('afterprint',done); if(my===prGen) box.innerHTML=''; urls.forEach(function(u){ URL.revokeObjectURL(u); }); };
+    window.addEventListener('afterprint',done);   /* 인쇄가 실제로 끝난 뒤에만 비운다 — 다음 일이 오면 그 일이 칸을 새로 채움 */
     window.print(); return { ok:true, n:urls.length };
-  }catch(e){ return { ok:false, why:(e&&e.message)||'까닭 모름' }; }
-  finally{ setTimeout(function(){ if(my===prGen) box.innerHTML=''; urls.forEach(function(u){ URL.revokeObjectURL(u); }); },3000); } }
+  }catch(e){ if(my===prGen) box.innerHTML=''; urls.forEach(function(u){ URL.revokeObjectURL(u); }); return { ok:false, why:(e&&e.message)||'까닭 모름' }; } }
 function redraw(){ if($('#veil').classList.contains('on')&&lastRows.length) render(lastRows); }
 async function printRow(r,files){   /* 줄 하나 뽑기 — 자동·「인쇄」 단추·「다시」 모두 여기로 */
   if(r){ prNow=r.id; redraw(); }
@@ -295,6 +297,8 @@ async function prTick(){ if(prBusy||!KEY||!prOn()||!prHours()) return; prBusy=tr
   try{ var r=await fetch(GATE+'/box/'+KEY+'/list',{cache:'no-store'}); var j=await r.json(); if(!j.ok) throw 0;
     prLast=Date.now(); prErr='';
     var base=prBase(), todo=j.rows.filter(function(x){ return x.id>base&&PR_RE.test(x.title||''); }).sort(function(a,b){ return a.id-b.id; });
+    prWait=document.hidden?todo.length:0;
+    if(document.hidden) todo=[];   /* 최소화 등 안 보이는 창에서는 브라우저가 인쇄를 미룬다 — 보일 때까지 기다림(visibilitychange) */
     if(todo.length&&!$('#veil').classList.contains('on')) lastRows=j.rows;
     for(var i=0;i<todo.length;i++){ ls('kt.box.prb',String(todo[i].id));   /* 먼저 넘겨 둔다 — 실패해도 같은 파일로 계속 다시 시도하지 않게(빨간 「다시」로) */
       await printRow(todo[i]); }
@@ -310,6 +314,7 @@ function prShow(){ var on=prOn(), sw=$('#apon'), st=$('#apt');
   var s=prSt(), n=Object.keys(s).filter(function(k){ return s[k].d===today()&&s[k].s==='done'; }).length;
   if(!prHours()){ st.textContent='쉬는 시간(21~7시) · 아침 7시에 다시 확인 · 오늘 '+n+'건 보냄'; return; }
   if(prErr){ st.textContent='⚠ '+prErr+'… · 오늘 '+n+'건 보냄'; return; }
+  if(prWait){ st.textContent='⏸ 창이 최소화돼 있어 '+prWait+'건 기다리는 중 — 창을 열면 바로 출력'; return; }
   st.innerHTML=''; var b=document.createElement('b'); b.textContent='● '; st.appendChild(b);
   st.appendChild(document.createTextNode((prLast?hm(new Date(prLast))+':'+('0'+new Date(prLast).getSeconds()).slice(-2)+' 확인':'확인 준비 중')+' · 오늘 '+n+'건 보냄')); }
 async function prToggle(){
@@ -325,6 +330,7 @@ $('#apon').onkeydown=function(e){ if(e.key===' '||e.key==='Enter'){ e.preventDef
 $('#apg').onclick=function(){ ls('kt.box.prc','g'); prShow(); };
 $('#apc').onclick=function(){ ls('kt.box.prc','c'); prShow(); };
 setInterval(prTick,20000);
+document.addEventListener('visibilitychange',function(){ if(!document.hidden&&prOn()) setTimeout(prTick,600); });
 setInterval(function(){ if(prOn()&&!document.hidden) prShow(); },5000);
 
 (function(){ var k=keyFrom(location.hash); if(k){ KEY=k; localStorage.setItem('kt.box',k); try{ history.replaceState(null,'',location.pathname); }catch(e){} } else { KEY=localStorage.getItem('kt.box')||''; } })();
