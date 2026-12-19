@@ -1536,7 +1536,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v2.29</span></h1>
+    <h1><b>집사</b><span class="ver">v2.30</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -4397,15 +4397,16 @@
   function pcsDraw(v) {
     var el = $('sp_pcs'); if (!el) return; if (!v) { el.innerHTML = ''; return; }
     var r = function (x) { return x == null ? '-' : Math.round(Number(x)); };
-    el.innerHTML = '<div class="pcs' + (v.down ? ' dn' : '') + '" title="마지막 보고 ' + esc(new Date(v.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })) + (v.jobs != null ? ' · 도는 일 ' + v.jobs : '') + '">미니PC CPU ' + r(v.cpu) + '% · RAM ' + r(v.ram) + '% · C: ' + r(v.cfree) + 'GB' + (v.down ? ' · 응답 없음' : '') + '</div>';
+    el.innerHTML = '<div class="pcs' + (v.down ? ' dn' : '') + '" title="마지막 보고 ' + esc(new Date(v.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })) + (v.jobs != null ? ' · 도는 일 ' + v.jobs : '') + '">미니PC CPU ' + r(v.cpu) + '% · RAM ' + r(v.ram) + '% · C: ' + r(v.cfree) + 'GB' + (v.down ? ' · 응답 없음' : '') + '</div>'; todayRe();
   }
+  function todayRe() { var m = $('mToday'); if (m && !m.hidden && typeof todayDraw === 'function') { m.dataset.sig = ''; todayDraw(); } }   /* v2.30 드라이브·상태판이 바뀌면 오늘 탭도 다시 */
   function drvLoad() { if (!key) return; api('gdrv/st').then(function (j) { DRV.gl = j && j.linked ? (j.bad ? 'bad' : 'ok') : 'no'; drvDraw(); }).catch(function () {}); return api('drv?n=10').then(function (j) { DRV.items = j.items || []; if (j.home) DRV.home = j.home; drvDraw(); }).catch(function () {}); }   /* v2.29 드라이브 정리 연결 상태(문지기 v3.75 gdrv/st) */
   function drvDraw() {
     var el = $('sp_drv'); if (!el) return;
     el.innerHTML = '<div class="box drv"><h4>📁 드라이브<a href="#" data-drvall>' + (window.JibsaApp && window.JibsaApp.drive ? '전체 순위 ›' : '↻') + '</a></h4><div class="dl"><a class="home" href="' + esc(DRV.home) + '" target="_blank" rel="noopener"><i>🗂</i><span>드라이브 열기</span></a>'
       + DRV.items.map(function (o) { return '<a href="' + esc(o.url) + '" target="_blank" rel="noopener" data-drv="' + esc(o.id) + '" data-k="' + esc(o.kind) + '" data-n="' + esc(o.name) + '" title="' + esc(o.name) + (o.month ? ' · 이번 달 ' + o.month + '회' : '') + '"><i>' + (DRVI[o.kind] || '📄') + '</i><span>' + esc(o.name) + '</span>' + (o.month ? '<small>' + o.month + '</small>' : '') + '</a>'; }).join('')
       + (DRV.items.length ? '' : '<span style="color:var(--dim);font-size:12.5px">아직 순위가 없어요</span>')
-      + (DRV.gl === 'no' || DRV.gl === 'bad' ? '<a href="' + esc(GATE + '/mini/gdrv/auth?k=' + encodeURIComponent(key)) + '" target="_blank" rel="noopener" style="color:var(--acc,#4dabf7)"><i>🔗</i><span>' + (DRV.gl === 'bad' ? '드라이브 정리 다시 연결' : '드라이브 정리 연결하기') + '</span></a>' : '') + '</div></div>';
+      + (DRV.gl === 'no' || DRV.gl === 'bad' ? '<a href="' + esc(GATE + '/mini/gdrv/auth?k=' + encodeURIComponent(key)) + '" target="_blank" rel="noopener" style="color:var(--acc,#4dabf7)"><i>🔗</i><span>' + (DRV.gl === 'bad' ? '드라이브 정리 다시 연결' : '드라이브 정리 연결하기') + '</span></a>' : '') + '</div></div>'; todayRe();
   }
   function drvHit(id, name, kind, src) { if (!key || !id) return; try { fetch(GATE + '/mini/drv/open', { method: 'POST', keepalive: true, headers: { 'X-Mini-Key': key, 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id, name: name || '', kind: kind || '', src: src }) }).then(function () { setTimeout(drvLoad, 800); }).catch(function () {}); } catch (_) {} }
   /* 드라이브 주소 → id·종류 */
@@ -4597,8 +4598,9 @@
   window.addEventListener('popstate', function () { if (isMob() && TAB !== HOME && !vOn) tabSet(HOME); });   /* 휴대폰 뒤로 가기 = 첫 화면(오늘)으로 */
   if (isMob() && !/(?:^|[#&])(go|d)=/.test(location.hash || '')) setTimeout(function () { if (TAB === 'chat') tabSet(HOME); }, 0);   /* v1.68 휴대폰 첫 화면은 「오늘」(사용자) */
   function todayDraw() {
-    var P = portParts(), ord = ['clock', 'wx', 'q', 'iv', 'use', 'sk'];   /* v1.46 클립은 메모 탭으로 */
-    try { var o = JSON.parse(localStorage.getItem('mini.wgo') || '[]'); if (o.length) ord = o.filter(function (k) { return ord.indexOf(k) >= 0; }).concat(ord.filter(function (k) { return o.indexOf(k) < 0; })); } catch (_) {}
+    var P = portParts(), ord = ['clock', 'drv', 'pcs', 'wx', 'q', 'iv', 'use', 'sk'];   /* v1.46 클립은 메모 탭으로 · v2.30 드라이브·미니PC 상태판도 오늘 탭에(시계 바로 아래) */
+    try { var o = JSON.parse(localStorage.getItem('mini.wgo') || '[]'); if (o.length) { var r = o.filter(function (k) { return ord.indexOf(k) >= 0; }); ord.forEach(function (k, i) { if (r.indexOf(k) >= 0) return; var pv = i ? r.indexOf(ord[i - 1]) : -1; r.splice(pv + 1, 0, k); }); ord = r; } } catch (_) {}   /* v2.30 새로 생긴 칸은 맨 아래가 아니라 원래 앞 칸 바로 뒤에 */
+    P.drv = ($('sp_drv') && $('sp_drv').innerHTML) || ''; P.pcs = ($('sp_pcs') && $('sp_pcs').innerHTML) || '';
     var clock = '<div class="box clk"><div class="ct" id="mClkT">--:--</div><div class="cdt" id="mClkD"></div><div class="cnx" id="mClkN">⏰ 다음 알림 없음</div></div>';
     var h = ord.map(function (k) { return k === 'clock' ? clock : (P[k] || ''); }).join('');
     var m = $('mToday'); if (m.dataset.sig === h) return; m.dataset.sig = h; m.innerHTML = h;
