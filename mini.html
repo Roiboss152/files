@@ -1546,7 +1546,7 @@
   .dtcv path.fl{stroke:#eaf6ff;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:.06 .94;animation:dtFlow 2.2s linear infinite;filter:drop-shadow(0 0 3px #8fd0ff) drop-shadow(0 0 7px #4dabf7)}
   .dtcv path.fl.hv{animation-duration:1.1s}
   @keyframes dtFlow{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-  .dtn{position:absolute;left:0;top:0;box-sizing:border-box;width:206px;height:40px;margin-top:-20px;display:flex;align-items:center;gap:9px;padding:0 12px;border-radius:12px;background:rgba(18,25,36,.92);border:1px solid rgba(120,160,220,.32);font-size:13px;cursor:pointer;user-select:none;transition:transform .55s cubic-bezier(.16,1,.3,1),opacity .4s,border-color .2s,box-shadow .2s}
+  .dtn{position:absolute;left:0;top:0;box-sizing:border-box;width:206px;height:40px;margin-top:-20px;display:flex;align-items:center;gap:9px;padding:0 12px;border-radius:12px;background:rgba(18,25,36,.92);border:1px solid rgba(120,160,220,.32);font-size:13px;cursor:pointer;user-select:none;transition:transform .4s cubic-bezier(.16,1,.3,1),opacity .3s,border-color .2s,box-shadow .2s}
   .dtn:hover{border-color:#4dabf7;box-shadow:0 0 18px rgba(77,171,247,.45)}
   .dtn.rt{background:#122540;border-color:#4dabf7;box-shadow:0 0 22px rgba(77,171,247,.35)}
   .dtn.hot{border-color:#ffa94d;box-shadow:0 0 14px rgba(255,169,77,.32)}
@@ -1560,7 +1560,7 @@
   .dtov .dtfr button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:0;color:#e8eef6;padding:7px 10px;font:inherit;font-size:13px;cursor:pointer}
   .dtov .dtfr button:hover,.dtov .dtfr button.on{background:rgba(77,171,247,.16)}
   .dtov .dtfr small{display:block;color:#8b98a9;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dtov .dtfr .e{padding:9px 10px;color:#8b98a9;font-size:12.5px}
-  .dtm{position:absolute;left:0;top:0;height:26px;margin-top:-13px;min-width:38px;padding:0 10px;display:flex;align-items:center;justify-content:center;border-radius:13px;background:rgba(77,171,247,.12);border:1px dashed rgba(77,171,247,.6);color:#9fd3ff;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer;user-select:none;transition:transform .55s cubic-bezier(.16,1,.3,1),opacity .4s;animation:dtPulse 2.4s ease-in-out infinite}
+  .dtm{position:absolute;left:0;top:0;height:26px;margin-top:-13px;min-width:38px;padding:0 10px;display:flex;align-items:center;justify-content:center;border-radius:13px;background:rgba(77,171,247,.12);border:1px dashed rgba(77,171,247,.6);color:#9fd3ff;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer;user-select:none;transition:transform .4s cubic-bezier(.16,1,.3,1),opacity .3s;animation:dtPulse 2.4s ease-in-out infinite}
   .dtm:hover{background:rgba(77,171,247,.28)}.dtm.ld{animation:dtSpin 1s linear infinite;border-style:solid}
   @keyframes dtPulse{50%{box-shadow:0 0 14px rgba(77,171,247,.45)}}
   @keyframes dtSpin{50%{opacity:.45}}
@@ -1575,7 +1575,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v2.32</span></h1>
+    <h1><b>집사</b><span class="ver">v2.33</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -4459,10 +4459,10 @@
       var n = e.target.closest('.dtn'); if (n && !DT.moved) { var o = DT.N[n.dataset.i]; if (!o) return; if (o.i === 'root') window.open(DRV.home, '_blank', 'noopener'); else { window.open('https://drive.google.com/drive/folders/' + o.i, '_blank', 'noopener'); drvHit(o.i, o.n, 'folder', window.JibsaApp ? 'app' : 'pc'); } }
     });
     el.addEventListener('mouseover', function (e) {
-      var m = e.target.closest('.dtm'); clearTimeout(DT.dw); if (m) { var mi = m.dataset.i, mk = m.dataset.k; DT.dw = setTimeout(function () { dtMore(mi, mk); }, 280); return; }   /* 지나가다 스친 「…」까지 다 펼쳐지지 않게 잠깐 머물면 펼침 */
+      var m = e.target.closest('.dtm'); if (m) { if (Date.now() - (DT.mv || 0) < 80) dtMore(m.dataset.i, m.dataset.k); return; }   /* v2.33 바로 펼침 — 다만 마우스를 실제로 움직였을 때만(펼친 뒤 밀려 온 「…」가 커서 밑에 들어와 연달아 펼쳐지지 않게) */
       var n = e.target.closest('.dtn'); var id = n ? n.dataset.i : ''; if (id !== DT.hv) { DT.hv = id; dtEdges(); }
     });
-    el.addEventListener('mouseout', function (e) { if (e.target.closest && e.target.closest('.dtm')) clearTimeout(DT.dw); });
+    el.addEventListener('mousemove', function () { DT.mv = Date.now(); }, { passive: true });
     vp.addEventListener('pointerdown', function (e) { if (e.target.closest('.dtn,.dtm,.dtz')) { DT.moved = false; return; } drag = { x: e.clientX, y: e.clientY, tx: DT.tx, ty: DT.ty }; DT.moved = false; vp.classList.add('drag'); vp.setPointerCapture(e.pointerId); });
     vp.addEventListener('pointermove', function (e) { if (!drag) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) DT.moved = true; DT.tx = drag.tx + dx; DT.ty = drag.ty + dy; dtCam(); });
     var up = function () { if (!drag) return; drag = null; vp.classList.remove('drag'); setTimeout(function () { DT.moved = false; }, 0); };
@@ -4484,7 +4484,7 @@
     dtLoad('root', 2).then(function () { dtInit(); dtDraw(); setTimeout(dtFit, 80); });
   }
   /* 처음 모양: 내 드라이브 + 맨 위 폴더들, 자주 여는 폴더가 든 갈래만 그 폴더까지 열어 둔다 — 나머지는 「…」 */
-  function dtInit() { DT.open = { root: 1 }; DT.all = { root: 1 }; Object.keys(DT.hot).forEach(function (h) { var o = DT.N[h], g = 0; while (o && o.p && o.p !== 'root' && g++ < 30) { DT.open[o.p] = 1; o = DT.N[o.p]; } }); }
+  function dtInit() { DT.open = { root: 1 }; DT.all = Object.keys(DT.hot).length ? {} : { root: 1 }; DT.hp = {}; DT.sp = {}; Object.keys(DT.hot).forEach(function (h) { var o = DT.N[h], g = 0; if (o) DT.hp[h] = 1; while (o && o.p && g++ < 30) { DT.open[o.p] = 1; if (o.p !== 'root') DT.hp[o.p] = 1; o = DT.N[o.p]; } }); }   /* v2.33 자주 여는 폴더까지 가는 길만 펼치고, 같은 층의 나머지는 「…」 */
   function dtKey(e) { if (e.key === 'Escape') dtClose(); }
   /* v2.32 폴더 찾기 — 이름 일부로 찾고, 고르면 그 폴더까지 가지가 열리며 길에 초록 빛이 흐른다 */
   function dtFind(q) {
@@ -4505,7 +4505,7 @@
       if (!DT.N.root) DT.N.root = j.root;
       (j.nodes || []).forEach(function (o) { if (!DT.N[o.i]) DT.N[o.i] = o; var k = DT.kids[o.p] || (DT.kids[o.p] = []); if (k.indexOf(o.i) < 0) k.push(o.i); });
       var ch = j.chain || [];
-      ch.forEach(function (c, i) { if (i === ch.length - 1) return; DT.got[c] = 1; DT.open[c] = 1; var kk = DT.kids[c] || []; if (kk.indexOf(ch[i + 1]) >= DT_MAX) DT.all[c] = 1; });
+      DT.sp = {}; ch.forEach(function (c, i) { if (i) DT.sp[c] = 1; if (i === ch.length - 1) return; DT.got[c] = 1; DT.open[c] = 1; DT.all[c] = 0; });
       DT.sel = id; dtDraw();
       var cv = $('dtCv'); Array.prototype.forEach.call(cv.querySelectorAll('.dtn.sel'), function (el) { el.classList.remove('sel'); });
       var el = cv.querySelector('.dtn[data-i="' + id + '"]'); if (el) { el.classList.add('sel'); }
@@ -4519,6 +4519,7 @@
       var R = j.root; if (!DT.N[R.i]) DT.N[R.i] = R; else { DT.N[R.i].sf = R.sf; DT.N[R.i].fc = R.fc; DT.N[R.i].b = R.b; }
       DT.got[pid] = 1;
       (j.nodes || []).forEach(function (o) { DT.N[o.i] = o; var k = DT.kids[o.p] || (DT.kids[o.p] = []); if (k.indexOf(o.i) < 0) k.push(o.i); if (o.l < d) DT.got[o.i] = 1; });
+      if (j.hot) { DT.hot = {}; j.hot.forEach(function (h) { DT.hot[h] = 1; }); (j.mem || []).forEach(function (m) { DT.got[m] = 1; }); }   /* v2.33 열기 통계로 고른 자주 여는 폴더 */
       var m = j.map, st = $('dtSt'); DT.mapRun = !!(m && m.st === 'run');
       if (st) st.textContent = m && m.st === 'run' ? '지도 만드는 중 — 지금까지 폴더 ' + Number(m.folders || 0).toLocaleString('ko-KR') + '개 · 파일 ' + Number(m.files || 0).toLocaleString('ko-KR') + '개 훑음. 아직 안 보이는 폴더가 있을 수 있어요' : m && m.st === 'done' ? '폴더 ' + Number(m.folders || 0).toLocaleString('ko-KR') + '개 · 파일 ' + Number(m.files || 0).toLocaleString('ko-KR') + '개 · 금고 폴더는 지도에 없어요' : '드라이브 연결 뒤 지도를 만들어요';
     }).catch(function () { var st = $('dtSt'); if (st) st.textContent = '지도를 못 불러왔어요 — 잠시 뒤 다시'; });
@@ -4533,19 +4534,30 @@
     var m = DT.el.querySelector('.dtm[data-i="' + id + '"]'); if (m) m.classList.add('ld');
     dtLoad(id, 2).then(function () { DT && (DT.busy = ''); go(); });
   }
+  /* v2.33 화면에 보이는 「…」의 하위 폴더를 뒤에서 미리 받아 둔다 — 마우스를 대자마자 펼쳐지게(한 번에 셋까지) */
+  function dtPre() {
+    if (!DT) return; DT.pq = DT.pq || {}; DT.pn = DT.pn || 0;
+    (DT.chips || []).forEach(function (c) {
+      if (DT.pn >= 3 || c.k !== 'more' || DT.got[c.i] || DT.pq[c.i]) return;
+      DT.pq[c.i] = 1; DT.pn++;
+      dtLoad(c.i, 2).then(function () { if (!DT) return; DT.pn--; dtPre(); });
+    });
+  }
   var DT_W = 250, DT_H = 48, DT_MAX = 10;
   function dtDraw() {
     if (!DT) return;
     var P = {}, chips = [], y = 0, maxX = 0;
     var vis = function (id, dep) {
       var o = DT.N[id]; if (!o) return 0;
-      var kids = DT.open[id] ? (DT.kids[id] || []) : [], show = kids, extra = 0;
-      if (kids.length > DT_MAX && !DT.all[id]) { show = kids.slice(0, DT_MAX); extra = kids.length - DT_MAX; }
+      var kids = DT.open[id] ? (DT.kids[id] || []) : [], show = kids, extra = 0, fold = 0;
+      var pick = DT.all[id] ? [] : kids.filter(function (c) { return (DT.hp && DT.hp[c]) || (DT.sp && DT.sp[c]); });
+      if (pick.length) { show = pick; extra = kids.length - pick.length; fold = 1; }
+      else if (kids.length > DT_MAX && !DT.all[id]) { show = kids.slice(0, DT_MAX); extra = kids.length - DT_MAX; }
       var x = dep * DT_W; maxX = Math.max(maxX, x);
       if (!show.length) { P[id] = { x: x, y: y }; y += DT_H; }
       else {
         var ys = show.map(function (c) { vis(c, dep + 1); return P[c].y; });
-        if (extra) { chips.push({ i: id, k: 'all', x: (dep + 1) * DT_W, y: y, t: '+' + extra + '개 더', p: id }); y += DT_H * 0.8; }
+        if (extra) { chips.push({ i: id, k: 'all', x: (dep + 1) * DT_W, y: y, t: fold ? '…' : '+' + extra + '개 더', p: id, f: fold, n: extra }); y += DT_H * 0.8; }
         P[id] = { x: x, y: (ys[0] + ys[ys.length - 1]) / 2 };
       }
       if ((!DT.open[id] || !(DT.kids[id] || []).length) && (o.sf || 0) > 0) chips.push({ i: id, k: 'more', x: x + 214, y: P[id].y, t: '…', p: id, sub: o.sf });
@@ -4571,12 +4583,13 @@
       var el = cv.querySelector('.dtm[data-i="' + c.i + '"][data-k="' + c.k + '"]');
       if (!el) { el = document.createElement('div'); el.className = 'dtm'; el.dataset.i = c.i; el.dataset.k = c.k; el.style.opacity = '0'; el.style.transform = 'translate(' + c.x + 'px,' + c.y + 'px)'; cv.appendChild(el); }
       el.classList.remove('ld'); el.textContent = c.t;
-      el.title = c.k === 'all' ? '마우스를 대면 나머지 폴더가 펼쳐져요' : '하위 폴더 ' + (c.sub || '') + '개 — 마우스를 대면 펼쳐져요';
+      el.title = c.k === 'all' ? (c.f ? '잘 안 여는 폴더 ' + c.n + '개' : '나머지 폴더') + ' — 마우스를 대면 펼쳐져요' : '하위 폴더 ' + (c.sub || '') + '개 — 마우스를 대면 펼쳐져요';
       ck[c.i + '|' + c.k] = 1;
       (function (el, c) { requestAnimationFrame(function () { el.style.opacity = '1'; el.style.transform = 'translate(' + c.x + 'px,' + c.y + 'px)'; }); })(el, c);
     });
     Array.prototype.forEach.call(cv.querySelectorAll('.dtm'), function (el) { if (!ck[el.dataset.i + '|' + el.dataset.k]) { el.style.opacity = '0'; el.style.pointerEvents = 'none'; setTimeout(function () { el.remove(); }, 400); } });
     DT.pos = P; DT.chips = chips; DT.size = { w: maxX + DT_W + 80, h: y };
+    dtPre();
     dtEdges(true);
   }
   function dtEdges(all) {
@@ -4594,7 +4607,7 @@
       seen[k] = 1;
       h += '<path pathLength="1" class="' + cls.trim() + '" d="M' + x1 + ' ' + y1 + ' C' + mx + ' ' + y1 + ' ' + mx + ' ' + y2 + ' ' + x2 + ' ' + y2 + '"/>';
     });
-    (DT.chips || []).forEach(function (c) { var a = P[c.p]; if (!a || c.k !== 'more') return; h += '<path pathLength="1" d="M' + (a.x + 206) + ' ' + a.y + ' L' + c.x + ' ' + c.y + '" style="stroke-dasharray:.08 .06"/>'; });
+    (DT.chips || []).forEach(function (c) { var a = P[c.p]; if (!a) return; if (c.k === 'more') h += '<path pathLength="1" d="M' + (a.x + 206) + ' ' + a.y + ' L' + c.x + ' ' + c.y + '" style="stroke-dasharray:.08 .06"/>'; else if (c.f) { var x1 = a.x + 206, mx = (x1 + c.x) / 2; h += '<path pathLength="1" d="M' + x1 + ' ' + a.y + ' C' + mx + ' ' + a.y + ' ' + mx + ' ' + c.y + ' ' + c.x + ' ' + c.y + '" style="stroke-dasharray:.03 .03"/>'; } });
     sv.innerHTML = h; DT.edges = seen;
   }
   function dtCam(now) { var cv = $('dtCv'); if (!cv) return; cv.classList.toggle('now', !!now); cv.style.transform = 'translate(' + DT.tx + 'px,' + DT.ty + 'px) scale(' + DT.z + ')'; }
