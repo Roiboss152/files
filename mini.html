@@ -1569,13 +1569,28 @@
   .dtov .dtlg{position:absolute;z-index:3;left:14px;bottom:12px;font-size:11.5px;color:#8b98a9;display:flex;gap:12px;flex-wrap:wrap;pointer-events:none;background:rgba(7,10,16,.86);padding:5px 10px;border-radius:9px;max-width:calc(100% - 90px)}
   .dtov .dtlg span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid #4dabf7}
   .dtov .dtlg .h:before{border-color:#ffa94d}.dtov .dtlg .m:before{border:1px dashed #4dabf7;border-radius:6px}
+  /* v2.34 집사 앱 안 드라이브 보기 */
+  .dlv{position:fixed;inset:0;z-index:10050;display:flex;flex-direction:column;background:var(--bg,#020204);color:var(--tx,#e8eef6);animation:dlIn .18s ease-out}
+  @keyframes dlIn{from{opacity:0;transform:translateY(12px)}}
+  .dlv .dlh{display:flex;align-items:center;gap:6px;padding:10px 10px 8px;border-bottom:1px solid var(--line,rgba(255,255,255,.08))}
+  .dlv .dlh button,.dlv .dlh a{background:none;border:0;color:inherit;font:inherit;font-size:15px;padding:8px 10px;border-radius:9px;cursor:pointer;text-decoration:none;white-space:nowrap}
+  .dlv .dlh b{flex:1;min-width:0;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dlv .dlp{display:flex;gap:2px;overflow-x:auto;padding:6px 12px;font-size:12.5px;color:var(--mut,#8b93a1);white-space:nowrap;scrollbar-width:none}
+  .dlv .dlp a{color:inherit;text-decoration:none;padding:2px 4px;border-radius:6px}.dlv .dlp a:last-child{color:var(--acc,#4facfe);font-weight:600}
+  .dlv .dll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 0 24px}
+  .dlv .dll a{display:flex;align-items:center;gap:12px;padding:11px 16px;color:inherit;text-decoration:none;border-bottom:1px solid var(--line,rgba(255,255,255,.05))}
+  .dlv .dll a:active{background:rgba(79,172,254,.12)}
+  .dlv .dll i{font-style:normal;font-size:20px;width:26px;text-align:center;flex:none}
+  .dlv .dll span{flex:1;min-width:0;display:flex;flex-direction:column}.dlv .dll span b{font-weight:500;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dlv .dll small{color:var(--mut,#8b93a1);font-size:11.5px;margin-top:2px}
+  .dlv .dle{padding:28px 18px;text-align:center;color:var(--mut,#8b93a1);font-size:13.5px;line-height:1.6}
 </style>
 </head>
 <body>
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v2.33</span></h1>
+    <h1><b>집사</b><span class="ver">v2.34</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -4441,6 +4456,56 @@
   window.addEventListener('focus', function () { if (DRV.gl === 'no' || DRV.gl === 'bad') drvLoad(); });   /* v2.31 허락 창을 닫고 돌아오면 연결 줄을 바로 다시 확인 */
   /* v2.32 사용자 2026-12-19 「드라이브 지도 — 폴더 트리만, 클릭해서 이동, 단계가 많으면 …, 마우스를 대면 펼침, 애니메이션」 — 문지기 v3.77 /mini/drv/tree */
   var DT = null;
+  /* v2.34 집사 앱 안 드라이브 보기 — 드라이브 앱은 열 때마다 「계정 선택」이 떠서, 앱에서는 폴더를 지도 자료로 바로 보여 주고 파일은 문지기 서명 주소로 연다 */
+  var DL = null;
+  function dlIco(m) { return !m ? '📄' : /image\//.test(m) ? '🖼' : /video\//.test(m) ? '🎬' : /audio\//.test(m) ? '🎵' : /pdf/.test(m) ? '📕' : /document|word/.test(m) ? '📝' : /sheet|excel|csv/.test(m) ? '📊' : /presentation|powerpoint/.test(m) ? '📽' : /zip|rar|7z|compressed/.test(m) ? '🗜' : '📄'; }
+  function dlSize(b) { b = +b || 0; return !b ? '' : b < 1048576 ? Math.max(1, Math.round(b / 1024)) + 'KB' : b < 1073741824 ? (b / 1048576).toFixed(b < 104857600 ? 1 : 0) + 'MB' : (b / 1073741824).toFixed(1) + 'GB'; }
+  function dlOpen(p, name) {
+    if (!DL) {
+      var el = document.createElement('div'); el.className = 'dlv';
+      el.innerHTML = '<div class="dlh"><button type="button" data-dl="up" aria-label="뒤로">←</button><b id="dlT">드라이브</b><a id="dlW" href="#" target="_blank" rel="noopener" title="드라이브 앱에서 열기(계정 선택이 뜰 수 있어요)">↗</a><button type="button" data-dl="x">✕</button></div><div class="dlp" id="dlP"></div><div class="dll" id="dlL"></div>';
+      document.body.appendChild(el); DL = { el: el, st: [] };
+      el.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-dl]'); if (b) { e.preventDefault(); if (b.dataset.dl === 'x') dlClose(); else if (b.dataset.dl === 'up') history.back(); else dlGo(b.dataset.dl, b.dataset.n); return; }
+        var f = e.target.closest('a[data-fi]'); if (f) drvHit(f.dataset.fi, f.dataset.n, 'file', 'app');
+      });
+      try { history.pushState({ dl: 1 }, ''); } catch (_) {}
+      window.addEventListener('popstate', dlPop);
+    }
+    dlGo(p || 'root', name, true);
+  }
+  function dlGo(p, name, first) {
+    if (!DL) return;
+    if (!first) { try { history.pushState({ dl: 1 }, ''); } catch (_) {} }
+    DL.st.push(p); dlLoad(p, name);
+    if (p !== 'root') drvHit(p, name || '', 'folder', 'app');
+  }
+  function dlPop() { if (!DL) return; DL.st.pop(); if (!DL.st.length) { dlClose(true); return; } dlLoad(DL.st[DL.st.length - 1]); }
+  function dlClose(fromPop) {
+    if (!DL) return; var n = DL.st.length; window.removeEventListener('popstate', dlPop); DL.el.remove(); DL = null;
+    if (!fromPop && n) { try { history.go(-n); } catch (_) {} }
+  }
+  function dlLoad(p, name) {
+    var L = $('dlL'), T = $('dlT'); if (!L) return;
+    $('dlW').href = p === 'root' ? DRV.home : 'https://drive.google.com/drive/folders/' + p;
+    if (name) T.textContent = name;
+    L.innerHTML = '<div class="dle">불러오는 중…</div>';
+    api('drv/ls?p=' + encodeURIComponent(p)).then(function (j) {
+      if (!DL || DL.st[DL.st.length - 1] !== p) return;
+      if (!j || !j.ok) { L.innerHTML = '<div class="dle">' + esc((j && j.error) || '목록을 못 불러왔어요') + '</div>'; return; }
+      var path = [{ i: 'root', n: '내 드라이브' }].concat(j.path || []);
+      T.textContent = path[path.length - 1].n;
+      $('dlP').innerHTML = path.map(function (o) { return '<a href="#" data-dl="' + esc(o.i) + '" data-n="' + esc(o.n) + '">' + esc(o.n) + '</a>'; }).join(' › ');
+      var P = $('dlP'); P.scrollLeft = P.scrollWidth;
+      var it = j.items || [];
+      L.innerHTML = it.map(function (o) {
+        if (o.f) return '<a href="#" data-dl="' + esc(o.i) + '" data-n="' + esc(o.n) + '"><i>📁</i><span><b>' + esc(o.n) + '</b><small>' + (o.c ? o.c + '개' : '비어 있음') + '</small></span></a>';
+        return '<a href="' + esc(o.u || '#') + '" target="_blank" rel="noopener" data-fi="' + esc(o.i) + '" data-n="' + esc(o.n) + '"><i>' + dlIco(o.m) + '</i><span><b>' + esc(o.n) + '</b><small>' + [dlSize(o.s), (o.t || '').slice(0, 10).replace(/-/g, '.')].filter(Boolean).join(' · ') + '</small></span></a>';
+      }).join('') + (it.length ? '' : '<div class="dle">' + (j.pending ? '이 폴더는 아직 지도에 담는 중이에요 — 잠시 뒤 다시 열어 주세요' : '비어 있는 폴더예요') + '</div>')
+        + (it.length && j.pending ? '<div class="dle">이 폴더는 아직 지도에 담는 중이라 빠진 것이 있을 수 있어요</div>' : '');
+      L.scrollTop = 0;
+    }).catch(function () { if (DL) L.innerHTML = '<div class="dle">목록을 못 불러왔어요 — 잠시 뒤 다시</div>'; });
+  }
   function dtFmt(b) { b = Number(b) || 0; return b >= 1e9 ? (b / 1e9).toFixed(1) + 'GB' : b >= 1e6 ? Math.round(b / 1e6) + 'MB' : b ? Math.max(1, Math.round(b / 1e3)) + 'KB' : ''; }
   function dtOpen() {
     if (DT && DT.el) return;
@@ -4456,7 +4521,7 @@
     el.addEventListener('click', function (e) {
       var b = e.target.closest('[data-dt]'); if (b) { var a = b.dataset.dt; if (a === 'x') dtClose(); else if (a === 'fit') dtFit(); else if (a === 'reset') { DT.sel = ''; dtInit(); dtDraw(); setTimeout(dtFit, 60); } else dtZoom(a === 'in' ? 1.25 : 0.8); return; }
       var m = e.target.closest('.dtm'); if (m) { dtMore(m.dataset.i, m.dataset.k); return; }
-      var n = e.target.closest('.dtn'); if (n && !DT.moved) { var o = DT.N[n.dataset.i]; if (!o) return; if (o.i === 'root') window.open(DRV.home, '_blank', 'noopener'); else { window.open('https://drive.google.com/drive/folders/' + o.i, '_blank', 'noopener'); drvHit(o.i, o.n, 'folder', window.JibsaApp ? 'app' : 'pc'); } }
+      var n = e.target.closest('.dtn'); if (n && !DT.moved) { var o = DT.N[n.dataset.i]; if (!o) return; if (window.JibsaApp) dlOpen(o.i, o.n); else if (o.i === 'root') window.open(DRV.home, '_blank', 'noopener'); else { window.open('https://drive.google.com/drive/folders/' + o.i, '_blank', 'noopener'); drvHit(o.i, o.n, 'folder', 'pc'); } }
     });
     el.addEventListener('mouseover', function (e) {
       var m = e.target.closest('.dtm'); if (m) { if (Date.now() - (DT.mv || 0) < 80) dtMore(m.dataset.i, m.dataset.k); return; }   /* v2.33 바로 펼침 — 다만 마우스를 실제로 움직였을 때만(펼친 뒤 밀려 온 「…」가 커서 밑에 들어와 연달아 펼쳐지지 않게) */
@@ -4617,8 +4682,8 @@
   function drvLoad() { if (!key) return; api('gdrv/st').then(function (j) { DRV.gl = j && j.linked ? (j.bad ? 'bad' : 'ok') : 'no'; drvDraw(); if (DRV.gl === 'ok') return api('drv/map').then(function (m) { DRV.map = m && m.map; drvDraw(); }); }).catch(function () {}); return api('drv?n=10').then(function (j) { DRV.items = j.items || []; if (j.home) DRV.home = j.home; drvDraw(); }).catch(function () {}); }   /* v2.29 드라이브 정리 연결 상태(문지기 v3.75 gdrv/st) */
   function drvDraw() {
     var el = $('sp_drv'); if (!el) return;
-    el.innerHTML = '<div class="box drv"><h4>📁 드라이브<a href="#" data-dtree style="margin-left:auto;margin-right:10px">🗺 지도</a><a href="#" data-drvall style="margin-left:0">' + (window.JibsaApp && window.JibsaApp.drive ? '전체 순위 ›' : '↻') + '</a></h4><div class="dl"><a class="home" href="' + esc(DRV.home) + '" target="_blank" rel="noopener"><i>🗂</i><span>드라이브 열기</span></a>'
-      + DRV.items.map(function (o) { return '<a href="' + esc(o.url) + '" target="_blank" rel="noopener" data-drv="' + esc(o.id) + '" data-k="' + esc(o.kind) + '" data-n="' + esc(o.name) + '" title="' + esc(o.name) + (o.month ? ' · 이번 달 ' + o.month + '회' : '') + '"><i>' + (DRVI[o.kind] || '📄') + '</i><span>' + esc(o.name) + '</span>' + (o.month ? '<small>' + o.month + '</small>' : '') + '</a>'; }).join('')
+    el.innerHTML = '<div class="box drv"><h4>📁 드라이브<a href="#" data-dtree style="margin-left:auto;margin-right:10px">🗺 지도</a><a href="#" data-drvall style="margin-left:0">' + (window.JibsaApp && window.JibsaApp.drive ? '전체 순위 ›' : '↻') + '</a></h4><div class="dl"><a class="home" href="' + esc(DRV.home) + '" target="_blank" rel="noopener" data-dlroot><i>🗂</i><span>드라이브 열기</span></a>'
+      + DRV.items.map(function (o) { return '<a href="' + esc(window.JibsaApp && o.fu ? o.fu : o.url) + '" target="_blank" rel="noopener" data-drv="' + esc(o.id) + '" data-k="' + esc(o.kind) + '" data-n="' + esc(o.name) + '" title="' + esc(o.name) + (o.month ? ' · 이번 달 ' + o.month + '회' : '') + '"><i>' + (DRVI[o.kind] || '📄') + '</i><span>' + esc(o.name) + '</span>' + (o.month ? '<small>' + o.month + '</small>' : '') + '</a>'; }).join('')
       + (DRV.items.length ? '' : '<span style="color:var(--dim);font-size:12.5px">아직 순위가 없어요</span>')
       + (DRV.map && DRV.map.st === 'run' ? '<span style="color:var(--dim);font-size:12px;padding:4px">🗺 드라이브 지도 만드는 중 · 파일 ' + Number(DRV.map.files || 0).toLocaleString('ko-KR') + '개 · 폴더 ' + Number(DRV.map.folders || 0).toLocaleString('ko-KR') + '개</span>' : DRV.map && DRV.map.st === 'err' ? '<span style="color:#ff8787;font-size:12px;padding:4px">🗺 드라이브 지도 멈춤 — ' + esc(DRV.map.err || '') + '</span>' : '')
       + (DRV.gl === 'no' || DRV.gl === 'bad' ? '<a href="' + esc(GATE + '/mini/gdrv/auth?k=' + encodeURIComponent(key)) + '" target="_blank" rel="noopener" style="color:var(--acc,#4dabf7)"><i>🔗</i><span>' + (DRV.gl === 'bad' ? '드라이브 정리 다시 연결' : '드라이브 정리 연결하기') + '</span></a>' : '') + '</div></div>'; todayRe();
@@ -4634,8 +4699,11 @@
     var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
     if (a.hasAttribute('data-dtree')) { e.preventDefault(); dtOpen(); return; }   /* v2.32 드라이브 지도 창 */
     if (a.hasAttribute('data-drvall')) { e.preventDefault(); if (window.JibsaApp && window.JibsaApp.drive) window.JibsaApp.drive(); else drvLoad(); return; }
+    if (window.JibsaApp && a.hasAttribute('data-dlroot')) { e.preventDefault(); dlOpen('root'); return; }   /* v2.34 앱이면 드라이브를 집사 안에서 */
+    if (window.JibsaApp && a.dataset.drv && a.dataset.k === 'folder') { e.preventDefault(); dlOpen(a.dataset.drv, a.dataset.n); return; }
     if (a.dataset.drv) { drvHit(a.dataset.drv, a.dataset.n, a.dataset.k, window.JibsaApp ? 'app' : 'pc'); return; }
     var d = drvParse(a.href); if (!d) return;   /* 집사 채팅 속 드라이브 링크 — 문지기가 이미 아는 항목일 때만 센다 */
+    if (window.JibsaApp && d.kind === 'folder') { e.preventDefault(); dlOpen(d.id); return; }
     var t = (a.textContent || '').trim(); drvHit(d.id, /^https?:/.test(t) ? '' : t.slice(0, 120), d.kind, 'chat');
   }, true);
   setInterval(function () { if (!document.hidden) drvLoad(); }, 600000);
