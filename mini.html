@@ -350,6 +350,8 @@
   .drv .dl{display:flex;flex-direction:column;gap:1px}.drv .dl a{display:flex;align-items:center;gap:8px;padding:5px 4px;border-radius:7px;color:inherit;text-decoration:none;font-size:13px;min-width:0}
   .drv .dl a:hover{background:rgba(127,127,127,.12)}.drv .dl a span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.drv .dl a small{color:var(--dim);font-size:11px}
   .drv .dl a.home{font-weight:700}
+  /* v2.28 미니PC 상태판 한 줄 */
+  .pcs{font-size:12.5px;color:var(--dim);padding:6px 10px}.pcs.dn{color:#e03131;font-weight:700}
   .wg:has(> div:empty){display:none}
   .wg .grip{position:absolute;top:-8px;right:-6px;z-index:5;width:22px;height:22px;border:1px solid var(--line);border-radius:50%;background:#1a212c;color:#9aa3b2;font-size:13px;line-height:22px;text-align:center;cursor:grab;opacity:0;transition:opacity .2s;touch-action:none}
   .wg:hover .grip{opacity:1}
@@ -1534,7 +1536,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v2.27</span></h1>
+    <h1><b>집사</b><span class="ver">v2.28</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1607,6 +1609,7 @@
     <div class="wg" data-w="cal"><div id="sideCal"></div></div>
     <div class="wg" data-w="memo"><div class="box memo" id="sideMemo"></div></div>
     <div class="wg" data-w="drv"><div id="sp_drv"></div></div>
+    <div class="wg" data-w="pcs"><div id="sp_pcs"></div></div>
     <div class="wg" data-w="wx"><div id="sp_wx"></div></div>
     <div class="wg" data-w="q"><div id="sp_q"></div></div>
     <div class="wg" data-w="iv"><div id="sp_iv"></div></div>
@@ -2340,7 +2343,7 @@
   function clOpen() { if (CLOPEN === null) { try { CLOPEN = localStorage.getItem('mini.clOpen') === '1'; } catch (_) { CLOPEN = false; } } return CLOPEN; }
   function clSet(v) { CLOPEN = !!v; try { localStorage.setItem('mini.clOpen', CLOPEN ? '1' : '0'); } catch (_) {} }
   function clUi(ui) { if (!ui || ui.clipOpen === undefined || (ui.at || 0) < CLAT - 30000) return false;   /* 기기 시계가 조금 달라도 */ if (!!ui.clipOpen === clOpen()) return false; clSet(ui.clipOpen); return true; }
-  function portLoad() { if (!key) return; return api('portal').then(function (j) { PORT = j; clUi(j.ui); portDraw(); }).catch(function () {}); }
+  function portLoad() { if (!key) return; return api('portal').then(function (j) { PORT = j; clUi(j.ui); portDraw(); try { pcsDraw(j.pcstat); } catch (_) {} }).catch(function () {}); }
   function ago(at) { if (!at) return ''; var m = Math.round((Date.now() - at) / 60000); return m < 1 ? '방금' : m < 60 ? m + '분 전' : Math.round(m / 60) + '시간 전'; }
   function fmtN(v) { v = Number(v); if (!isFinite(v)) return ''; return v >= 1000 ? v.toLocaleString('ko-KR', { maximumFractionDigits: 0 }) : v.toLocaleString('ko-KR', { maximumFractionDigits: 2 }); }
   function pcol(p) { return p >= 90 ? 'var(--bad)' : p >= 70 ? 'var(--warn)' : 'var(--acc)'; }
@@ -4390,6 +4393,12 @@
   var MEMO = { list: [], notion: false, err: '', sig: '' };
   /* v2.27 사용자 2026-12-19 드라이브 바로가기·자주 여는 순위 — 문지기 v3.71 /mini/drv(누른 기록 0.5^(날수/14) + 드라이브 '최근 본' 보정). 누르면 /mini/drv/open 에 기록. 금고 폴더는 문지기가 뺀다 */
   var DRV = { items: [], home: 'https://drive.google.com/drive/my-drive' }, DRVI = { folder: '📁', doc: '📝', sheet: '📊', slide: '📽', form: '🗳' };
+  /* v2.28 사용자 2026-12-19 미니PC 상태판 — 문지기 v3.72 portal pcstat(10분마다 보고, 30분 넘게 없으면 down) */
+  function pcsDraw(v) {
+    var el = $('sp_pcs'); if (!el) return; if (!v) { el.innerHTML = ''; return; }
+    var r = function (x) { return x == null ? '-' : Math.round(Number(x)); };
+    el.innerHTML = '<div class="pcs' + (v.down ? ' dn' : '') + '" title="마지막 보고 ' + esc(new Date(v.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })) + (v.jobs != null ? ' · 도는 일 ' + v.jobs : '') + '">미니PC CPU ' + r(v.cpu) + '% · RAM ' + r(v.ram) + '% · C: ' + r(v.cfree) + 'GB' + (v.down ? ' · 응답 없음' : '') + '</div>';
+  }
   function drvLoad() { if (!key) return; return api('drv?n=10').then(function (j) { DRV.items = j.items || []; if (j.home) DRV.home = j.home; drvDraw(); }).catch(function () {}); }
   function drvDraw() {
     var el = $('sp_drv'); if (!el) return;
