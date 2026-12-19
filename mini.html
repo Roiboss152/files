@@ -345,6 +345,11 @@
   .calm .box,.calm .pit,.calm svg polyline,.calm.box{animation:none!important;stroke-dashoffset:0}
   /* v1.13 옆 칸 — 칸마다 ⠿ 를 끌어 순서 바꾸기(이 기기에 기억) */
   .wg{position:relative}
+  /* v2.27 드라이브 칸 — 드라이브 열기 + 자주 여는 순위 10개 */
+  .drv h4{display:flex;align-items:center;gap:6px}.drv h4 a{margin-left:auto;font-size:12px;font-weight:600;color:var(--dim);text-decoration:none}
+  .drv .dl{display:flex;flex-direction:column;gap:1px}.drv .dl a{display:flex;align-items:center;gap:8px;padding:5px 4px;border-radius:7px;color:inherit;text-decoration:none;font-size:13px;min-width:0}
+  .drv .dl a:hover{background:rgba(127,127,127,.12)}.drv .dl a span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.drv .dl a small{color:var(--dim);font-size:11px}
+  .drv .dl a.home{font-weight:700}
   .wg:has(> div:empty){display:none}
   .wg .grip{position:absolute;top:-8px;right:-6px;z-index:5;width:22px;height:22px;border:1px solid var(--line);border-radius:50%;background:#1a212c;color:#9aa3b2;font-size:13px;line-height:22px;text-align:center;cursor:grab;opacity:0;transition:opacity .2s;touch-action:none}
   .wg:hover .grip{opacity:1}
@@ -1529,7 +1534,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v2.26</span></h1>
+    <h1><b>집사</b><span class="ver">v2.27</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -1601,6 +1606,7 @@
     <div class="wg" data-w="clock"><div class="box clk" id="sideClock"><div class="ct" id="clkT">--:--<small>--</small></div><div class="cdt" id="clkD"></div><div class="cpg" id="clkP" hidden><span id="clkPt"></span><i><b id="clkPb"></b></i></div><div class="cnx" id="clkN" title="일정 시각이 되면 채팅 칸 전체와 휴대폰으로 알려 드려요">⏰ 다음 알림 없음</div><div class="cup" id="clkUp" hidden></div></div></div>
     <div class="wg" data-w="cal"><div id="sideCal"></div></div>
     <div class="wg" data-w="memo"><div class="box memo" id="sideMemo"></div></div>
+    <div class="wg" data-w="drv"><div id="sp_drv"></div></div>
     <div class="wg" data-w="wx"><div id="sp_wx"></div></div>
     <div class="wg" data-w="q"><div id="sp_q"></div></div>
     <div class="wg" data-w="iv"><div id="sp_iv"></div></div>
@@ -4382,6 +4388,30 @@
   });
   /* 포스트잇 메모 — 문지기 D1 ↔ 노션 「집사 메모」 */
   var MEMO = { list: [], notion: false, err: '', sig: '' };
+  /* v2.27 사용자 2026-12-19 드라이브 바로가기·자주 여는 순위 — 문지기 v3.71 /mini/drv(누른 기록 0.5^(날수/14) + 드라이브 '최근 본' 보정). 누르면 /mini/drv/open 에 기록. 금고 폴더는 문지기가 뺀다 */
+  var DRV = { items: [], home: 'https://drive.google.com/drive/my-drive' }, DRVI = { folder: '📁', doc: '📝', sheet: '📊', slide: '📽', form: '🗳' };
+  function drvLoad() { if (!key) return; return api('drv?n=10').then(function (j) { DRV.items = j.items || []; if (j.home) DRV.home = j.home; drvDraw(); }).catch(function () {}); }
+  function drvDraw() {
+    var el = $('sp_drv'); if (!el) return;
+    el.innerHTML = '<div class="box drv"><h4>📁 드라이브<a href="#" data-drvall>' + (window.JibsaApp && window.JibsaApp.drive ? '전체 순위 ›' : '↻') + '</a></h4><div class="dl"><a class="home" href="' + esc(DRV.home) + '" target="_blank" rel="noopener"><i>🗂</i><span>드라이브 열기</span></a>'
+      + DRV.items.map(function (o) { return '<a href="' + esc(o.url) + '" target="_blank" rel="noopener" data-drv="' + esc(o.id) + '" data-k="' + esc(o.kind) + '" data-n="' + esc(o.name) + '" title="' + esc(o.name) + (o.month ? ' · 이번 달 ' + o.month + '회' : '') + '"><i>' + (DRVI[o.kind] || '📄') + '</i><span>' + esc(o.name) + '</span>' + (o.month ? '<small>' + o.month + '</small>' : '') + '</a>'; }).join('')
+      + (DRV.items.length ? '' : '<span style="color:var(--dim);font-size:12.5px">아직 순위가 없어요</span>') + '</div></div>';
+  }
+  function drvHit(id, name, kind, src) { if (!key || !id) return; try { fetch(GATE + '/mini/drv/open', { method: 'POST', keepalive: true, headers: { 'X-Mini-Key': key, 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id, name: name || '', kind: kind || '', src: src }) }).then(function () { setTimeout(drvLoad, 800); }).catch(function () {}); } catch (_) {} }
+  /* 드라이브 주소 → id·종류 */
+  function drvParse(u) {
+    var m = String(u || '').match(/^https:\/\/(drive|docs)\.google\.com\/(?:drive\/(?:u\/\d+\/)?folders\/|file\/d\/|document\/d\/|spreadsheets\/d\/|presentation\/d\/|forms\/d\/|open\?id=)([A-Za-z0-9_-]{10,80})/);
+    if (!m) return null; var k = /folders\//.test(u) ? 'folder' : /document\//.test(u) ? 'doc' : /spreadsheets\//.test(u) ? 'sheet' : /presentation\//.test(u) ? 'slide' : /forms\//.test(u) ? 'form' : 'file';
+    return { id: m[2], kind: k };
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+    if (a.hasAttribute('data-drvall')) { e.preventDefault(); if (window.JibsaApp && window.JibsaApp.drive) window.JibsaApp.drive(); else drvLoad(); return; }
+    if (a.dataset.drv) { drvHit(a.dataset.drv, a.dataset.n, a.dataset.k, window.JibsaApp ? 'app' : 'pc'); return; }
+    var d = drvParse(a.href); if (!d) return;   /* 집사 채팅 속 드라이브 링크 — 문지기가 이미 아는 항목일 때만 센다 */
+    var t = (a.textContent || '').trim(); drvHit(d.id, /^https?:/.test(t) ? '' : t.slice(0, 120), d.kind, 'chat');
+  }, true);
+  setInterval(function () { if (!document.hidden) drvLoad(); }, 600000);
   function memoLoad() { if (!key) return; return api('memo').then(function (j) { MEMO.list = j.memos || []; MEMO.notion = !!j.notion; MEMO.err = j.err || ''; memoDraw(); }).catch(function () {}); }
   function memoPost(b, msg) { return api('memo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function () { if (msg) toast(msg); memoLoad(); calStale(); calLoad(true); }).catch(function (e) { toast(e.message); }); }
   var ROT = [-1.6, 1.2, -.6, 1.8, -1.1, .7];
@@ -4568,7 +4598,7 @@
   function menuDraw() {
     var app = !!(window.JibsaApp && window.JibsaApp.settings), sp = $('speak') && $('speak').checked;
     $('mMenu').innerHTML = '<button type="button" data-m="new">🆕 새 대화</button><button type="button" data-m="stop" class="stop">⏹ 멈춤 — 하던 일 끊기</button><hr>'
-      + '<button type="button" data-m="thm">🎨 스킨·글꼴<span class="tg">' + THN[thmCur()] + '</span></button><button type="button" data-m="speak">🔊 답 읽어 주기<span class="tg">' + (sp ? '켜짐' : '꺼짐') + '</span></button><button type="button" data-m="jobs">⏰ 예약 고치기</button><button type="button" data-m="mpc">🖥 미니PC 원격</button><button type="button" data-m="mpcset">🖥 미니PC 주소 정하기</button><button type="button" data-m="hpc">🏠 집PC 원격</button><button type="button" data-m="hpcset">🏠 집PC 주소 정하기</button><button type="button" data-m="wpc">🏢 회사PC 원격</button><button type="button" data-m="wpcset">🏢 회사PC 주소 정하기</button>'
+      + '<button type="button" data-m="thm">🎨 스킨·글꼴<span class="tg">' + THN[thmCur()] + '</span></button><button type="button" data-m="speak">🔊 답 읽어 주기<span class="tg">' + (sp ? '켜짐' : '꺼짐') + '</span></button><button type="button" data-m="drv">📁 드라이브</button><button type="button" data-m="jobs">⏰ 예약 고치기</button><button type="button" data-m="mpc">🖥 미니PC 원격</button><button type="button" data-m="mpcset">🖥 미니PC 주소 정하기</button><button type="button" data-m="hpc">🏠 집PC 원격</button><button type="button" data-m="hpcset">🏠 집PC 주소 정하기</button><button type="button" data-m="wpc">🏢 회사PC 원격</button><button type="button" data-m="wpcset">🏢 회사PC 주소 정하기</button>'
       + (app ? '<hr><button type="button" data-m="shot">📱 방금 찍은 화면 보내기</button><button type="button" data-m="set">⚙ 앱 설정</button>' : '')
       + '<button type="button" data-m="reload">↻ 새로 고침</button>';
   }
@@ -4580,6 +4610,7 @@
     $('mMenu').hidden = true;
     if (a === 'new') { tabSet('chat'); newChat(); } else if (a === 'stop') { if (confirm2('하던 일을 끊을까요?')) stop(); } else if (a === 'jobs') jobs(); else if (a === 'mpc') mpcOpen(); else if (a === 'mpcset') mpcSet(); else if (a === 'hpc') hpcOpen(); else if (a === 'hpcset') hpcSet(); else if (a === 'wpc') wpcOpen(); else if (a === 'wpcset') wpcSet();
     else if (a === 'shot') window.JibsaApp.lastShot(); else if (a === 'set') window.JibsaApp.settings();
+    else if (a === 'drv') { if (window.JibsaApp && window.JibsaApp.drive) window.JibsaApp.drive(); else window.open(DRV.home, '_blank', 'noopener'); }   /* v2.27 앱이면 앱 드라이브 화면(순위 전체) */
     else if (a === 'reload') { if (window.JibsaApp && window.JibsaApp.reload) window.JibsaApp.reload(); else location.reload(); }
   });
   document.addEventListener('click', function (e) { if (!$('mMenu').hidden && !e.target.closest('#mMenu') && !e.target.closest('#bMore')) $('mMenu').hidden = true; });
@@ -4648,7 +4679,7 @@
   })();
 
 
-  function start() { $('foot').style.display = ''; list.innerHTML = ''; seen = {}; last = 0; lastMe = 0; firstLoad = true; recent = []; partEls = {}; localPart = null; cacheDraw(); poll(); trayLoad(); portLoad(); calStart(); sideFiles(); }
+  function start() { $('foot').style.display = ''; list.innerHTML = ''; seen = {}; last = 0; lastMe = 0; firstLoad = true; recent = []; partEls = {}; localPart = null; cacheDraw(); poll(); trayLoad(); portLoad(); calStart(); sideFiles(); drvLoad(); }
   if (key) start(); else gate();
 })();
 </script>
