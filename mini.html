@@ -1536,7 +1536,7 @@
 <div class="ember" aria-hidden="true"><i></i><i></i></div>
 <div class="app">
   <header>
-    <h1><b>집사</b><span class="ver">v2.30</span></h1>
+    <h1><b>집사</b><span class="ver">v2.31</span></h1>
     <span class="pcs" id="pc" title="집 미니PC가 3초마다 맡긴 일을 가지러 옵니다"><i></i><span id="pcT">확인 중</span></span>
     <button class="hb" id="bJobs" type="button" title="달력·메모·예약">달력</button>
     <button class="hb" id="bNew" type="button" title="앞 이야기를 잊고 새로 시작">새 대화</button>
@@ -4399,13 +4399,15 @@
     var r = function (x) { return x == null ? '-' : Math.round(Number(x)); };
     el.innerHTML = '<div class="pcs' + (v.down ? ' dn' : '') + '" title="마지막 보고 ' + esc(new Date(v.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })) + (v.jobs != null ? ' · 도는 일 ' + v.jobs : '') + '">미니PC CPU ' + r(v.cpu) + '% · RAM ' + r(v.ram) + '% · C: ' + r(v.cfree) + 'GB' + (v.down ? ' · 응답 없음' : '') + '</div>'; todayRe();
   }
+  window.addEventListener('focus', function () { if (DRV.gl === 'no' || DRV.gl === 'bad') drvLoad(); });   /* v2.31 허락 창을 닫고 돌아오면 연결 줄을 바로 다시 확인 */
   function todayRe() { var m = $('mToday'); if (m && !m.hidden && typeof todayDraw === 'function') { m.dataset.sig = ''; todayDraw(); } }   /* v2.30 드라이브·상태판이 바뀌면 오늘 탭도 다시 */
-  function drvLoad() { if (!key) return; api('gdrv/st').then(function (j) { DRV.gl = j && j.linked ? (j.bad ? 'bad' : 'ok') : 'no'; drvDraw(); }).catch(function () {}); return api('drv?n=10').then(function (j) { DRV.items = j.items || []; if (j.home) DRV.home = j.home; drvDraw(); }).catch(function () {}); }   /* v2.29 드라이브 정리 연결 상태(문지기 v3.75 gdrv/st) */
+  function drvLoad() { if (!key) return; api('gdrv/st').then(function (j) { DRV.gl = j && j.linked ? (j.bad ? 'bad' : 'ok') : 'no'; drvDraw(); if (DRV.gl === 'ok') return api('drv/map').then(function (m) { DRV.map = m && m.map; drvDraw(); }); }).catch(function () {}); return api('drv?n=10').then(function (j) { DRV.items = j.items || []; if (j.home) DRV.home = j.home; drvDraw(); }).catch(function () {}); }   /* v2.29 드라이브 정리 연결 상태(문지기 v3.75 gdrv/st) */
   function drvDraw() {
     var el = $('sp_drv'); if (!el) return;
     el.innerHTML = '<div class="box drv"><h4>📁 드라이브<a href="#" data-drvall>' + (window.JibsaApp && window.JibsaApp.drive ? '전체 순위 ›' : '↻') + '</a></h4><div class="dl"><a class="home" href="' + esc(DRV.home) + '" target="_blank" rel="noopener"><i>🗂</i><span>드라이브 열기</span></a>'
       + DRV.items.map(function (o) { return '<a href="' + esc(o.url) + '" target="_blank" rel="noopener" data-drv="' + esc(o.id) + '" data-k="' + esc(o.kind) + '" data-n="' + esc(o.name) + '" title="' + esc(o.name) + (o.month ? ' · 이번 달 ' + o.month + '회' : '') + '"><i>' + (DRVI[o.kind] || '📄') + '</i><span>' + esc(o.name) + '</span>' + (o.month ? '<small>' + o.month + '</small>' : '') + '</a>'; }).join('')
       + (DRV.items.length ? '' : '<span style="color:var(--dim);font-size:12.5px">아직 순위가 없어요</span>')
+      + (DRV.map && DRV.map.st === 'run' ? '<span style="color:var(--dim);font-size:12px;padding:4px">🗺 드라이브 지도 만드는 중 · 파일 ' + Number(DRV.map.files || 0).toLocaleString('ko-KR') + '개 · 폴더 ' + Number(DRV.map.folders || 0).toLocaleString('ko-KR') + '개</span>' : DRV.map && DRV.map.st === 'err' ? '<span style="color:#ff8787;font-size:12px;padding:4px">🗺 드라이브 지도 멈춤 — ' + esc(DRV.map.err || '') + '</span>' : '')
       + (DRV.gl === 'no' || DRV.gl === 'bad' ? '<a href="' + esc(GATE + '/mini/gdrv/auth?k=' + encodeURIComponent(key)) + '" target="_blank" rel="noopener" style="color:var(--acc,#4dabf7)"><i>🔗</i><span>' + (DRV.gl === 'bad' ? '드라이브 정리 다시 연결' : '드라이브 정리 연결하기') + '</span></a>' : '') + '</div></div>'; todayRe();
   }
   function drvHit(id, name, kind, src) { if (!key || !id) return; try { fetch(GATE + '/mini/drv/open', { method: 'POST', keepalive: true, headers: { 'X-Mini-Key': key, 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id, name: name || '', kind: kind || '', src: src }) }).then(function () { setTimeout(drvLoad, 800); }).catch(function () {}); } catch (_) {} }
